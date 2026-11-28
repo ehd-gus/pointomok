@@ -354,6 +354,9 @@ body:has(#instBar:not(.hide)) .modal:not(#mInstall){padding-bottom:96px}body:has
 #cv,#cv3{position:absolute;inset:0;width:100%;height:100%;border:2px solid #6b5236;border-radius:8px;background:#1b1512;display:block;box-sizing:border-box}
 .has3d #cv{display:none}body:not(.has3d) #cv3,body:not(.has3d) .ov3t,body:not(.has3d) .ov3b{display:none}
 .ov3t{position:absolute;top:8px;left:0;right:0;text-align:center;color:var(--gold);font-weight:800;font-size:20px;text-shadow:0 2px 4px #000;pointer-events:none}
+.ret{position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;border:2px solid rgba(255,240,200,.7);border-radius:50%;pointer-events:none;display:none}.ret::after{content:'';position:absolute;left:8px;top:8px;width:2px;height:2px;background:#fff6c0;border-radius:50%}
+.myhp{position:absolute;left:12px;right:12px;bottom:12px;height:10px;border-radius:5px;background:#000a;overflow:hidden;pointer-events:none;display:none}.myhp i{display:block;height:100%;width:100%;background:#6bbf7a;transition:width .2s}
+body.fp .ret,body.fp .myhp{display:block}
 .ov3b{position:absolute;left:0;right:0;top:44%;padding:12px 0;text-align:center;background:rgba(0,0,0,.55);color:#fff;font-size:26px;font-weight:800;pointer-events:none;opacity:0;transition:opacity .2s}.ov3b.on{opacity:1}
 .ctl{width:min(96vw,520px);height:130px;display:flex;justify-content:space-between;align-items:center;padding:0 6px;box-sizing:border-box}
 .ctl.p2{transform:rotate(180deg)}
@@ -382,7 +385,7 @@ body:has(#instBar:not(.hide)) .modal:not(#mInstall){padding-bottom:96px}body:has
 <div id="arena">
  <div class="ctl p2 hidden" id="ctl2"><div class="stick" data-p="2"><i></i></div><div class="btns"><button class="ab sp" data-p="2" data-k="sp">⭐<b></b></button><button class="ab" data-p="2" data-k="at">공격</button></div></div>
  <div class="ainfo" id="ainfo2"></div>
- <div class="cvw"><canvas id="cv3"></canvas><canvas id="cv" width="400" height="400"></canvas><div class="ov3t" id="ov3t"></div><div class="ov3b" id="ov3b"></div></div>
+ <div class="cvw"><canvas id="cv3"></canvas><canvas id="cv" width="400" height="400"></canvas><div class="ov3t" id="ov3t"></div><div class="ret" id="ret"></div><div class="myhp" id="myhp"><i></i></div><div class="ov3b" id="ov3b"></div></div>
  <div class="ainfo" id="ainfo"></div>
  <div class="ctl" id="ctl1"><div class="stick" data-p="1"><i></i></div><div class="btns"><button class="ab sp" data-p="1" data-k="sp">⭐<b></b></button><button class="ab" data-p="1" data-k="at">공격</button></div></div>
 </div>
@@ -390,6 +393,7 @@ body:has(#instBar:not(.hide)) .modal:not(#mInstall){padding-bottom:96px}body:has
  <li>6×6 판에서 1대1로 합니다. 각자 <b>킹·룩·비숍·나이트 1개, 폰 2개</b>로 시작하고, 기물은 체스처럼 움직입니다. (폰은 앞으로 1칸, 상대를 칠 때는 앞쪽 대각선 1칸)</li>
  <li>상대 기물이 있는 칸으로 옮기면 <b>전투</b>가 열립니다. 두 기물을 직접 조종해서 싸우고, 상대 체력을 0으로 만든 쪽이 그 칸을 차지합니다. 진 기물은 사라집니다.</li>
  <li>전투는 <b>30초</b>입니다. 승부가 안 나면 공격한 기물은 원래 칸으로 돌아갑니다. 깎인 체력은 전투가 끝나도 그대로 남습니다.</li>
+ <li>전투는 <b>1인칭</b>으로 내 기물 눈높이에서 상대를 바라봅니다. 원을 위로 밀면 상대 쪽으로, 좌우로 밀면 옆걸음으로 피합니다. (둘이 하기는 위에서 내려다보는 화면)</li>
  <li>조작: 왼쪽 원을 끌어서 이동, <b>공격</b> 버튼으로 기본 공격, <b>⭐</b> 버튼으로 특수 공격. ⭐는 때리거나 맞으면 차오르고 꽉 차야 쓸 수 있습니다. (키보드: 방향키·WASD 이동, J 공격, K 특수)</li>
  <li>👑 킹(체력 120) 대검 / ⭐ 왕의 분노: 주변을 크게 베고 3초 동안 받는 피해 절반<br>🏰 룩(150) 대포 / ⭐ 포격 세례: 잠시 뒤 상대 자리에 포탄 5발<br>⛪ 비숍(80) 튕기는 마법 구슬 / ⭐ 성역: 2초 무적 + 체력 25 회복<br>🐴 나이트(90) 창 돌진 / ⭐ 연속 돌진: 3번 연달아 돌진, 돌진 중 무적<br>♟️ 폰(50) 단검 / ⭐ 분신: 가짜 폰 2개가 공격을 대신 맞음</li>
  <li>폰이 상대 끝 줄에 닿으면 <b>승급</b>해서 룩·비숍·나이트 중 하나로 바뀌고 체력이 꽉 찹니다.</li>
@@ -541,7 +545,7 @@ function step(S,dt,human,fin){if(S.res){S.end-=dt;S.fx.forEach(e=>e.t-=dt);retur
   f.cd=Math.max(0,f.cd-dt);f.inv=Math.max(0,f.inv-dt);f.half=Math.max(0,f.half-dt);
   if(f.dq>0&&!f.dash){f.dq--;const ang=Math.atan2(f.o.y-f.y,f.o.x-f.x);f.dash={vx:Math.cos(ang)*560,vy:Math.sin(ang)*560,t:.24,hit:false,dm:15}}
   if(f.dash){f.x+=f.dash.vx*dt;f.y+=f.dash.vy*dt;f.dash.t-=dt;if(!f.dash.hit){if(hitDecoy(f.o,f.x,f.y,f.r))f.dash.hit=true;else if(Math.hypot(f.o.x-f.x,f.o.y-f.y)<f.r+f.o.r+4){f.dash.hit=true;dmg(S,f.o,f.dash.dm,f)}}if(f.dash.t<=0)f.dash=null}
-  else{f.x+=i.mx*f.spd*dt;f.y+=i.my*f.spd*dt}
+  else{let mx=i.mx,my=i.my;if(FP()&&human(f)){const dx=f.o.x-f.x,dy=f.o.y-f.y,d=Math.hypot(dx,dy)||1,fx=dx/d,fy=dy/d;mx=fx*(-i.my)+(-fy)*i.mx;my=fy*(-i.my)+fx*i.mx}f.x+=mx*f.spd*dt;f.y+=my*f.spd*dt}
   collide(f);
   if(i.at&&f.cd<=0&&!f.dash)attack(S,f);if(i.sp)special(S,f);if(human(f)){i.at=0;i.sp=0}
   f.dec.forEach(e=>{e.x+=e.vx*dt;e.y+=e.vy*dt;if(e.x<20||e.x>AW-20)e.vx*=-1;if(e.y<20||e.y>AH-20)e.vy*=-1;if(Math.random()<dt)e.vx=(Math.random()-.5)*140,e.vy=(Math.random()-.5)*140})});
@@ -616,9 +620,10 @@ $('bCancel').onclick=()=>{killNet();MODE='ai';G=null;$('mWait').classList.remove
 $('bRuleW').onclick=()=>$('mRule').classList.add('on');
 /* ---- 3D 전투 화면 (Three.js) ---- */
 const R3={ok:false};
+const FP=()=>MODE!=='duo'&&document.body.classList.contains('has3d');
 function init3(){if(R3.ok||typeof THREE==='undefined')return R3.ok;try{
  const T=THREE,cvs=$('cv3');const rd=new T.WebGLRenderer({canvas:cvs,antialias:true});rd.setPixelRatio(Math.min(devicePixelRatio||1,2));rd.shadowMap.enabled=true;rd.shadowMap.type=T.PCFSoftShadowMap;
- const sc=new T.Scene();sc.background=new T.Color(0x0d0a0b);sc.fog=new T.Fog(0x0d0a0b,30,55);
+ const sc=new T.Scene();sc.background=new T.Color(0x231916);sc.fog=new T.Fog(0x231916,26,52);
  const cam=new T.PerspectiveCamera(42,1,.1,100);cam.position.set(0,19,15.5);cam.lookAt(0,0,1.2);
  sc.add(new T.HemisphereLight(0xfff1dd,0x2a1a14,.55));const sun=new T.DirectionalLight(0xffe2b8,1.15);sun.position.set(-8,18,8);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
  Object.assign(sun.shadow.camera,{left:-13,right:13,top:13,bottom:-13,near:1,far:40});sc.add(sun);
@@ -664,8 +669,14 @@ function draw3(S){if(!init3())return draw(S);const T=R3.T,{rd,sc,cam}=R3;
   m.position.set(x,q.y0,z);m.scale.setScalar(Math.max(.01,q.r/20));m.material.color.setHex(q.c);m.material.opacity=Math.max(0,Math.min(1,q.o))});
  const hits=(S.fx||[]).filter(e=>e.k==='hit');
  pool(R3.texts,()=>new T.Sprite(new T.SpriteMaterial({transparent:true,depthTest:false})),hits.length).forEach((sp,i)=>{const e=hits[i];if(!e)return;const[x,z]=W3(e.x,e.y);sp.material.map=textTex('-'+e.n,'#ff8a7a');sp.material.needsUpdate=true;sp.position.set(x,3.6+(.3-e.t)*4,z);sp.scale.set(1.6,.8,1);sp.material.opacity=Math.min(1,e.t*4)});
- R3.shake=Math.max(0,R3.shake-.016);const sh=R3.shake*.6;cam.position.set((Math.random()-.5)*sh,19+(Math.random()-.5)*sh,15.5);cam.lookAt(0,0,1.2);
- rd.render(sc,cam);
+ R3.shake=Math.max(0,R3.shake-.016);const sh=R3.shake*.6;
+ const meI=S.F.findIndex(f=>f.side===(MODE==='net'?MY:1)),me=S.F[meI],op=S.F[1-meI];
+ if(FP()&&me&&op){const[mx,mz]=W3(me.x,me.y),[ox,oz]=W3(op.x,op.y);const dx=ox-mx,dz=oz-mz,d=Math.hypot(dx,dz)||1;
+  if(cam.fov!==72){cam.fov=72;cam.updateProjectionMatrix()}
+  cam.position.set(mx-dx/d*1.1+(Math.random()-.5)*sh,2.7+Math.sin(now*9)*.03+(Math.random()-.5)*sh,mz-dz/d*1.1);cam.lookAt(ox,1.3,oz);
+  const o=R3.F[meI+me.t+me.side];if(o){o.m.visible=false;o.bar.visible=false}}
+ else{if(cam.fov!==42){cam.fov=42;cam.updateProjectionMatrix()}cam.position.set((Math.random()-.5)*sh,19+(Math.random()-.5)*sh,15.5);cam.lookAt(0,0,1.2)}
+ rd.render(sc,cam);document.body.classList.toggle('fp',FP());if(FP()&&me){const r=Math.max(0,me.hp/me.max);const b=$('myhp').firstChild;b.style.width=r*100+'%';b.style.background=r<.35?'#e06b5b':r<.7?'#e8c25a':'#6bbf7a'}
  $('ov3t').textContent=Math.ceil(Math.max(0,S.time));const[A,D]=S.F;$('ov3b').textContent=S.start>0||S.res?(S.res?(S.res==='time'?'시간 초과!':S.res==='att'?`${NM[A.t]} 승리!`:`${NM[D.t]} 승리!`):`${NM[A.t]} ⚔ ${NM[D.t]}`):'';$('ov3b').classList.toggle('on',!!(S.start>0||S.res))}
 
 /* ---- 조작 ---- */
