@@ -374,6 +374,26 @@ body.fp .ret,body.fp .myhp{display:block}
 .ab:active{filter:brightness(1.4)}
 .ainfo{color:var(--dim);font-size:13px;text-align:center;min-height:18px}
 .ctl.hidden{visibility:hidden;height:0}
+@media (orientation:landscape) and (max-height:620px){
+ #arena{flex-direction:row;gap:0}
+ .cvw,#arena.two .cvw{width:100vw;height:100svh;aspect-ratio:auto}
+ #cv,#cv3{border:none;border-radius:0}
+ .ctl{position:absolute;left:0;right:0;bottom:10px;width:auto;height:auto;padding:0 18px;pointer-events:none;z-index:3}
+ .ctl>*{pointer-events:auto}
+ .ctl.p2{top:10px;bottom:auto}
+ .ctl.hidden{display:none}
+ .stick{opacity:.85;width:130px;height:130px}.stick i{left:40px;top:40px}
+ .ab{opacity:.92}
+ .ainfo{position:absolute;top:8px;left:12px;z-index:3;background:rgba(0,0,0,.45);padding:4px 10px;border-radius:6px;text-align:left;min-height:0}
+ .ainfo:empty{display:none}
+ #ainfo2{left:auto;right:12px}
+ .myhp{top:44px;bottom:auto;left:30%;right:30%}
+ .pw{max-width:none;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:18px;row-gap:8px;align-items:start}
+ .pw>*{grid-column:2}
+ .pw>#board.pwb{grid-column:1;grid-row:1/span 6;width:calc(100svh - 120px);height:auto;min-width:230px}
+ header{padding-top:6px!important;padding-bottom:6px!important}
+ .roster{grid-template-columns:repeat(5,1fr)}
+}
 </style>
 </head>
 <body>
