@@ -688,7 +688,7 @@ function drawBoard(){const hf=G&&G.half||null;if(hf!==drawnHalf){drawnHalf=hf;$(
  if(G&&G.fold)foldSeen=G.fold.id;
  const P=Y.POS,g=$('ypieces');if(!G){g.innerHTML='';$('yfx').innerHTML='';$('ydest').innerHTML='';for(const k in pieceEls)delete pieceEls[k];return}
  let fx='';
- for(const k in G.traps)fx+=ic(k,'🪤');for(const k in G.rewards)fx+=ic(k,'🎁');for(const k in G.poop)fx+=ic(k,'💩');for(const k in (G.polis||{}))fx+=ic(k,'🏛️');
+ for(const k in G.traps)fx+=ic(k,'🪤');for(const k in G.rewards)fx+=ic(k,'🎁');for(const k in G.poop)fx+=ic(k,'💩');for(const k in (G.polis||{}))fx+=ic(k,'🏛️');if(G.school)G.school.n.forEach(k=>{fx+=ic(k,'🏫')});
  if(G.garlic)G.garlic.nodes.forEach(k=>{if(!G.garlic.got.includes(k))fx+=ic(k,'🧄')});
  for(const s in G.fires)fx+=ic(G.fires[s],'🔥',`<circle r="4.6" fill="none" stroke="${G.seats[s].color}" stroke-width=".6"/>`);
  G.marks.forEach(m=>{if(m.s===MY)fx+=ic(m.n,'🎯')});
