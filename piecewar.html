@@ -379,12 +379,12 @@ body.fp .ret,body.fp .myhp{display:block}
 .ab:active{filter:brightness(1.4)}
 .ainfo{color:var(--dim);font-size:13px;text-align:center;min-height:18px}
 .ctl.hidden{visibility:hidden;height:0}
-@media (orientation:landscape) and (max-height:620px){
+@media (orientation:landscape){
  :root{--W:100vw;--H:100svh}
  #arena{flex-direction:row;gap:0}
- .cvw,#arena.two .cvw{width:var(--W);height:var(--H);aspect-ratio:auto}
+ .cvw,#arena.two .cvw{width:var(--W)!important;height:var(--H);aspect-ratio:auto}
  #cv,#cv3{border:none;border-radius:0}
- .ctl{position:absolute;left:0;right:0;bottom:10px;width:auto;height:auto;padding:0 18px;pointer-events:none;z-index:3}
+ .ctl{position:absolute;left:0;right:0;bottom:10px;width:auto!important;height:auto;padding:0 18px;pointer-events:none;z-index:3}
  .ctl>*{pointer-events:auto}
  .ctl.p2{top:10px;bottom:auto}
  .ctl.hidden{display:none}
@@ -394,6 +394,8 @@ body.fp .ret,body.fp .myhp{display:block}
  .ainfo:empty{display:none}
  #ainfo2{left:auto;right:12px}
  .myhp{top:44px;bottom:auto;left:30%;right:30%}
+}
+@media (orientation:landscape) and (max-height:620px){
  .pw{max-width:none;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:18px;row-gap:8px;align-items:start}
  .pw>*{grid-column:2}
  .pw>#board.pwb{grid-column:1;grid-row:1/span 6;width:calc(var(--H) - 120px);height:auto;min-width:230px}
