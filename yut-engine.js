@@ -99,7 +99,7 @@ const AUGS=[
  {id:'clone',tag:'g',icon:'👥',name:'분신술',d:'판 위 내 말을 고르면, 집에 있는 내 말 하나가 그 말의 분신으로 같은 칸에 나타납니다.',use:1,tg:'own'},
  {id:'lifeswap',tag:'g',icon:'🎭',name:'인생 교환',d:'상대 한 명과 판 위·집에 있는 말 자리를 통째로 맞바꿉니다. (골인한 말 수는 그대로)',use:1,tg:'opp'},
  {id:'murder',tag:'g',icon:'🔪',name:'나에게 윷놀이는 "살인"이다',d:'모두에게 체력 3이 생깁니다. 내가 상대 말을 잡을 때마다 그 상대는 잡힌 말 수만큼 피해를 입습니다. 체력이 0이 되면 탈락합니다.'},
- {id:'necro',tag:'g',icon:'🧟',name:'네크로맨서',d:'1회: 탈락한 플레이어를 부활시킵니다. 그 플레이어가 승리하면 나도 같이 승리합니다. 능력을 쓰지 않았다면 내 탈락을 한 번 자동으로 막습니다.',use:1,tg:'dead'},
+ {id:'necro',tag:'g',icon:'🧟',name:'네크로맨서',d:'1회: 탈락한 플레이어나 이미 골인해 순위가 정해진 플레이어(1등 포함)를 부활시킵니다. 골인했던 플레이어는 말이 모두 집으로 돌아가 다시 시작합니다. 그 플레이어가 승리하면 나도 같이 승리합니다. 능력을 쓰지 않았다면 내 탈락을 한 번 자동으로 막습니다.',use:1,tg:'dead'},
  {id:'demon',tag:'g',icon:'👹',name:'마신 소환',d:'내 모든 일반 말을 광신도로 바꿉니다. 판 위의 광신도는 내 차례가 시작될 때마다 의식 코인을 1개씩 줍니다. 의식 코인 12개를 모으면 승리합니다.'},
  {id:'pelican',tag:'g',icon:'🦤',name:'변환: 펠리컨',d:'1회: 판 위 내 일반 말 하나를 펠리컨으로 바꿉니다. 펠리컨은 말을 잡으면 죽이지 않고 삼킵니다. 삼킨 채로 골인하면 삼킨 말의 주인을 탈락시킵니다. (펠리컨이 잡히면 삼킨 말은 풀려납니다)',use:1,tg:'own'},
  {id:'nunchi',tag:'start',icon:'👀',name:'눈치싸움',d:'다음 증강 선택 때 모두에게 같은 선택지가 나옵니다. 가장 많이 선택된 증강은 무효가 됩니다. 내가 고른 증강이 무효가 되지 않으면 내 말 2개를 골인시킵니다.'},
@@ -125,7 +125,7 @@ const AUGS=[
  {id:'prophet',tag:'g',icon:'🔮',name:'예언',d:'플레이어 한 명과 윷 결과를 고릅니다. 그 사람이 다음에 던질 첫 결과가 맞으면 다음 내 턴에 모를 하나 받습니다.',use:2,tg:'predict'},
  // 사상가
  {id:'kant',tag:'g',icon:'🧐',name:'칸트: 정언명령',d:'2회: 이번 턴의 윷 결과를 모두 수단으로 바쳐 어마어마한 짓을 저지릅니다. 판 위 모든 상대 말이 집으로 돌아가고, 바친 칸 수의 합(최소 5)만큼 내 가장 앞선 말이 나아갑니다. 정언명령: 그 뒤 3라운드 동안 아무도 내 말을 잡을 수 없습니다.',use:2},
- {id:'aristo',tag:'g',icon:'🏛️',name:'아리스토텔레스: 폴리스',d:'인간은 폴리스적 동물! 라운드가 끝날 때 내 말이 2개 이상 업혀 있는 칸에는 자연적으로 폴리스(🏛️)가 세워집니다(최대 3곳, 영구). 상대 말은 폴리스를 지나가려면 성문 앞에서 멈춰야 하고, 폴리스에 멈추면 공동체 밖으로 쫓겨나 집으로 돌아갑니다.'},
+ {id:'aristo',tag:'g',icon:'🏛️',name:'아리스토텔레스: 폴리스',d:'인간은 폴리스적 동물! 라운드가 끝날 때 내 말이 3개 이상 업혀 있는 칸에는 자연적으로 폴리스(🏛️)가 세워집니다(최대 3곳, 영구). 상대 말은 폴리스를 지나가려면 성문 앞에서 멈춰야 하고, 폴리스에 멈추면 공동체 밖으로 쫓겨나 집으로 돌아갑니다.'},
  {id:'renemy',tag:'g',icon:'🚨',name:'루소: 국가의 적',d:'1회: 상대 한 명을 국가의 적으로 선포합니다. 3라운드 동안 그 사람의 말은 시민이 아니라 적이라서, 다른 사람의 말이 지나가기만 해도 잡힙니다. 보호막·평화 협정도 소용없습니다.',use:1,tg:'opp'},
  {id:'general',tag:'g',icon:'🗳️',name:'루소: 일반의지',d:'1회: 일반의지가 사유재산을 정리합니다! 모든 사람의 골인한 말 수가 가장 적은 사람과 같아지고, 남는 말은 집으로 돌아갑니다.',use:1},
  {id:'becca',tag:'g',icon:'⛓️',name:'베카리아: 종신 노역형',d:'사형 말고 노역형! 내가 잡은 상대 말은 집으로 가지 않고 그 자리에서 쇠사슬에 묶인 노역수(⛓️)가 됩니다. 노역수는 3라운드 동안 움직이지 못하고, 나를 위해 길을 막습니다 — 다른 사람의 말은 그 칸을 지나가려면 멈춰야 합니다.'},
@@ -137,7 +137,7 @@ const AUGS=[
  {id:'mozi',tag:'g',icon:'🤲',name:'묵자: 겸애',d:'비공(非攻)·겸애(兼愛): 나는 상대 말을 잡지 않습니다. 대신 내 말이 상대 말과 같은 칸에 멈추면 겸애 교리를 전파해 그 말을 신도(🤲)로 만듭니다. 신도가 된 상대 말이 5개가 되면 승리합니다.'},
  {id:'thoreau',tag:'g',icon:'🌲',name:'소로: 월든',d:'1회: 월든 숲으로 은둔! 판 위 내 말이 모두 2라운드 동안 숲에 숨어 아무도 못 잡습니다. 돌아올 때는 원래 자리보다 3칸 앞에 나타납니다. 시민 불복종: 얼음·잠깐!·윷 맞히기·자석·함정은 양심에 따라 거부합니다.',use:1},
  {id:'rawls',tag:'g',icon:'🎭',name:'롤스: 무지의 베일',d:'1회: 무지의 베일! 모든 플레이어의 판 위·집에 있는 말 배치를 무작위로 섞어 나눠 줍니다(골인한 말은 그대로). 차등의 원칙: 라운드가 끝날 때마다 골인한 말이 가장 적은 사람이 다음 턴에 개를 받습니다(그게 나면 걸).',use:1},
- {id:'singer',tag:'g',icon:'💸',name:'싱어: 효율적 이타주의',d:'턴마다 한 번, 내 윷 결과 중 가장 큰 것을 골인한 말이 가장 적은 상대에게 기부합니다. 공리 계산 — 성공 가능성 50%: 성공하면 공리 점수 +1. 공리 점수 3점이면 세상을 가장 행복하게 만들어 승리합니다.',perTurn:1},
+ {id:'singer',tag:'g',icon:'💸',name:'싱어: 효율적 이타주의',d:'턴마다 한 번, 내 윷 결과 중 가장 큰 것을 골인한 말이 가장 적은 상대에게 기부합니다. 공리 계산 — 성공 가능성 50%: 성공하면 공리 점수 +1. 공리 점수 5점이면 세상을 가장 행복하게 만들어 승리합니다.',perTurn:1},
  // 1라운드 전용
  {id:'exch',tag:'start',icon:'⚖️',name:'등가교환',d:'내 말이 3개가 되고 윷가락 3개로 던집니다. (윷은 안 나오고 모·걸이 잘 나옴)'},
  {id:'fast',tag:'start',icon:'⏩',name:'스피드 게임',d:'모든 플레이어의 말이 2개가 되고, 내 말은 도·개 자리에서 시작합니다.'},
@@ -388,7 +388,7 @@ function advance(G){// 다음 사람으로
 function endRound(G){
  if(G.round>40){addLog(G,'40라운드가 지나 골인한 말 수로 남은 순위를 정합니다.');alive(G).sort((a,b)=>G.seats[b].pieces.filter(p=>p.n==='F').length-G.seats[a].pieces.filter(p=>p.n==='F').length).forEach(k=>{if(G.phase!=='over')place(G,k,true,'40라운드 판정')});return}
  G.seats.forEach(st=>st.aug.forEach(a=>{if(a.off&&a.until&&G.round>=a.until){a.off=false;delete a.until;addLog(G,`🐱 ${st.name}의 ${AUG[a.id].name}이(가) 돌아왔습니다.`)}}));
- alive(G).forEach(o=>{if(!has(G,o,'aristo'))return;G.polis=G.polis||{};const x=G.seats[o],c={};x.pieces.forEach(p=>{if(onBoard(p)&&p.n!=='o0')c[p.n]=(c[p.n]||0)+1});for(const n in c){if(c[n]<2||G.polis[n]!=null)continue;if(Object.values(G.polis).filter(v=>v===o).length>=3)break;G.polis[n]=o;addLog(G,`🏛️ ${x.name}: 국가는 자연적으로 형성됩니다! 폴리스가 세워졌습니다.`)}});
+ alive(G).forEach(o=>{if(!has(G,o,'aristo'))return;G.polis=G.polis||{};const x=G.seats[o],c={};x.pieces.forEach(p=>{if(onBoard(p)&&p.n!=='o0')c[p.n]=(c[p.n]||0)+1});for(const n in c){if(c[n]<3||G.polis[n]!=null)continue;if(Object.values(G.polis).filter(v=>v===o).length>=3)break;G.polis[n]=o;addLog(G,`🏛️ ${x.name}: 국가는 자연적으로 형성됩니다! 폴리스가 세워졌습니다.`)}});
  G.seats.forEach((x,o)=>{if(x.out||x.done)return;x.pieces.forEach(p=>{if(!p.wal||G.round<p.wal.until)return;if(p.n==='H'){const w=walk(p.wal.n,3),d=w[w.length-1];p.n=d==='FIN'?'F':d;p.prev=null}p.lock=0;delete p.wal;addLog(G,`🌲 ${x.name}의 말이 월든 숲에서 돌아왔습니다.`)});if(x.pieces.every(p=>p.n==='F'))win(G,o,'🌲 월든에서 돌아와 모두 골인!')});
  if(alive(G).some(o=>has(G,o,'rawls'))){const L=alive(G),f=o=>G.seats[o].pieces.filter(p=>p.n==='F'&&!p.gone).length,mn=Math.min(...L.map(f));L.filter(o=>f(o)===mn).forEach(o=>{G.seats[o].bankRes.push(mk(has(G,o,'rawls')?'걸':'개','차등의 원칙'))});addLog(G,`📘 차등의 원칙: 가장 불리한 ${L.filter(o=>f(o)===mn).map(o=>G.seats[o].name).join(', ')}에게 다음 턴 보너스!`)}
  if(G.reaper){const R=G.reaper;// 가장 가까운 상대 말 쪽으로 한 칸
@@ -534,7 +534,7 @@ function useAug(G,s,id,t){if(s!==G.turn||!['throw','move'].includes(G.phase)||!h
   case'general':{const L=alive(G),f=o=>G.seats[o].pieces.filter(p=>p.n==='F'&&!p.gone).length,mn=Math.min(...L.map(f));let n=0;L.forEach(o=>{let ex=f(o)-mn;G.seats[o].pieces.forEach(p=>{if(ex>0&&p.n==='F'&&!p.gone){p.n='H';p.prev=null;ex--;n++}})});if(!n)return false;addLog(G,`🗳️ ${st.name}: 일반의지! 골인한 말 ${n}개가 집으로 돌아가 모두 ${mn}개로 같아졌습니다.`);break}
 
   case'singer':{if(!G.results.length||!others.length)return false;let bi=0;G.results.forEach((r,i)=>{if(r.v>G.results[bi].v)bi=i});const r=G.results.splice(bi,1)[0];const f=o=>G.seats[o].pieces.filter(p=>p.n==='F'&&!p.gone).length;const tg=others.slice().sort((a,b)=>f(a)-f(b))[0];G.seats[tg].bankRes.push(mk(r.k,'기부'));
-   if(rnd(G)<.5){st.util=(st.util||0)+1;addLog(G,`💸 ${st.name}: ${G.seats[tg].name}에게 ${r.k} 기부 — 성공! 공리 점수 ${st.util}/3`);if(st.util>=3)win(G,s,'💸 효율적 이타주의: 공리 점수 3점!')}else addLog(G,`💸 ${st.name}: ${G.seats[tg].name}에게 ${r.k} 기부 — 이번엔 효과가 없었습니다.`);break}
+   if(rnd(G)<.5){st.util=(st.util||0)+1;addLog(G,`💸 ${st.name}: ${G.seats[tg].name}에게 ${r.k} 기부 — 성공! 공리 점수 ${st.util}/5`);if(st.util>=5)win(G,s,'💸 효율적 이타주의: 공리 점수 5점!')}else addLog(G,`💸 ${st.name}: ${G.seats[tg].name}에게 ${r.k} 기부 — 이번엔 효과가 없었습니다.`);break}
   case'loan':G.throws++;st.skip++;break;
   case'dober':{const n=Math.min(3,st.st.gae);if(!n){ok=false;break}for(let i=0;i<n;i++)G.results.push(mk('모','도베르만'));break}
   case'baduk':{if(!ownOn(t.a)||!ownOn(t.b))return false;const A1=st.pieces[t.a].n,B1=st.pieces[t.b].n;if(A1===B1)return false;
@@ -580,7 +580,7 @@ function useAug(G,s,id,t){if(s!==G.turn||!['throw','move'].includes(G.phase)||!h
   case'zombie':{if(!ownOn(t.pi)||st.pieces[t.pi].t)return false;st.pieces[t.pi].t='zomb';addLog(G,`🧟‍♂️ ${st.name}의 말이 좀비가 되었습니다.`);break}
   case'cannon':{if(!ownOn(t.pi)||st.pieces[t.pi].t)return false;st.pieces[t.pi].t='po';addLog(G,`💣 ${st.name}의 말이 포가 되었습니다.`);break}
   case'spin':{const a=[90,180,270][Math.floor(rnd(G)*3)];const f=a===90?(x,y)=>[100-y,x]:a===180?(x,y)=>[100-x,100-y]:(x,y)=>[y,100-x];mapBoard(G,f);addLog(G,`🎡 ${st.name}: 돌림판이 ${a}° 돌았습니다!`);break}
-  case'necro':{const ot=G.seats[t.o];if(!ot||!ot.out||t.o===s)return false;const i=G.ranks.indexOf(t.o);if(i>=0)G.ranks[i]=null;ot.out=false;ot.rank=0;ot.why='';ot.skip=0;
+  case'necro':{const ot=G.seats[t.o];if(!ot||!(ot.out||ot.done)||t.o===s)return false;const wasDone=ot.done;const i=G.ranks.indexOf(t.o);if(i>=0)G.ranks[i]=null;ot.out=false;ot.done=false;ot.rank=0;ot.why='';ot.skip=0;if(wasDone)ot.pieces.forEach(p=>{if(!p.gone){p.n='H';p.prev=null;p.lock=0}});
    if(G.hp)G.hp[t.o]=3;(G.bonds=G.bonds||[]).push({a:s,b:t.o});addLog(G,`🧟 ${st.name}: ${ot.name}을(를) 부활시켰습니다!`);break}
   case'pelican':{if(!ownOn(t.pi)||st.pieces[t.pi].t)return false;st.pieces[t.pi].t='peli';addLog(G,`🦤 ${st.name}의 말이 펠리컨으로 변했습니다.`);break}
   case'fix':{if(!KINDS.includes(t.k))return false;G.force[s]=t.k;break}
