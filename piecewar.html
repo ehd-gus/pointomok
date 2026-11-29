@@ -434,7 +434,7 @@ html.forced .roster{grid-template-columns:repeat(5,1fr)}
 <div id="arena">
  <div class="ctl p2 hidden" id="ctl2"><div class="stick" data-p="2"><i></i></div><div class="btns"><button class="ab jp" data-p="2" data-k="jp">점프</button><button class="ab sp" data-p="2" data-k="sp">⭐<b></b></button><button class="ab" data-p="2" data-k="at">공격</button></div></div>
  <div class="ainfo" id="ainfo2"></div>
- <div class="cvw"><canvas id="cv3"></canvas><canvas id="cv" width="600" height="600"></canvas><div class="ov3t" id="ov3t"></div><button class="aimb" id="bAim" type="button"></button><div class="oppa" id="oppA">▲</div><div class="ret" id="ret"></div><div class="myhp" id="myhp"><i></i></div><div class="ov3b" id="ov3b"></div></div>
+ <div class="cvw"><canvas id="cv3"></canvas><canvas id="cv" width="600" height="600"></canvas><div class="ov3t" id="ov3t"></div><div class="oppa" id="oppA">▲</div><div class="ret" id="ret"></div><div class="myhp" id="myhp"><i></i></div><div class="ov3b" id="ov3b"></div></div>
  <div class="ainfo" id="ainfo"></div>
  <div class="ctl" id="ctl1"><div class="stick" data-p="1"><i></i></div><div class="btns"><button class="ab jp" data-p="1" data-k="jp">점프</button><button class="ab sp" data-p="1" data-k="sp">⭐<b></b></button><button class="ab" data-p="1" data-k="at">공격</button></div></div>
 </div>
@@ -442,7 +442,7 @@ html.forced .roster{grid-template-columns:repeat(5,1fr)}
  <li>6×6 판에서 1대1로 합니다. 각자 <b>킹·퀸·룩·비숍·나이트·궁수·마법사·소환사·총잡이 1개, 폰 2개</b>로 시작하고, 기물은 체스처럼 움직입니다. (폰은 앞으로 1칸, 상대를 칠 때는 앞쪽 대각선 1칸 / 궁수는 주변 1칸 또는 가로세로 2칸 / 마법사는 대각선 1~2칸 또는 가로세로 1칸 / 소환사는 주변 1칸 / 총잡이는 가로세로 1~3칸)</li>
  <li>상대 기물이 있는 칸으로 옮기면 <b>전투</b>가 열립니다. 두 기물을 직접 조종해서 싸우고, 상대 체력을 0으로 만든 쪽이 그 칸을 차지합니다. 진 기물은 사라집니다.</li>
  <li>전투는 <b>45초</b>입니다. 승부가 안 나면 공격한 기물은 원래 칸으로 돌아갑니다. 깎인 체력은 전투가 끝나도 그대로 남습니다.</li>
- <li><b>직접 조준</b>(기본): 전투 화면을 손가락으로 끌어서 시선을 돌리고, 가운데 조준점에 맞춰 공격 버튼으로 쏩니다. 조준점이 상대에 가까우면 살짝 보정해 줍니다. 오른쪽 위 버튼으로 <b>자동 조준</b>으로 바꿀 수 있습니다. (키보드: Q·E로 돌기)</li>
+ <li><b>직접 조준</b>: 전투 화면을 손가락으로 끌어서 시선을 돌리고, 가운데 조준점에 맞춰 공격 버튼으로 쏩니다. 자동 조준은 없습니다. 화면 밖 상대는 가장자리 빨간 화살표로 보입니다. (키보드: Q·E로 돌기)</li>
  <li>전투는 <b>1인칭</b>으로 내 기물 눈높이에서 상대를 바라봅니다. 원을 위로 밀면 상대 쪽으로, 좌우로 밀면 옆걸음으로 피합니다. (둘이 하기는 위에서 내려다보는 화면)</li>
  <li>조작: 왼쪽 원을 끌어서 이동, <b>점프</b> 버튼으로 점프, <b>공격</b> 버튼으로 기본 공격, <b>⭐</b> 버튼으로 특수 공격. ⭐는 때리거나 맞으면 차오르고 꽉 차야 쓸 수 있습니다. (키보드: 방향키·WASD 이동, 스페이스 점프, J 공격, K 특수)</li>
  <li>아래 <b>기물 카드</b>를 누르거나 판 위 기물을 <b>꾹 누르면</b> 그 기물의 능력을 볼 수 있습니다.</li>
@@ -592,7 +592,7 @@ const inp={1:{mx:0,my:0,at:0,sp:0,jp:0},2:{mx:0,my:0,at:0,sp:0,jp:0}};
 const inBox=(b,x,y,pad=0)=>Math.abs(x-b.x)<=b.w/2+pad&&Math.abs(y-b.y)<=b.h/2+pad;
 function gh(x,y){let h=0;CUR.box.forEach(b=>{if(b.top>h&&inBox(b,x,y))h=b.top});return h}
 const CH=28;
-let AIM=(()=>{try{return localStorage.getItem('pw-aim')||'manual'}catch(e){return 'manual'}})();
+const AIM='manual';
 const manual=f=>!!f.man;
 const ITEMS={heal:{ic:'❤️',nm:'회복',col:0xff5a6a,d:'체력 +30'},spd:{ic:'⚡',nm:'가속',col:0xffe14a,d:'6초 동안 1.6배 빠르게'},shield:{ic:'🛡️',nm:'보호막',col:0x6ab8ff,d:'피해 30까지 막아줌'},
  pow:{ic:'💪',nm:'힘',col:0xff8a3a,d:'6초 동안 공격 피해 1.5배'},gauge:{ic:'🌟',nm:'필살 충전',col:0xb08aff,d:'⭐ 게이지 +60'},jmp:{ic:'🦘',nm:'슈퍼 점프',col:0x6bdc8a,d:'8초 동안 점프 1.45배'}};
@@ -623,7 +623,7 @@ function collide(f){f.x=Math.max(f.r,Math.min(AW-f.r,f.x));f.y=Math.max(f.r,Math
   if(d<f.r){if(d>0){f.x=qx+dx/d*f.r;f.y=qy+dy/d*f.r}else{const l=f.x-(b.x-b.w/2),rr=(b.x+b.w/2)-f.x,t=f.y-(b.y-b.h/2),bt=(b.y+b.h/2)-f.y,m=Math.min(l,rr,t,bt);if(m===l)f.x=b.x-b.w/2-f.r;else if(m===rr)f.x=b.x+b.w/2+f.r;else if(m===t)f.y=b.y-b.h/2-f.r;else f.y=b.y+b.h/2+f.r}}})}
 function vert(f,dt){const g=gh(f.x,f.y);if(f.z<g){f.z=g;f.vz=0;f.gnd=true;return}if(f.z>g||f.vz>0){f.vz-=GZ*dt;f.z+=f.vz*dt;if(f.z<=g){f.z=g;f.vz=0;f.gnd=true}else f.gnd=false}else f.gnd=true}
 function shoot(S,f,o,ang,spd,extra){const sz=(f.z||0)+CH,dist=Math.hypot(o.x-f.x,o.y-f.y)||1;const tz=(o.z||0)+CH;let vz=(tz-sz)/(dist/spd);
- if(manual(f)){const ta=Math.atan2(o.y-f.y,o.x-f.x);let d=ang-ta;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;if(Math.abs(d)<.09){ang=ta}else vz=Math.tan(f.pitch||0)*spd}
+ if(manual(f))vz=Math.tan(f.pitch||0)*spd;
  S.shots.push(Object.assign({x:f.x,y:f.y,z:sz,vx:Math.cos(ang)*spd,vy:Math.sin(ang)*spd,vz,own:f,b:0},extra))}
 function aimAng(f){return manual(f)?f.yaw:Math.atan2(f.o.y-f.y,f.o.x-f.x)}
 function attack(S,f){const o=f.o,ang=aimAng(f),dist=Math.hypot(o.x-f.x,o.y-f.y),dz=Math.abs((o.z||0)-(f.z||0));let off=Math.atan2(o.y-f.y,o.x-f.x)-ang;while(off>Math.PI)off-=2*Math.PI;while(off<-Math.PI)off+=2*Math.PI;const inArc=!manual(f)||Math.abs(off)<.9;
@@ -872,9 +872,6 @@ function showTip(){$('tipT').textContent=TIPS[tipI];$('tipN').textContent=(tipI+
 $('tipBox').onclick=()=>{tipI=(tipI+1)%TIPS.length;showTip()};showTip();
 
 /* ---- 직접 조준: 화면 끌기 ---- */
-function aimLabel(){$('bAim').textContent=AIM==='manual'?'🎯 직접 조준':'🎯 자동 조준'}aimLabel();
-$('bAim').addEventListener('pointerdown',e=>e.stopPropagation());
-$('bAim').onclick=()=>{AIM=AIM==='manual'?'auto':'manual';try{localStorage.setItem('pw-aim',AIM)}catch(e){}inp[1].man=AIM==='manual'&&FP()?1:0;aimLabel()};
 {let lid=null,lx=0,ly=0;const cvw=document.querySelector('.cvw');
  cvw.addEventListener('pointerdown',e=>{if(e.target.closest('button,.stick'))return;lid=e.pointerId;lx=e.clientX;ly=e.clientY;try{cvw.setPointerCapture(lid)}catch(_){}});
  cvw.addEventListener('pointermove',e=>{if(e.pointerId!==lid)return;let dx=e.clientX-lx,dy=e.clientY-ly;lx=e.clientX;ly=e.clientY;if(document.documentElement.classList.contains('forced')){const t=dx;dx=dy;dy=-t}
