@@ -31,9 +31,10 @@
 <path d="M240 382 Q 256 398 272 382" fill="none" stroke="#7a2228" stroke-width="6" stroke-linecap="round"/>
 <!-- 볼 -->
 <ellipse cx="200" cy="374" rx="15" ry="9" fill="#ffb3b6" opacity=".8"/><ellipse cx="312" cy="374" rx="15" ry="9" fill="#ffb3b6" opacity=".8"/>
-<!-- 오목알 -->
-<circle cx="176" cy="196" r="34" fill="url(#blk)" stroke="#5a5a5a" stroke-width="3"/>
-<circle cx="256" cy="142" r="34" fill="url(#wht)" stroke="#8d8676" stroke-width="2"/>
-<circle cx="336" cy="196" r="34" fill="url(#gld)" stroke="#6b4f12" stroke-width="2"/>
+<!-- 던지는 게임들: 오목알 · 윷가락 · 저울 카드 · 체스 기물 -->
+<circle cx="164" cy="214" r="30" fill="url(#blk)" stroke="#5a5a5a" stroke-width="3"/>
+<g transform="translate(214 150) rotate(-28)"><rect x="-13" y="-48" width="26" height="96" rx="12" fill="#e9c98c" stroke="#8a6330" stroke-width="3"/><path d="M-6 -28 l12 12 m0 -12 l-12 12 M-6 -4 l12 12 m0 -12 l-12 12 M-6 20 l12 12 m0 -12 l-12 12" stroke="#6b4420" stroke-width="3.5" stroke-linecap="round"/></g>
+<g transform="translate(300 146) rotate(18)"><rect x="-30" y="-42" width="60" height="84" rx="8" fill="#fbf4e6" stroke="#c9444d" stroke-width="4"/><text x="0" y="14" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-weight="bold" font-size="36" fill="#c9444d">+8</text></g>
+<g transform="translate(352 214) scale(1.35)"><path d="M-20 30 L22 30 L22 22 L15 17 C21 1 19 -15 6 -27 L1 -36 L-5 -27 C-15 -25 -23 -14 -25 -3 L-15 1 L-8 -6 C-10 5 -19 11 -19 19 L-20 22 Z" fill="url(#gld)" stroke="#6b4f12" stroke-width="2.5" stroke-linejoin="round"/><circle cx="-4" cy="-15" r="2.6" fill="#3a2a0a"/></g>
 </g>
 </svg>
