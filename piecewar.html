@@ -340,7 +340,9 @@ body:has(#instBar:not(.hide)) .modal:not(#mInstall){padding-bottom:96px}body:has
 .sq.at{box-shadow:inset 0 0 0 3px #e06b5b}
 .sq.last{background:#4a3a22}
 .pc{position:relative;filter:drop-shadow(0 2px 2px rgba(0,0,0,.6))}
-.pc.w{color:#f3e9d8}.pc.b{color:#e0525c}
+.pc.w{color:#f3e9d8;text-shadow:0 0 2px #000,0 0 1px #000}.pc.b{color:#ff4d5c;text-shadow:0 0 2px #2a0004,0 0 1px #2a0004}
+.pwb,.pwb *{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+@media(min-width:700px){.pw{max-width:760px}.sq{font-size:clamp(40px,7vw,72px)!important}.cvw{width:min(94vw,calc(100svh - 300px),820px)!important}.ctl{width:min(94vw,820px)}}
 .hpb{position:absolute;left:12%;right:12%;bottom:6%;height:5px;border-radius:3px;background:#000a;overflow:hidden}.hpb i{display:block;height:100%;background:#6bbf7a}.hpb i.mid{background:#e8c25a}.hpb i.low{background:#e06b5b}
 .pw-note{min-height:20px;margin:0;text-align:center;color:var(--gold);font-size:15px}
 .roster{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
@@ -448,7 +450,7 @@ html.forced .roster{grid-template-columns:repeat(5,1fr)}
  <li>아래 <b>기물 카드</b>를 누르거나 판 위 기물을 <b>꾹 누르면</b> 그 기물의 능력을 볼 수 있습니다.</li>
  <li>전투 맵은 아주 넓고, <b>계단·낮은 단은 걸어서 올라갈 수 있습니다</b>(한 번에 조금씩 높은 곳까지). 너무 높은 곳은 막힙니다. 높은 곳에 있으면 낮은 곳의 근접 공격이 닿지 않고, 탄은 높이를 맞춰 날아갑니다.</li>
  <li>전투 중에 <b>아이템</b>이 하늘에서 떨어집니다. 걸어가서 먹으면 효과가 생깁니다: ❤️ 회복(체력 +30) · ⚡ 가속(6초 1.6배 빠르게) · 🛡️ 보호막(피해 30까지 막음) · 💪 힘(6초 피해 1.5배) · 🌟 필살 충전(⭐ +60)</li>
- <li>전투 맵은 매번 3개 중 무작위입니다: <b>고대 신전</b>(가운데 높은 제단과 계단) · <b>정원 미로</b>(넘을 수 없는 울타리, 계단으로 오르는 탑) · <b>용암 협곡</b>(가운데 용암 강, 징검돌을 밟거나 용암을 뚫고 건너기)</li>
+ <li>전투 맵은 매번 3개 중 무작위입니다: <b>고대 신전</b>(가운데 높은 제단과 계단) · <b>정원 미로</b>(넘을 수 없는 울타리, 계단으로 오르는 탑) · <b>용암 협곡</b>(가운데 용암 강, 다리 2개나 징검돌로 건너기)</li>
  <li>👑 킹(체력 140) 왕의 검기: 베기 + 짧은 검기 발사 / ⭐ 왕의 분노: 크게 베고 밀쳐냄 + 4초 동안 받는 피해 절반<br>🏰 룩(150) 대포 / ⭐ 포격 세례: 잠시 뒤 상대 자리에 포탄 5발<br>⛪ 비숍(80) 튕기는 마법 구슬 / ⭐ 성역: 2초 무적 + 체력 25 회복<br>🐴 나이트(90) 창 돌진 / ⭐ 연속 돌진: 3번 연달아 돌진, 돌진 중 무적<br>♟️ 폰(50) 단검 / ⭐ 분신: 가짜 폰 2개가 공격을 대신 맞음<br>👸 퀸(110) 번개 채찍(긴 근접) / ⭐ 번개 폭풍: 상대 주변에 번개 3번<br>🏹 궁수(70) 빠른 화살 / ⭐ 화살비: 화살 5발 부채꼴<br>🧙 마법사(75) 화염구 / ⭐ 순간이동 + 얼음 폭발: 상대 뒤로 이동하며 얼려서 느리게<br>🔮 소환사(85) 따라가는 영혼탄 / ⭐ 하수인 소환: 하수인 2마리가 쫓아가 공격<br>🔫 총잡이(80) 연발 사격 3발 / ⭐ 저격: 조준 후 아주 빠른 한 발(피해 35)</li>
  <li>폰이 상대 끝 줄에 닿으면 <b>승급</b>해서 룩·비숍·나이트·궁수 중 하나로 바뀌고 체력이 꽉 찹니다.</li>
  <li><b>상대 킹을 잡으면 승리</b>합니다.</li>
@@ -489,7 +491,7 @@ html.forced .roster{grid-template-columns:repeat(5,1fr)}
 {
 const $=id=>document.getElementById(id);
 const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const N6=6,GL={K:'♚',Q:'♛',R:'♜',B:'♝',N:'♞',A:'➶',W:'✧',Z:'☥',T:'✛',P:'♟'},NM={K:'킹',Q:'퀸',R:'룩',B:'비숍',N:'나이트',A:'궁수',W:'마법사',Z:'소환사',T:'총잡이',P:'폰'},IC={K:'👑',Q:'👸',R:'🏰',B:'⛪',N:'🐴',A:'🏹',W:'🧙',Z:'🔮',T:'🔫',P:'♟️'};
+const N6=6,GL={K:'♚\uFE0E',Q:'♛\uFE0E',R:'♜\uFE0E',B:'♝\uFE0E',N:'♞\uFE0E',A:'➶\uFE0E',W:'✧\uFE0E',Z:'☥\uFE0E',T:'✛\uFE0E',P:'♟\uFE0E'},NM={K:'킹',Q:'퀸',R:'룩',B:'비숍',N:'나이트',A:'궁수',W:'마법사',Z:'소환사',T:'총잡이',P:'폰'},IC={K:'👑',Q:'👸',R:'🏰',B:'⛪',N:'🐴',A:'🏹',W:'🧙',Z:'🔮',T:'🔫',P:'♟️'};
 const INFO={
  K:{spd:'보통',mv:'주변 1칸',at:'왕의 검기',atd:'대검으로 베면서(피해 20) 짧게 날아가는 검기도 함께 발사(피해 12)',sp:'왕의 분노',spd2:'주변을 크게 한 바퀴 베고(피해 32) 상대를 멀리 밀쳐냄 + 4초 동안 받는 피해 절반',etc:'잡히면 바로 집니다.'},
  Q:{spd:'빠른 편',mv:'가로·세로·대각선 원하는 만큼',at:'번개 채찍',atd:'사거리가 긴 근접, 피해 14',sp:'번개 폭풍',spd2:'상대 주변에 번개 3번 (각 피해 14)'},
@@ -556,7 +558,9 @@ function render(){if(!G){$('board').innerHTML='';return}const mv=sel?moves(sel):
  if(MODE==='net'&&host)sync();
  if(G.over&&!endShown){endShown=true;const w=G.over;setTimeout(()=>{$('endBig').textContent=MODE==='duo'?`${w===1?'흰':'빨강'} 승리!`:w===MY?'승리!':'패배';$('endP').textContent=w===MY||MODE==='duo'?'상대 킹을 잡았습니다.':'킹을 잃었습니다.';$('mEnd').classList.add('on')},900)}}
 $('roster').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;$('infoBody').innerHTML=infoHTML(b.dataset.t);$('mInfo').classList.add('on')});
-let lpT=null;$('board').addEventListener('pointerdown',e=>{const sq=e.target.closest('.sq');if(!sq||!G)return;const p=at(+sq.dataset.r,+sq.dataset.c);if(!p)return;lpT=setTimeout(()=>{lpT='done';$('infoBody').innerHTML=infoHTML(p.t,p.hp);$('mInfo').classList.add('on')},550)});
+let lpT=null,lpX=0,lpY=0;$('board').addEventListener('pointerdown',e=>{const sq=e.target.closest('.sq');if(!sq||!G)return;const p=at(+sq.dataset.r,+sq.dataset.c);if(!p)return;lpX=e.clientX;lpY=e.clientY;lpT=setTimeout(()=>{lpT='done';$('infoBody').innerHTML=infoHTML(p.t,p.hp);$('mInfo').classList.add('on')},700)});
+$('board').addEventListener('pointermove',e=>{if(lpT&&lpT!=='done'&&Math.hypot(e.clientX-lpX,e.clientY-lpY)>12){clearTimeout(lpT);lpT=null}});
+$('board').addEventListener('contextmenu',e=>e.preventDefault());
 ['pointerup','pointerleave','pointercancel'].forEach(k=>$('board').addEventListener(k,()=>{if(lpT&&lpT!=='done')clearTimeout(lpT)}));
 $('board').addEventListener('click',e=>{if(lpT==='done'){lpT=null;return}const sq=e.target.closest('.sq');if(!sq||!G||G.over||busy||G.busy)return;if(MODE!=='duo'&&G.turn!==MY)return;const r=+sq.dataset.r,c=+sq.dataset.c,p=at(r,c);
  if(sel){const m=moves(sel).find(x=>x[0]===r&&x[1]===c);if(m){if(MODE==='net'&&!host){send({t:'mv',f:[sel.r,sel.c],to:[r,c]});sel=null;render();return}doMove(sel,r,c);return}}
@@ -586,6 +590,7 @@ const MAPS=[{id:0,name:'고대 신전',lava:[],pil:[{x:300,y:300,r:40},{x:900,y:
  {id:2,name:'용암 협곡',pil:[{x:140,y:140,r:36},{x:1060,y:1060,r:36}],
   lava:Array.from({length:14},(_,i)=>({x:600+Math.sin(i*.7)*40,y:i*90+20,r:100})).concat([{x:260,y:300,r:80},{x:940,y:900,r:80}]),
   box:[{x:600,y:150,w:90,h:90,top:30},{x:610,y:420,w:90,h:90,top:30},{x:590,y:700,w:90,h:90,top:30},{x:600,y:980,w:90,h:90,top:30},
+   {x:600,y:570,w:380,h:70,top:20},{x:600,y:1090,w:380,h:70,top:20},
    {x:300,y:820,w:210,h:210,top:65},{x:300,y:680,w:130,h:80,top:32},{x:900,y:360,w:210,h:210,top:65},{x:900,y:500,w:130,h:80,top:32}]}];
 let CUR=MAPS[0];
 const inp={1:{mx:0,my:0,at:0,sp:0,jp:0},2:{mx:0,my:0,at:0,sp:0,jp:0}};
@@ -604,7 +609,7 @@ function pickItem(S,f,it){const I=ITEMS[it.k];f.buf=f.buf||{};
  S.fx.push({k:'txt',x:f.x,y:f.y,z:f.z,t:.9,s:I.ic+' '+I.nm+'!'});S.fx.push({k:'ring',x:f.x,y:f.y,z:f.z,r:40,t:.4,col:'#fff6c0'})}
 function battle(a,d){return new Promise(res=>{const two=MODE==='duo';$('arena').classList.add('on');$('arena').classList.toggle('two',two);$('ctl2').classList.toggle('hidden',!two);
  const mk=(p,x,ctrl)=>({p,t:p.t,side:p.side,x,y:HW,z:0,vz:0,gnd:true,r:16,hp:p.hp,max:p.max,spd:ST[p.t].sp*1.25,g:0,cd:0,inv:0,half:0,dash:null,dq:0,dec:[],ctrl,ai:{s:1,tt:0,tgt:null,px:0,py:0,stk:0}});
- CUR=MAPS[Math.floor(Math.random()*MAPS.length)];const A=mk(a,150,a.side),D=mk(d,AW-150,d.side);const F=[A,D];F.forEach(f=>{f.o=f===A?D:A;f.z=gh(f.x,f.y)});
+ {const fm=/[?&]map=(\d)/.exec(location.search);CUR=fm&&MAPS[+fm[1]]?MAPS[+fm[1]]:MAPS[Math.floor(Math.random()*MAPS.length)]}const A=mk(a,150,a.side),D=mk(d,AW-150,d.side);const F=[A,D];F.forEach(f=>{f.o=f===A?D:A;f.z=gh(f.x,f.y)});
  const S={F,shots:[],marks:[],fx:[],items:[],itT:3,time:45,start:1.8,end:0,res:null,map:CUR.id};
  const human=f=>MODE!=='ai'||f.side===1;bOn=true;window.__pwS=S;
  Object.values(inp).forEach(i=>{i.mx=i.my=0;i.at=i.sp=i.jp=0});
@@ -654,7 +659,9 @@ function aiCtl(S,f,dt){const o=f.o;const A=f.ai;A.tt-=dt;if(A.tt<=0){A.tt=.8+Mat
  let mx=0,my=0,jp=0;const k=d>want+15?1:d<want-25?-1:0;mx+=dx/d*k;my+=dy/d*k;mx+=-dy/d*A.s*.7;my+=dx/d*A.s*.7;
  S.shots.forEach(s=>{if(s.own===f)return;const rx=f.x-s.x,ry=f.y-s.y,rd=Math.hypot(rx,ry);if(rd<120&&(s.vx*rx+s.vy*ry)>0){const n=Math.hypot(s.vx,s.vy);mx+=-s.vy/n*1.5*A.s;my+=s.vx/n*1.5*A.s;if(rd<70&&Math.random()<.05)jp=1}});
  S.marks.forEach(m=>{if(m.own!==f&&Math.hypot(m.x-f.x,m.y-f.y)<44){mx+=(f.x-m.x)/30;my+=(f.y-m.y)/30}});
- CUR.lava.forEach(l=>{const q=Math.hypot(f.x-l.x,f.y-l.y)||1;if(q<l.r+40&&f.z<5){mx+=(f.x-l.x)/q*1.6;my+=(f.y-l.y)/q*1.6;if(q<l.r+10)jp=1}});
+ const across=CUR.id===2&&Math.sign(f.x-600)!==Math.sign(tx.x-600)&&k>=0;
+ if(across){const by=Math.abs(f.y-570)<Math.abs(f.y-1090)?570:1090;if(Math.abs(f.y-by)>22){mx=(f.x<600?-1:1)*.1;my=Math.sign(by-f.y)}else{mx=Math.sign(600-f.x);my=(by-f.y)/40}}
+ else CUR.lava.forEach(l=>{const q=Math.hypot(f.x-l.x,f.y-l.y)||1;if(q<l.r+40&&f.z<5){mx+=(f.x-l.x)/q*1.6;my+=(f.y-l.y)/q*1.6;if(q<l.r+10)jp=1}});
  let bi=null,bd=1e9;(S.items||[]).forEach(it=>{if(it.fall>0)return;const q=Math.hypot(it.x-f.x,it.y-f.y)*(it.k==='heal'&&f.hp<f.max*.5?.4:1);if(q<bd){bd=q;bi=it}});
  if(bi&&bd<320){const ix=bi.x-f.x,iy=bi.y-f.y,iq=Math.hypot(ix,iy)||1;mx=mx*.4+ix/iq*1.4;my=my*.4+iy/iq*1.4;if(bi.z>f.z+16&&iq<130)jp=1}
  const mv=Math.hypot(f.x-A.px,f.y-A.py);A.px=f.x;A.py=f.y;if(k&&mv<.4)A.stk+=dt;else A.stk=Math.max(0,A.stk-dt);if(A.stk>.35){jp=1;A.s*=-1;A.tt=.6;A.stk=0}
@@ -765,7 +772,7 @@ function init3(){if(R3.ok||typeof THREE==='undefined')return R3.ok;try{
  const wm=new T.MeshStandardMaterial({color:0x6b5236,roughness:.7});[[0,-30.25,60.9,.5],[0,30.25,60.9,.5],[-30.25,0,.5,60],[30.25,0,.5,60]].forEach(([x,z,w,d])=>{const m=new T.Mesh(new T.BoxGeometry(w,.6,d),wm);m.position.set(x,.3,z);m.castShadow=m.receiveShadow=true;sc.add(m)});
  const maps=MAPS.map(M=>{const gr=new T.Group();M.pil.forEach(p=>{const m=new T.Mesh(new T.CylinderGeometry(p.r/20,p.r/20*1.1,9,24),new T.MeshStandardMaterial({color:M.id===1?0x3f5a3a:0x4a3a2a,roughness:.8}));m.position.set((p.x-HW)/20,4.5,(p.y-HW)/20);m.castShadow=m.receiveShadow=true;gr.add(m)});
   M.lava.forEach(l=>{const m=new T.Mesh(new T.CircleGeometry(l.r/20,40),new T.MeshStandardMaterial({color:0xc8361a,emissive:0xb02808,emissiveIntensity:.75,roughness:.5}));m.rotation.x=-Math.PI/2;m.position.set((l.x-HW)/20,.02,(l.y-HW)/20);gr.add(m)});if(M.lava.length){const pl=new T.PointLight(0xff6a2a,1.6,40);pl.position.set(0,3,0);gr.add(pl)}
-  M.box.forEach(b=>{if(b.top<=0)return;const col=M.id===1?(b.top>100?0x3f6a3a:0x6b4a2a):M.id===2?0x5a4038:0x8a7a62;const m=new T.Mesh(new T.BoxGeometry(b.w/20,b.top/20,b.h/20),new T.MeshStandardMaterial({color:col,roughness:.85}));m.position.set((b.x-HW)/20,b.top/40,(b.y-HW)/20);m.castShadow=m.receiveShadow=true;gr.add(m)});
+  M.box.forEach(b=>{if(b.top<=0)return;const col=M.id===1?(b.top>100?0x3f6a3a:0x6b4a2a):M.id===2?(b.top===20?0x7a5530:0x5a4038):0x8a7a62;const m=new T.Mesh(new T.BoxGeometry(b.w/20,b.top/20,b.h/20),new T.MeshStandardMaterial({color:col,roughness:.85}));m.position.set((b.x-HW)/20,b.top/40,(b.y-HW)/20);m.castShadow=m.receiveShadow=true;gr.add(m)});
   gr.visible=false;sc.add(gr);return gr});
  Object.assign(R3,{ok:true,maps,floor,T,rd,sc,cam,F:{},dec:[],shots:[],rings:[],texts:[],items:[],shields:[],txc:new Map(),shake:0,lastHp:{}});return true}catch(e){console.warn(e);return false}}
 function pieceMesh(t,side){const T=R3.T,grp=new T.Group();const mat=new T.MeshStandardMaterial({color:side===1?0xefe2c8:0x9a2430,roughness:.42,metalness:.08,emissive:0x000000});
