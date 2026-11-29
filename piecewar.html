@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#120d0e">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -420,11 +420,11 @@ html.forced .pw>*{grid-column:2}
 html.forced .pw>#board.pwb{grid-column:1;grid-row:1/span 6;width:calc(var(--H) - 120px);height:auto;min-width:230px}
 html.forced header{padding-top:6px!important;padding-bottom:6px!important}
 html.forced .roster{grid-template-columns:repeat(5,1fr)}
-#bLand{font-weight:700}
+#bLand{font-weight:700}html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;overscroll-behavior:none}input,select,textarea{font-size:16px!important}.fsTip{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:200;background:#1d1517;border:1px solid #c9a34a;color:#fff;padding:12px 16px;border-radius:10px;max-width:88vw;font-size:15px;line-height:1.5;text-align:center;box-shadow:0 6px 24px #000a;display:none}.fsTip.on{display:block}
 </style>
 </head>
 <body>
-<header><h1>기물 전쟁</h1><nav><button id="bLand" aria-label="가로 화면으로 돌리기">↻ 가로</button><button id="bRule">규칙</button><button id="bExit">나가기</button></nav></header>
+<header><h1>기물 전쟁</h1><nav><button id="bFull" aria-label="전체화면">⛶ 전체</button><button id="bLand" aria-label="가로 화면으로 돌리기">↻ 가로</button><button id="bRule">규칙</button><button id="bExit">나가기</button></nav></header>
 <main class="pw">
  <div class="pw-side"><span id="sB"></span><span id="sW"></span></div>
  <div class="pw-top"><span id="banner">기물 전쟁</span></div>
@@ -607,7 +607,7 @@ function spawnItem(S){const ks=Object.keys(ITEMS);for(let t=0;t<40;t++){const x=
 function pickItem(S,f,it){const I=ITEMS[it.k];f.buf=f.buf||{};
  if(it.k==='heal')f.hp=Math.min(f.max,f.hp+30);if(it.k==='spd')f.buf.spd=6;if(it.k==='shield')f.shield=30;if(it.k==='pow')f.buf.pow=6;if(it.k==='gauge')f.g=Math.min(100,f.g+60);
  S.fx.push({k:'txt',x:f.x,y:f.y,z:f.z,t:.9,s:I.ic+' '+I.nm+'!'});S.fx.push({k:'ring',x:f.x,y:f.y,z:f.z,r:40,t:.4,col:'#fff6c0'})}
-function battle(a,d){return new Promise(res=>{const two=MODE==='duo';$('arena').classList.add('on');$('arena').classList.toggle('two',two);$('ctl2').classList.toggle('hidden',!two);
+function battle(a,d){return new Promise(res=>{const two=MODE==='duo';$('arena').classList.add('on');window.__unzoom&&__unzoom();$('arena').classList.toggle('two',two);$('ctl2').classList.toggle('hidden',!two);
  const mk=(p,x,ctrl)=>({p,t:p.t,side:p.side,x,y:HW,z:0,vz:0,gnd:true,r:16,hp:p.hp,max:p.max,spd:ST[p.t].sp*1.25,g:0,cd:0,inv:0,half:0,dash:null,dq:0,dec:[],ctrl,ai:{s:1,tt:0,tgt:null,px:0,py:0,stk:0}});
  {const fm=/[?&]map=(\d)/.exec(location.search);CUR=fm&&MAPS[+fm[1]]?MAPS[+fm[1]]:MAPS[Math.floor(Math.random()*MAPS.length)]}const A=mk(a,150,a.side),D=mk(d,AW-150,d.side);const F=[A,D];F.forEach(f=>{f.o=f===A?D:A;f.z=gh(f.x,f.y)});
  const S={F,shots:[],marks:[],fx:[],items:[],itT:3,time:45,start:1.8,end:0,res:null,map:CUR.id};
@@ -718,7 +718,7 @@ function draw(S){cx.setTransform(1,0,0,1,0,0);cx.clearRect(0,0,cv.width,cv.heigh
 
 function snap(S){const R=v=>Math.round(v*10)/10;return{F:S.F.map(f=>({t:f.t,side:f.side,x:R(f.x),y:R(f.y),z:R(f.z),r:f.r,hp:R(f.hp),max:f.max,g:Math.floor(f.g),inv:f.inv>0?1:0,half:f.half>0?1:0,dec:f.dec.map(e=>({x:R(e.x),y:R(e.y),z:R(e.z||0),m:e.m?1:0})),slow:f.slow>0?1:0,shield:Math.ceil(f.shield||0),buf:f.buf?{spd:f.buf.spd>0?1:0,pow:f.buf.pow>0?1:0,jmp:f.buf.jmp>0?1:0}:null})),items:(S.items||[]).map(it=>({x:R(it.x),y:R(it.y),z:R(it.z),k:it.k,fall:R(it.fall)})),
  shots:S.shots.map(x=>({x:R(x.x),y:R(x.y),z:R(x.z),r:x.r,col:x.col,vx:Math.round(x.vx),vy:Math.round(x.vy),o:x.own.side})),marks:S.marks.map(m=>({x:R(m.x),y:R(m.y),z:R(m.z||0),t:R(m.t),rr:m.rr,col:m.col})),fx:S.fx,time:R(S.time),start:R(S.start),res:S.res,map:S.map}}
-function guestBattle(sn){CUR=MAPS[sn.map]||MAPS[0];if(!$('arena').classList.contains('on')){$('arena').classList.add('on');$('arena').classList.remove('two');$('ctl2').classList.add('hidden');Object.values(inp).forEach(i=>{i.mx=i.my=0;i.at=i.sp=i.jp=0});const mf=sn.F.find(f=>f.side===MY),of=sn.F.find(f=>f.side!==MY);if(mf&&of){inp[1].yaw=Math.atan2(of.y-mf.y,of.x-mf.x);inp[1].pitch=0}inp[1].man=AIM==='manual'&&FP()?1:0}
+function guestBattle(sn){CUR=MAPS[sn.map]||MAPS[0];if(!$('arena').classList.contains('on')){$('arena').classList.add('on');window.__unzoom&&__unzoom();$('arena').classList.remove('two');$('ctl2').classList.add('hidden');Object.values(inp).forEach(i=>{i.mx=i.my=0;i.at=i.sp=i.jp=0});const mf=sn.F.find(f=>f.side===MY),of=sn.F.find(f=>f.side!==MY);if(mf&&of){inp[1].yaw=Math.atan2(of.y-mf.y,of.x-mf.x);inp[1].pitch=0}inp[1].man=AIM==='manual'&&FP()?1:0}
  draw3(sn);const me=sn.F.find(f=>f.side===MY);if(me){const b=document.querySelector('.ab.sp[data-p="1"]');b.classList.toggle('ready',me.g>=100);b.querySelector('b').style.height=me.g+'%';$('ainfo').textContent=`${IC[me.t]} ${NM[me.t]} ${Math.ceil(Math.max(0,me.hp))}/${me.max} · 공격: ${INFO[me.t].at} · ⭐ ${INFO[me.t].sp} ${me.g}%`+bufTxt(me)}$('ainfo2').textContent=''}
 setInterval(()=>{if(MODE==='net'&&!host&&$('arena').classList.contains('on')){const i=inp[1];send({t:'in',mx:Math.round(i.mx*100)/100,my:Math.round(i.my*100)/100,at:i.at,sp:i.sp,jp:i.jp,yaw:Math.round((i.yaw||0)*1000)/1000,pitch:Math.round((i.pitch||0)*1000)/1000,man:i.man?1:0});i.at=0;i.sp=0;i.jp=0}},50);
 
@@ -954,6 +954,18 @@ $('bLand').onclick=async()=>{const H=document.documentElement;
  catch(e){try{if(document.fullscreenElement)await document.exitFullscreen()}catch(_){}H.classList.add('forced');landLabel()}
  setTimeout(landLabel,300)};
 addEventListener('resize',landLabel);landLabel();
+/* ---- 전체화면 + 확대 막기 (아이패드/아이폰) ---- */
+{const tip=document.createElement('div');tip.className='fsTip';document.body.appendChild(tip);let tt=0;const say=m=>{tip.innerHTML=m;tip.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>tip.classList.remove('on'),4500)};tip.onclick=()=>tip.classList.remove('on');
+ const fsOn=()=>document.fullscreenElement||document.webkitFullscreenElement;const fl=()=>$('bFull').textContent=fsOn()?'⛶ 해제':'⛶ 전체';
+ $('bFull').onclick=async()=>{const H=document.documentElement;try{if(fsOn()){await(document.exitFullscreen||document.webkitExitFullscreen).call(document);return}
+  const rq=H.requestFullscreen||H.webkitRequestFullscreen;if(!rq)throw 0;await rq.call(H);setTimeout(()=>{if(!fsOn())say('전체화면이 안 돼요.<br>Safari <b>공유 버튼 → 홈 화면에 추가</b> 후 그 아이콘으로 열면 꽉 찬 화면으로 돼요.')},700)}
+  catch(e){say(navigator.standalone?'이미 꽉 찬 화면이에요.':'이 브라우저는 전체화면을 막아뒀어요.<br>Safari <b>공유 버튼 → 홈 화면에 추가</b> 후 그 아이콘으로 열면 꽉 찬 화면으로 돼요.')}};
+ document.addEventListener('fullscreenchange',fl);document.addEventListener('webkitfullscreenchange',fl);if(navigator.standalone)$('bFull').style.display='none';
+ ['gesturestart','gesturechange','gestureend'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault(),{passive:false}));
+ document.addEventListener('touchmove',e=>{if(e.touches.length>1||(e.scale&&e.scale!==1)||$('arena').classList.contains('on'))e.preventDefault()},{passive:false});
+ document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
+ const vp=document.querySelector('meta[name=viewport]'),vc=vp.content;window.__unzoom=()=>{if(window.visualViewport&&visualViewport.scale>1.01){vp.content=vc.replace('maximum-scale=1','maximum-scale=1.01');requestAnimationFrame(()=>vp.content=vc)}};
+ if(window.visualViewport)visualViewport.addEventListener('resize',()=>{if(visualViewport.scale>1.01&&$('arena').classList.contains('on'))__unzoom()})}
 /* ---- 로비 ---- */
 function start(mode){killNet();host=true;MY=1;endShown=false;const n=($('nick').value.trim()||'이름 없는 책략가').slice(0,12);try{localStorage.setItem('pomok-name',$('nick').value.trim())}catch(e){}MODE=mode;
  names=mode==='duo'?{1:'흰',2:'빨강'}:{1:n,2:'수석 악마'};logVisit(mode==='duo'?'기물 전쟁 둘이 하기':'기물 전쟁 혼자 연습',n);$('mLobby').classList.remove('on');$('mEnd').classList.remove('on');newGame()}
