@@ -411,6 +411,7 @@ function rollKind(G,s){const st=G.seats[s];
  const w=has(G,s,'clover')?[0,3,6,4,1,1]:[1,3,6,4,1,1];let r=rnd(G)*w.reduce((a,b)=>a+b),i=0;while(r>=w[i]){r-=w[i];i++}return[KINDS[i],'']}
 function throwYut(G,s,choose){if(G.phase!=='throw'||s!==G.turn||G.throws<=0)return null;const st=G.seats[s];
  let k,tag;if(has(G,s,'dogae')&&!G.force[s]){k=choose==='개'?'개':choose==='도'?'도':(rnd(G)<.5?'도':'개');tag='도개'}else{const rk=rollKind(G,s);k=rk[0];tag=rk[1];var fl=rk[2];if(has(G,s,'mencius')&&k!=='탈락'){const f=st.pieces.filter(p=>p.n==='F'&&!p.gone).length,k0=k;if(f>=1&&k0==='빽도')k='도';if(f>=2&&k0==='도')k='개';if(f>=3&&k0==='개')k='걸';if(k!==k0)tag='항심'}}
+ if(k==='빽도'&&!G.force[s]&&!has(G,s,'score')&&!st.pieces.some(onBoard)){for(let t=0;t<12&&k==='빽도';t++){const rk=rollKind(G,s);if(rk[0]!=='탈락'){k=rk[0];fl=rk[2]}}if(k==='빽도'){k='도';fl=1}tag=tag||''}
  if(k==='탈락'){G.throws--;G.lastThrow={k:'탈락',extra:0,id:Math.random(),s,sticks:6,fl:6};eliminate(G,s,'🎋 과유불급: 윷 6개가 모두 앞면!');G.ev++;if(G.phase!=='over'&&G.turn===s)endTurn(G);return{k:'탈락',v:0}}
  if(G.bluffArm===s){G.bluffArm=null;G.throws--;G.lastThrow={k:'?',extra:0,id:Math.random(),s,sticks:st.sticks,hide:1};addLog(G,`🤫 ${st.name}: 윷 결과를 숨겼습니다!`);
   G.vote={kind:'bluff',step:1,s,real:k,voters:[s],votes:{},ret:'throw'};G.phase='vote';G.ev++;return{k:'?',v:0}}
