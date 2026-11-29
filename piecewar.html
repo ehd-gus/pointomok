@@ -444,7 +444,7 @@ html.forced .roster{grid-template-columns:repeat(5,1fr)}
  <div class="ctl" id="ctl1"><div class="stick" data-p="1"><i></i></div><div class="btns"><button class="ab sp" data-p="1" data-k="sp">⭐<b></b></button><button class="ab" data-p="1" data-k="at">공격</button></div></div>
 </div>
 <div class="modal" id="mRule"><button class="mx" data-close aria-label="닫기">✕</button><div class="mbox"><h2>기물 전쟁 규칙</h2><ul>
- <li>6×6 판에서 1대1로 합니다. 각자 <b>킹·퀸·룩·비숍·나이트·궁수·마법사·소환사·카우보이 1개, 폰 2개</b>로 시작하고, 기물은 체스처럼 움직입니다. (폰은 앞으로 1칸, 상대를 칠 때는 앞쪽 대각선 1칸 / 궁수는 주변 1칸 또는 가로세로 2칸 / 마법사는 대각선 1~2칸 또는 가로세로 1칸 / 소환사는 주변 1칸 / 카우보이는 가로세로 1~3칸)</li>
+ <li>6×6 판에서 1대1로 합니다. 각자 <b>킹·퀸·룩·비숍·나이트·궁수·마법사·소환사·카우보이·샷건 1개, 폰 2개</b>로 시작하고, 기물은 체스처럼 움직입니다. (폰은 앞으로 1칸, 상대를 칠 때는 앞쪽 대각선 1칸 / 궁수는 주변 1칸 또는 가로세로 2칸 / 마법사는 대각선 1~2칸 또는 가로세로 1칸 / 소환사는 주변 1칸 / 카우보이는 가로세로 1~3칸 / 샷건은 주변 1칸 또는 대각선 2칸)</li>
  <li>상대 기물이 있는 칸으로 옮기면 <b>전투</b>가 열립니다. 두 기물을 직접 조종해서 싸우고, 상대 체력을 0으로 만든 쪽이 그 칸을 차지합니다. 진 기물은 사라집니다.</li>
  <li>전투는 <b>45초</b>입니다. 승부가 안 나면 공격한 기물은 원래 칸으로 돌아갑니다. 깎인 체력은 전투가 끝나도 그대로 남습니다.</li>
  <li><b>직접 조준</b>: 전투 화면을 손가락으로 끌어서 시선을 돌리고, 가운데 조준점에 맞춰 공격 버튼으로 쏩니다. 자동 조준은 없습니다. 화면 밖 상대는 가장자리 빨간 화살표로 보입니다. (키보드: Q·E로 돌기)</li>
@@ -454,7 +454,7 @@ html.forced .roster{grid-template-columns:repeat(5,1fr)}
  <li>전투 맵은 아주 넓고, <b>계단·낮은 단은 걸어서 올라갈 수 있습니다</b>(한 번에 조금씩 높은 곳까지). 너무 높은 곳은 막힙니다. 높은 곳에 있으면 낮은 곳의 근접 공격이 닿지 않고, 탄은 높이를 맞춰 날아갑니다.</li>
  <li>전투 중에 <b>아이템</b>이 하늘에서 떨어집니다. 걸어가서 먹으면 효과가 생깁니다: ❤️ 회복(체력 +30) · ⚡ 가속(6초 1.6배 빠르게) · 🛡️ 보호막(피해 30까지 막음) · 💪 힘(6초 피해 1.5배) · 🌟 필살 충전(⭐ +60)</li>
  <li>전투 맵은 매번 3개 중 무작위입니다: <b>고대 신전</b>(가운데 높은 제단과 계단) · <b>정원 미로</b>(넘을 수 없는 울타리, 계단으로 오르는 탑) · <b>용암 협곡</b>(가운데 용암 강, 다리 2개나 징검돌로 건너기)</li>
- <li>👑 킹(체력 140) 왕의 검기: 베기 + 짧은 검기 발사 / ⭐ 왕의 분노: 크게 베고 밀쳐냄 + 4초 동안 받는 피해 절반<br>🏰 룩(150) 대포 / ⭐ 포격 세례: 잠시 뒤 상대 자리에 포탄 5발<br>⛪ 비숍(80) 튕기는 마법 구슬 / ⭐ 성역: 2초 무적 + 체력 25 회복<br>🐴 나이트(90) 창 돌진 / ⭐ 연속 돌진: 3번 연달아 돌진, 돌진 중 무적<br>♟️ 폰(50) 단검 / ⭐ 분신: 가짜 폰 2개가 공격을 대신 맞음<br>👸 퀸(110) 번개 채찍(긴 근접) / ⭐ 번개 폭풍: 상대 주변에 번개 3번<br>🏹 궁수(70) 빠른 화살 / ⭐ 화살비: 화살 5발 부채꼴<br>🧙 마법사(75) 화염구 / ⭐ 순간이동 + 얼음 폭발: 상대 뒤로 이동하며 얼려서 느리게<br>🔮 소환사(85) 따라가는 영혼탄 / ⭐ 하수인 소환: 하수인 2마리가 쫓아가 공격<br>🔫 카우보이(80) 연발 사격 3발 / ⭐ 저격: 조준 후 아주 빠른 한 발(피해 35)</li>
+ <li>👑 킹(체력 170) 왕의 검기: 베기 + 검기 발사 / ⭐ 왕의 분노: 크게 베고 밀쳐냄 + 5초 동안 받는 피해 절반<br>🏰 룩(150) 대포 / ⭐ 포격 세례: 잠시 뒤 상대 자리에 포탄 5발<br>⛪ 비숍(80) 튕기는 마법 구슬 / ⭐ 성역: 2초 무적 + 체력 25 회복<br>🐴 나이트(90) 창 돌진 / ⭐ 연속 돌진: 3번 연달아 돌진, 돌진 중 무적<br>♟️ 폰(50) 단검 / ⭐ 분신: 가짜 폰 2개가 공격을 대신 맞음<br>👸 퀸(130) 번개 채찍(긴 근접) + 번개 구슬 / ⭐ 번개 폭풍: 상대 주변에 번개 5번<br>🏹 궁수(70) 빠른 화살 / ⭐ 화살비: 화살 5발 부채꼴<br>🧙 마법사(75) 화염구 / ⭐ 순간이동 + 얼음 폭발: 상대 뒤로 이동하며 얼려서 느리게<br>🔮 소환사(85) 따라가는 영혼탄 / ⭐ 하수인 소환: 하수인 2마리가 쫓아가 공격<br>🔫 카우보이(80) 연발 사격 3발 / ⭐ 저격: 조준 후 아주 빠른 한 발(피해 35)<br>💥 샷건(95) 산탄 7발(가까울수록 셈) / ⭐ 더블 배럴: 산탄 2연발 + 밀쳐내기</li>
  <li>폰이 상대 끝 줄에 닿으면 <b>승급</b>해서 룩·비숍·나이트·궁수 중 하나로 바뀌고 체력이 꽉 찹니다.</li>
  <li><b>상대 킹을 잡으면 승리</b>합니다.</li>
 </ul><button class="btn red" data-close>닫기</button></div></div>
@@ -496,8 +496,8 @@ const $=id=>document.getElementById(id);
 const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const N6=6,GL={K:'♚\uFE0E',Q:'♛\uFE0E',R:'♜\uFE0E',B:'♝\uFE0E',N:'♞\uFE0E',A:'➶\uFE0E',W:'✧\uFE0E',Z:'☥\uFE0E',T:'✛\uFE0E',S:'❖\uFE0E',P:'♟\uFE0E'},NM={K:'킹',Q:'퀸',R:'룩',B:'비숍',N:'나이트',A:'궁수',W:'마법사',Z:'소환사',T:'카우보이',S:'샷건',P:'폰'},IC={K:'👑',Q:'👸',R:'🏰',B:'⛪',N:'🐴',A:'🏹',W:'🧙',Z:'🔮',T:'🤠',S:'💥',P:'♟️'};
 const INFO={
- K:{spd:'보통',mv:'주변 1칸',at:'왕의 검기',atd:'대검으로 베면서(피해 20) 짧게 날아가는 검기도 함께 발사(피해 12)',sp:'왕의 분노',spd2:'주변을 크게 한 바퀴 베고(피해 32) 상대를 멀리 밀쳐냄 + 4초 동안 받는 피해 절반',etc:'잡히면 바로 집니다.'},
- Q:{spd:'빠른 편',mv:'가로·세로·대각선 원하는 만큼',at:'번개 채찍',atd:'사거리가 긴 근접, 피해 14',sp:'번개 폭풍',spd2:'상대 주변에 번개 3번 (각 피해 14)'},
+ K:{spd:'보통',mv:'주변 1칸',at:'왕의 검기',atd:'대검으로 베면서(피해 24) 날아가는 검기도 함께 발사(피해 15)',sp:'왕의 분노',spd2:'주변을 크게 한 바퀴 베고(피해 40) 상대를 멀리 밀쳐냄 + 5초 동안 받는 피해 절반',etc:'잡히면 바로 집니다.'},
+ Q:{spd:'빠른 편',mv:'가로·세로·대각선 원하는 만큼',at:'번개 채찍',atd:'사거리가 긴 근접(피해 18) + 작은 번개 구슬 발사(피해 8)',sp:'번개 폭풍',spd2:'상대 주변에 번개 5번 (각 피해 16)'},
  R:{spd:'느림',mv:'가로·세로 원하는 만큼',at:'대포',atd:'느린 탄, 피해 22',sp:'포격 세례',spd2:'잠깐 뒤 상대 자리에 포탄 5발 (각 피해 16) — 바닥 원을 보고 피하세요'},
  B:{spd:'빠른 편',mv:'대각선 원하는 만큼',at:'마법 구슬',atd:'벽·기둥에 2번 튕김, 피해 12',sp:'성역',spd2:'2초 무적 + 체력 25 회복'},
  N:{spd:'빠름',mv:'L자 (기물 뛰어넘기 가능)',at:'창 돌진',atd:'앞으로 돌진해 들이받기, 피해 16',sp:'연속 돌진',spd2:'3번 연달아 돌진 (각 피해 15), 돌진하는 동안 무적'},
@@ -508,7 +508,7 @@ const INFO={
  S:{spd:'보통',mv:'주변 1칸 또는 대각선 2칸 (중간 칸이 비어 있어야 함)',at:'산탄',atd:'총알 7발이 부채꼴로 퍼짐, 사거리 짧음 (각 피해 4) — 붙어서 쏘면 최대 28',sp:'더블 배럴',spd2:'산탄을 2번 연달아 쏘고(각 9발) 반동으로 뒤로 튕겨 나감 + 맞은 상대를 밀쳐냄'},
  P:{spd:'가장 빠름',mv:'앞으로 1칸 (공격은 앞쪽 대각선 1칸)',at:'단검',atd:'짧은 근접, 피해 9, 공격 속도 가장 빠름',sp:'분신',spd2:'가짜 폰 2개가 돌아다니며 공격을 대신 맞음',etc:'상대 끝 줄에 닿으면 승급하고 체력이 꽉 찹니다.'}};
 function infoHTML(t,hp){const I=INFO[t];return`<h2>${IC[t]} ${NM[t]}</h2><dl class="pinfo"><dt>체력</dt><dd>${hp!=null?Math.ceil(hp)+' / ':''}${ST[t].hp}</dd><dt>속도</dt><dd>${I.spd}</dd><dt>이동</dt><dd>${I.mv}</dd><dt>공격</dt><dd><b>${I.at}</b> — ${I.atd}</dd><dt>⭐ 필살기</dt><dd><b>${I.sp}</b> — ${I.spd2}</dd>${I.etc?`<dt>특징</dt><dd>${I.etc}</dd>`:''}</dl>`}
-const ST={K:{hp:140,sp:120,val:100},Q:{hp:110,sp:130,val:10},W:{hp:75,sp:120,val:5},Z:{hp:85,sp:115,val:5},T:{hp:80,sp:130,val:5},S:{hp:95,sp:122,val:5},A:{hp:70,sp:135,val:4},R:{hp:150,sp:85,val:9},B:{hp:80,sp:125,val:6},N:{hp:90,sp:140,val:6},P:{hp:50,sp:155,val:2}};
+const ST={K:{hp:170,sp:130,val:100},Q:{hp:130,sp:140,val:10},W:{hp:75,sp:120,val:5},Z:{hp:85,sp:115,val:5},T:{hp:80,sp:130,val:5},S:{hp:95,sp:122,val:5},A:{hp:70,sp:135,val:4},R:{hp:150,sp:85,val:9},B:{hp:80,sp:125,val:6},N:{hp:90,sp:140,val:6},P:{hp:50,sp:155,val:2}};
 let MODE='ai',G=null,sel=null,busy=false,names={1:'나',2:'수석 악마'};
 let MY=1,host=true,peer=null,hconn=null,gconn=null,P={code:null,name:''},OPN='',again={1:false,2:false},endShown=false,promoWait=null,bOn=false;
 try{$('nick').value=localStorage.getItem('pomok-name')||''}catch(e){}
@@ -638,12 +638,12 @@ function shoot(S,f,o,ang,spd,extra){const sz=(f.z||0)+CH,dist=Math.hypot(o.x-f.x
 function aimAng(f){return manual(f)?f.yaw:Math.atan2(f.o.y-f.y,f.o.x-f.x)}
 function attack(S,f){const o=f.o,ang=aimAng(f),dist=Math.hypot(o.x-f.x,o.y-f.y),dz=Math.abs((o.z||0)-(f.z||0));let off=Math.atan2(o.y-f.y,o.x-f.x)-ang;while(off>Math.PI)off-=2*Math.PI;while(off<-Math.PI)off+=2*Math.PI;const inArc=!manual(f)||Math.abs(off)<.9;
  const melee=(range,dm)=>{S.fx.push({k:'slash',x:f.x,y:f.y,z:f.z,a:ang,r:range,t:.18});if(hitDecoy(o,f.x+Math.cos(ang)*range*.7,f.y+Math.sin(ang)*range*.7,range*.6,f.z+CH))return;if(dist<range+o.r&&dz<46&&inArc)dmg(S,o,dm,f)};
- if(f.t==='K'){melee(50,20);shoot(S,f,o,ang,340,{r:9,dm:12,life:.6,col:'#ffe58a'});f.cd=.55}
+ if(f.t==='K'){melee(56,24);shoot(S,f,o,ang,380,{r:10,dm:15,life:.8,col:'#ffe58a'});f.cd=.5}
  if(f.t==='P'){melee(34,9);f.cd=.35}
  if(f.t==='R'){shoot(S,f,o,ang,240,{r:8,dm:22,life:4,col:'#e8a04a'});f.cd=1.1}
  if(f.t==='B'){shoot(S,f,o,ang,270,{r:6,dm:12,b:2,life:4,col:'#a89aff'});f.cd=.7}
  if(f.t==='N'){f.dash={vx:Math.cos(ang)*540,vy:Math.sin(ang)*540,t:.24,hit:false,dm:16};f.cd=.9}
- if(f.t==='Q'){melee(72,14);f.cd=.55}
+ if(f.t==='Q'){melee(80,18);shoot(S,f,o,ang,460,{r:5,dm:8,life:1.2,col:'#a0d8ff'});f.cd=.5}
  if(f.t==='W'){shoot(S,f,o,ang,260,{r:11,dm:15,life:4,col:'#ff7a3a'});f.cd=.8}
  if(f.t==='Z'){shoot(S,f,o,ang,180,{r:7,dm:9,life:5,col:'#c9a0ff',home:1});f.cd=.7}
  if(f.t==='T'){for(let k=0;k<3;k++)setTimeout(()=>{if(S.res||f.hp<=0)return;const a2=aimAng(f)+(Math.random()-.5)*.08;shoot(S,f,o,a2,650,{r:3,dm:5,life:2,col:'#ffd84a'});S.fx.push({k:'ring',x:f.x+Math.cos(a2)*20,y:f.y+Math.sin(a2)*20,z:f.z+CH,r:10,t:.12,col:'#fff3a0'})},k*90);f.cd=.55}
@@ -651,11 +651,11 @@ function attack(S,f){const o=f.o,ang=aimAng(f),dist=Math.hypot(o.x-f.x,o.y-f.y),
  if(f.t==='S'){buck(S,f,o,ang,7,4,0);f.cd=.9}}
 function buck(S,f,o,ang,n,dm,kb){for(let k=0;k<n;k++){const a2=ang+(k/(n-1)-.5)*.7+(Math.random()-.5)*.06;shoot(S,f,o,a2,600+Math.random()*80,{r:3,dm,life:.36,col:'#ffb35a',kb})}S.fx.push({k:'ring',x:f.x+Math.cos(ang)*22,y:f.y+Math.sin(ang)*22,z:f.z+CH,r:18,t:.14,col:'#fff0a0'})}
 function special(S,f){if(f.g<100)return;f.g=0;const o=f.o,ang=aimAng(f);
- if(f.t==='K'){S.fx.push({k:'ring',x:f.x,y:f.y,z:f.z,r:90,t:.35});const dd=Math.hypot(o.x-f.x,o.y-f.y)||1;if(dd<90+o.r&&Math.abs(o.z-f.z)<60){dmg(S,o,32,f);o.x+=(o.x-f.x)/dd*90;o.y+=(o.y-f.y)/dd*90;o.vz=260;o.z+=1;collide(o)}o.dec=o.dec.filter(e=>Math.hypot(e.x-f.x,e.y-f.y)>90);f.half=4}
+ if(f.t==='K'){S.fx.push({k:'ring',x:f.x,y:f.y,z:f.z,r:90,t:.35});const dd=Math.hypot(o.x-f.x,o.y-f.y)||1;if(dd<90+o.r&&Math.abs(o.z-f.z)<60){dmg(S,o,40,f);o.x+=(o.x-f.x)/dd*90;o.y+=(o.y-f.y)/dd*90;o.vz=260;o.z+=1;collide(o)}o.dec=o.dec.filter(e=>Math.hypot(e.x-f.x,e.y-f.y)>90);f.half=5}
  if(f.t==='R'){for(let i=0;i<5;i++)S.marks.push({x:o.x+(i?Math.cos(i*1.3)*40:0),y:o.y+(i?Math.sin(i*1.3)*40:0),t:1.2+i*.08,own:f})}
  if(f.t==='B'){f.inv=2;f.hp=Math.min(f.max,f.hp+25);S.fx.push({k:'ring',x:f.x,y:f.y,z:f.z,r:30,t:.5,col:'#fff6c0'})}
  if(f.t==='N'){f.dq=3;f.inv=1.1}
- if(f.t==='Q'){for(let i=0;i<3;i++)S.marks.push({x:o.x+(i?(Math.random()-.5)*60:0),y:o.y+(i?(Math.random()-.5)*60:0),t:.55+i*.25,own:f,dm:14,rr:24,col:'#a0d8ff'})}
+ if(f.t==='Q'){for(let i=0;i<5;i++)S.marks.push({x:o.x+(i?(Math.random()-.5)*70:0),y:o.y+(i?(Math.random()-.5)*70:0),t:.5+i*.2,own:f,dm:16,rr:24,col:'#a0d8ff'})}
  if(f.t==='A'){const ang=aimAng(f);for(let k=-2;k<=2;k++)shoot(S,f,o,ang+k*.14,430,{r:4,dm:9,life:3,col:'#d8f0a0'})}
  if(f.t==='W'){const dd=Math.hypot(o.x-f.x,o.y-f.y)||1;f.x=o.x+(o.x-f.x)/dd*55;f.y=o.y+(o.y-f.y)/dd*55;f.z=o.z;collide(f);S.fx.push({k:'ring',x:o.x,y:o.y,z:o.z,r:50,t:.4,col:'#a0e8ff'});dmg(S,o,12,f);if(o.inv<=0)o.slow=1.5}
  if(f.t==='T'){f.aim=.6;S.fx.push({k:'ring',x:f.x,y:f.y,z:f.z+CH,r:24,t:.6,col:'#ff5050'});setTimeout(()=>{if(S.res||f.hp<=0)return;const a2=aimAng(f);shoot(S,f,o,a2,1500,{r:4,dm:35,life:1.2,col:'#ff4040'});S.fx.push({k:'ring',x:f.x,y:f.y,z:f.z+CH,r:30,t:.2,col:'#fff3a0'})},600)}
