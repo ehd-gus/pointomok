@@ -658,12 +658,21 @@ function aiActive(G,s){const st=G.seats[s];if(rnd(G)>.4)return null;
 function autoStep(G,s){
  if(G.phase==='vote'){const V=G.vote;if(V&&V.voters.includes(s)&&V.votes[s]==null)return castVote(G,s,aiVote(G,s));return false}
  if(G.phase==='pick'){const st=G.seats[s];if(st.offers)return pickAug(G,s,aiPick(G,s));return false}
+ if(G.seats[s]&&G.seats[s].ai&&godReady(G,s)&&rnd(G)<.35){const L=alive(G),f=o=>G.seats[o].pieces.filter(p=>p.n==='F'&&!p.gone).length;const lead=L.slice().sort((a,b)=>f(b)-f(a))[0],last=L.slice().sort((a,b)=>f(a)-f(b))[0];const r0=rnd(G);if(godAct(G,s,r0<.4?'gift':r0<.75?'bomb':'ice',r0<.4?last:lead))return true;G.seats[s].godR=G.round}
  if(s!==G.turn)return false;const st=G.seats[s];
  if(G.phase==='throw'&&st.ai&&G.combo&&(st.cards||[]).length>=3){const sq=aiFormula(st.cards,G.combo.target);if(sq)return comboSubmit(G,s,sq)}
  if(G.phase==='throw'){const u=st.ai?aiActive(G,s):null;if(u&&useAug(G,s,u.id,u.t))return true;return!!throwYut(G,s,rnd(G)<.6?'개':'도')}
  if(G.phase==='move'){const u=st.ai?aiActive(G,s):null;if(u&&u.id==='dogs'&&useAug(G,s,'dogs'))return true;const m=aiMove(G,s);if(m)return movePiece(G,s,m.ri,m.pi);endTurn(G);G.ev++;return true}
  return false}
+/* ---- 골인한 사람의 관전 찬스 ---- */
+function godReady(G,s){const st=G.seats[s];return!!st&&st.done&&!st.out&&G.phase!=='over'&&G.phase!=='pick'&&st.godR!==G.round&&alive(G).length>1}
+function godAct(G,s,k,o){if(!godReady(G,s))return false;const st=G.seats[s],ot=G.seats[o];if(!ot||o===s||ot.out||ot.done)return false;
+ if(k==='gift'){ot.bankRes.push(mk('개','선물'));addLog(G,`🎁 ${st.name}(${st.rank}등)의 선물: ${ot.name}은(는) 다음 턴에 개를 받습니다.`)}
+ else if(k==='bomb'){const kk=frontK(G,o);if(kk<0)return false;const to=pushBack(G,o,groupOf(G,o,kk),2);fx(G,'kill',to==='H'?'C':to,1);addLog(G,`💣 ${st.name}(${st.rank}등)의 방해: ${ot.name}의 가장 앞선 말이 2칸 뒤로!`)}
+ else if(k==='ice'){if(!ot.pieces.some(onBoard))return false;ot.pieces.forEach(p=>{if(onBoard(p))p.lock=Math.max(p.lock||0,G.round+1)});addLog(G,`🧊 ${st.name}(${st.rank}등)의 얼음: ${ot.name}의 판 위 말이 다음 라운드까지 얼었습니다.`)}
+ else return false;st.godR=G.round;G.ev++;return true}
 function apply(G,s,a){if(!a||G.phase==='over')return false;
+ if(a.t==='god')return godAct(G,s,a.k,a.o);
  if(a.t==='pick')return pickAug(G,s,a.id);
  if(a.t==='throw')return!!throwYut(G,s,a.k);
  if(a.t==='move')return movePiece(G,s,a.ri,a.pi,a.o);
@@ -672,7 +681,7 @@ function apply(G,s,a){if(!a||G.phase==='over')return false;
  if(a.t==='formula')return comboSubmit(G,s,a.seq);
  if(a.t==='po')return poMove(G,s,a.pi,a.n);
  return false}
-const API0={HALF,FOLDS,foldNode,CATS,isCat,PIECES,PICK_ROUNDS,COLORS,CNAMES,POS,NODES,LINES,AUGS,AUG,TYPEICON,KINDS,FLATS,BYFLATS,step,walk,backOf,distFin,newGame,pickAug,poTargets,comboEval,throwYut,movePiece,useAug,usesLeft,preview,canUse,groupOf,apply,autoStep,endTurn,has,catForced,onBoard};
+const API0={HALF,FOLDS,foldNode,CATS,isCat,PIECES,PICK_ROUNDS,COLORS,CNAMES,POS,NODES,LINES,AUGS,AUG,TYPEICON,KINDS,FLATS,BYFLATS,step,walk,backOf,distFin,newGame,pickAug,poTargets,comboEval,throwYut,movePiece,useAug,usesLeft,preview,canUse,groupOf,apply,autoStep,endTurn,godReady,has,catForced,onBoard};
 const API={};for(const k in API0){const f=API0[k];API[k]=typeof f==='function'?function(G){if(G&&G.seats)FG=G;return f.apply(null,arguments)}:f}
 API.setGame=G=>{FG=G};
 if(typeof module!=='undefined')module.exports=API;else root.YUT=API;

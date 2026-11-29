@@ -382,6 +382,7 @@ body:has(#instBar:not(.hide)) .modal:not(#mInstall){padding-bottom:96px}body:has
 .augq{grid-column:1/-1;width:100%;height:44px;border-radius:8px;border:1px solid var(--line2);background:#140e0f;color:var(--ink);padding:0 12px;font:inherit;font-size:16px}
 #mPick .mbox,.mbox{max-height:calc(100dvh - 32px);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 @media(max-width:480px){#mPick .mbox{padding:18px 14px}.pcard{display:grid!important;grid-template-columns:40px minmax(0,1fr);column-gap:10px;row-gap:2px;text-align:left;align-items:start;padding:12px}.pcard .pc-i{grid-column:1;grid-row:1/4;font-size:28px;align-self:center}.pcard>b,.pcard>span:not(.pc-i),.pcard>em{grid-column:2;writing-mode:horizontal-tb;white-space:normal;word-break:keep-all}}
+.godbar{margin:8px 0;padding:10px 12px;border-radius:12px;background:linear-gradient(135deg,#3a2a08,#24180a);border:1px solid #c9a34a;text-align:center}.godbar b{display:block;color:#ffd77a}.godbar small{display:block;opacity:.75;margin:2px 0 8px}.godbar div{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}.godbar .btn{padding:8px 12px}.godbar.hide{display:none}
 </style>
 </head>
 <body>
@@ -396,6 +397,7 @@ body:has(#instBar:not(.hide)) .modal:not(#mInstall){padding-bottom:96px}body:has
  <section class="ypl yplMe" id="yplMe"></section>
  <section class="yact" id="yact">
   <div class="yres" id="yres"></div>
+  <div class="godbar hide" id="godBar"><b>👑 관전 찬스</b><small id="godS">라운드마다 1번</small><div><button class="btn" data-god="gift">🎁 선물</button><button class="btn" data-god="bomb">💣 방해</button><button class="btn" data-god="ice">🧊 얼음</button></div></div>
   <div class="ybtns"><button class="btn red" id="bThrow">윷 던지기</button><button class="btn red hide" id="bDo">도 내기</button><button class="btn red hide" id="bGae">개 내기</button><button class="btn" id="bNew">새 말 내기</button><button class="btn hide" id="bCancelT">선택 취소</button></div>
   <div class="ycombo" id="ycombo"></div>
   <div class="yaug" id="yaug"></div>
@@ -479,6 +481,7 @@ function schedule(){clearTimeout(tickT);if(!G||G.phase==='over')return;
   if(!deadline)deadline=Date.now()+PICK_MS;tickT=setTimeout(()=>{G.seats.forEach((s,i)=>{if(s.offers)Y.autoStep(G,i)});deadline=0;hostChange()},Math.max(0,deadline-Date.now()));return}
  if(G.phase==='vote'&&G.vote){const ai=G.vote.voters.find(o=>G.seats[o].ai&&G.vote.votes[o]==null);if(ai!=null){tickT=setTimeout(()=>{Y.autoStep(G,ai);hostChange()},700);return}
   if(!deadline)deadline=Date.now()+20000;tickT=setTimeout(()=>{G.vote&&G.vote.voters.slice().forEach(o=>{if(G.phase==='vote')Y.autoStep(G,o)});deadline=0;hostChange()},Math.max(0,deadline-Date.now()));return}
+ G.seats.forEach((x,i)=>{if(x.ai&&i!==G.turn&&Y.godReady(G,i)&&Math.random()<.25)Y.autoStep(G,i)});
  const s=G.turn,st=G.seats[s];
  if(st.ai){tickT=setTimeout(()=>{Y.autoStep(G,s);deadline=0;hostChange()},G.phase==='throw'?850:700);return}
  if(!deadline)deadline=Date.now()+TURN_MS;
@@ -724,11 +727,13 @@ function card(st,s){const home=st.pieces.filter(p=>p.n==='H').length,fin=st.piec
  return`<div class="ycard${s===G.turn&&['throw','move'].includes(G.phase)?' turn':''}${s===MY?' mine':''}${st.out?' out':''}${st.done?' done':''}" data-seat="${s}" style="--pc:${st.color}"><div class="yc-top"><i class="ydot" style="background:${st.color}"></i><b>${esc(st.name)}</b>${s===MY?'<small>나</small>':st.ai?'<small>악마</small>':''}${st.rank?`<small class="rk">${MED[st.rank-1]||''} ${st.rank}위</small>`:''}${st.out?'<small>탈락</small>':''}<span class="yc-fin">${fin}/${st.pieces.length}</span></div>
   <div class="yc-pcs" data-home="${s}">${st.pieces.map(p=>`<i class="${p.n==='H'?'h':p.n==='F'?'f':'b'}">${p.t?Y.TYPEICON[p.t]:''}</i>`).join('')}<span>집 ${home}${extra.length?' · '+extra.join(' · '):''}</span></div>
   <div class="yc-slots">${slots.join('')}</div><div class="bubble"></div></div>`}
+document.querySelectorAll('[data-god]').forEach(b=>b.onclick=()=>{if(!G)return;const k=b.dataset.god,L=G.seats.map((x,o)=>o).filter(o=>o!==MY&&!G.seats[o].out&&!G.seats[o].done);const T={gift:'선물(다음 턴 개)을 줄 사람',bomb:'가장 앞선 말을 2칸 뒤로 보낼 사람',ice:'판 위 말을 얼릴 사람'}[k];openList(`👑 ${T}을 고르세요`,L.map(o=>({l:G.seats[o].name,c:G.seats[o].color,f:()=>act({t:'god',k,o})})))});
+function godUI(){const b=$('godBar');if(!b)return;const me=G&&G.seats[MY];const show=!!(me&&me.done&&!me.out&&G.phase!=='over');b.classList.toggle('hide',!show);if(!show)return;const ok=Y.godReady(G,MY);b.querySelectorAll('button').forEach(x=>x.disabled=!ok);$('godS').textContent=ok?`${me.rank}등 특권: 라운드마다 1번, 남은 사람에게 장난치기`:'이번 라운드에 썼어요. 다음 라운드에 다시!'}
 function render(){
  if(L&&!L.started){$('vs').innerHTML=[0,1,2,3].map(i=>{const s=L.seats[i];return s?`<div class="seat${i===MY?' me':''}"><i class="ydot big" style="background:${Y.COLORS[i]}"></i><b>${esc(s.name)}</b><small>${Y.CNAMES[i]}${s.ai?' · 악마':i===MY?' · 나':''}${i===0?' · 방장':''}</small></div>`:`<div class="seat empty"><div class="ring"></div><b>빈자리</b><small>${Y.CNAMES[i]}</small></div>`}).join('');
   $('wHost').classList.toggle('hide',!host);$('wGuest').classList.toggle('hide',host);$('bStart').disabled=L.seats.length<2;$('bAddAi').disabled=L.seats.length>=4;$('bDelAi').disabled=!L.seats.some((s,i)=>i>0&&s.ai)}
  if(!G){$('yplO').innerHTML='';$('yplMe').innerHTML='';$('yres').innerHTML='';$('yaug').innerHTML='';$('banner').textContent='마법 윷놀이';$('ymeta').textContent='';drawBoard();return}
- const me=G.seats[MY],cur=G.seats[G.turn],p=G.phase,mine=myTurn();
+ const me=G.seats[MY],cur=G.seats[G.turn],p=G.phase,mine=myTurn();godUI();
  $('yplMe').innerHTML=me?card(me,MY):'';$('yplO').innerHTML=G.seats.map((st,s)=>s===MY?'':card(st,s)).join('');
  const nextPick=Y.PICK_ROUNDS.find(r=>r>G.round);
  $('ymeta').innerHTML=`<i class="ydot" style="background:${me?me.color:'#888'}"></i>나는 ${me?me.cname:'관전'} · ${G.round}라운드${nextPick?` · 다음 증강 ${nextPick}라운드`:' · 증강 끝'}${G.echo?' · 🔁 메아리':''}`;
