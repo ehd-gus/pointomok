@@ -125,7 +125,7 @@ const AUGS=[
  {id:'prophet',tag:'g',icon:'🔮',name:'예언',d:'플레이어 한 명과 윷 결과를 고릅니다. 그 사람이 다음에 던질 첫 결과가 맞으면 다음 내 턴에 모를 하나 받습니다.',use:2,tg:'predict'},
  // 사상가
  {id:'kant',tag:'g',icon:'🧐',name:'칸트: 정언명령',d:'2회: 이번 턴의 윷 결과를 모두 수단으로 바쳐 어마어마한 짓을 저지릅니다. 판 위 모든 상대 말이 집으로 돌아가고, 바친 칸 수의 합(최소 5)만큼 내 가장 앞선 말이 나아갑니다. 정언명령: 그 뒤 3라운드 동안 아무도 내 말을 잡을 수 없습니다.',use:2},
- {id:'aristo',tag:'g',icon:'🏛️',name:'아리스토텔레스: 폴리스',d:'인간은 폴리스적 동물! 라운드가 끝날 때 내 말이 3개 이상 업혀 있는 칸에는 자연적으로 폴리스(🏛️)가 세워집니다(최대 3곳, 영구). 상대 말은 폴리스를 지나가려면 성문 앞에서 멈춰야 하고, 폴리스에 멈추면 공동체 밖으로 쫓겨나 집으로 돌아갑니다.'},
+ {id:'aristo',tag:'g',icon:'🏛️',name:'아리스토텔레스: 폴리스',d:'인간은 폴리스적 동물! 라운드가 끝날 때 내 말이 3개 이상 업혀 있는 칸에는 자연적으로 폴리스(🏛️)가 세워집니다(최대 3곳, 영구). 상대 말은 폴리스를 지나가려면 성문 바로 앞 칸에서 한 번 멈춰야 하고(다음 이동 때 통과), 폴리스 칸에 딱 멈추면 공동체 밖으로 쫓겨나 집으로 돌아갑니다.'},
  {id:'renemy',tag:'g',icon:'🚨',name:'루소: 국가의 적',d:'1회: 상대 한 명을 국가의 적으로 선포합니다. 3라운드 동안 그 사람의 말은 시민이 아니라 적이라서, 다른 사람의 말이 지나가기만 해도 잡힙니다. 보호막·평화 협정도 소용없습니다.',use:1,tg:'opp'},
  {id:'general',tag:'g',icon:'🗳️',name:'루소: 일반의지',d:'1회: 일반의지가 사유재산을 정리합니다! 모든 사람의 골인한 말 수가 가장 적은 사람과 같아지고, 남는 말은 집으로 돌아갑니다.',use:1},
  {id:'becca',tag:'g',icon:'⛓️',name:'베카리아: 종신 노역형',d:'사형 말고 노역형! 내가 잡은 상대 말은 집으로 가지 않고 그 자리에서 쇠사슬에 묶인 노역수(⛓️)가 됩니다. 노역수는 3라운드 동안 움직이지 못하고, 나를 위해 길을 막습니다 — 다른 사람의 말은 그 칸을 지나가려면 멈춰야 합니다.'},
@@ -138,6 +138,7 @@ const AUGS=[
  {id:'thoreau',tag:'g',icon:'🌲',name:'소로: 월든',d:'1회: 월든 숲으로 은둔! 판 위 내 말이 모두 2라운드 동안 숲에 숨어 아무도 못 잡습니다. 돌아올 때는 원래 자리보다 3칸 앞에 나타납니다. 시민 불복종: 얼음·잠깐!·윷 맞히기·자석·함정은 양심에 따라 거부합니다.',use:1},
  {id:'rawls',tag:'g',icon:'🎭',name:'롤스: 무지의 베일',d:'1회: 무지의 베일! 모든 플레이어의 판 위·집에 있는 말 배치를 무작위로 섞어 나눠 줍니다(골인한 말은 그대로). 차등의 원칙: 라운드가 끝날 때마다 골인한 말이 가장 적은 사람이 다음 턴에 개를 받습니다(그게 나면 걸).',use:1},
  {id:'singer',tag:'g',icon:'💸',name:'싱어: 효율적 이타주의',d:'턴마다 한 번, 내 윷 결과 중 가장 큰 것을 골인한 말이 가장 적은 상대에게 기부합니다. 공리 계산 — 성공 가능성 50%: 성공하면 공리 점수 +1. 공리 점수 5점이면 세상을 가장 행복하게 만들어 승리합니다.',perTurn:1},
+ {id:'sumin',tag:'g',icon:'🏫',name:'양수민',d:'1회: 신흥고를 떨어뜨립니다! 판 위 무작위 11칸에 🏫 낙하 예고가 뜨고, 다음 라운드가 끝날 때 학교가 쿵 떨어집니다. 그때 그 칸에 말이 하나라도 있는 상대는 탈락! (내 말은 무사, 피할 시간은 한 라운드)',use:1},
  {id:'chess',tag:'g',icon:'♟️',name:'천세혁',d:'얻는 즉시 모든 사람의 말이 체스 말로 변합니다! 사람마다 ♚킹 1개와 ♛퀸·♜룩·♞나이트. ♚킹: 한 번에 최대 2칸만 가고, 잡히면 그 사람은 즉시 탈락! ♛퀸: 항상 1칸 더 갑니다. ♜룩: 지나가는 칸의 상대 말을 모두 쓸어서 잡습니다. ♞나이트: 도가 나오면 L자로 뛰어 3칸 갑니다.'},
  // 1라운드 전용
  {id:'exch',tag:'start',icon:'⚖️',name:'등가교환',d:'내 말이 3개가 되고 윷가락 3개로 던집니다. (윷은 안 나오고 모·걸이 잘 나옴)'},
@@ -391,6 +392,7 @@ function advance(G){// 다음 사람으로
 function endRound(G){
  if(G.round>40){addLog(G,'40라운드가 지나 골인한 말 수로 남은 순위를 정합니다.');alive(G).sort((a,b)=>G.seats[b].pieces.filter(p=>p.n==='F').length-G.seats[a].pieces.filter(p=>p.n==='F').length).forEach(k=>{if(G.phase!=='over')place(G,k,true,'40라운드 판정')});return}
  G.seats.forEach(st=>st.aug.forEach(a=>{if(a.off&&a.until&&G.round>=a.until){a.off=false;delete a.until;addLog(G,`🐱 ${st.name}의 ${AUG[a.id].name}이(가) 돌아왔습니다.`)}}));
+ if(G.school&&G.round>=G.school.at){const Sc=G.school;G.school=null;Sc.n.forEach(n=>fx(G,'kill',n,1));addLog(G,`🏫 쿵!! ${G.seats[Sc.by].name}이(가) 떨어뜨린 신흥고가 낙하했습니다!`);alive(G).forEach(o=>{if(o===Sc.by||G.phase==='over')return;const x=G.seats[o];if(x.pieces.some(p=>onBoard(p)&&Sc.n.includes(p.n))){addLog(G,`🏫 ${x.name}의 말이 신흥고에 깔렸습니다!`);eliminate(G,o,'🏫 신흥고에 깔렸습니다 (양수민)')}});if(G.phase==='over')return}
  alive(G).forEach(o=>{if(!has(G,o,'aristo'))return;G.polis=G.polis||{};const x=G.seats[o],c={};x.pieces.forEach(p=>{if(onBoard(p)&&p.n!=='o0')c[p.n]=(c[p.n]||0)+1});for(const n in c){if(c[n]<3||G.polis[n]!=null)continue;if(Object.values(G.polis).filter(v=>v===o).length>=3)break;G.polis[n]=o;addLog(G,`🏛️ ${x.name}: 국가는 자연적으로 형성됩니다! 폴리스가 세워졌습니다.`)}});
  G.seats.forEach((x,o)=>{if(x.out||x.done)return;x.pieces.forEach(p=>{if(!p.wal||G.round<p.wal.until)return;if(p.n==='H'){const w=walk(p.wal.n,3),d=w[w.length-1];p.n=d==='FIN'?'F':d;p.prev=null}p.lock=0;delete p.wal;addLog(G,`🌲 ${x.name}의 말이 월든 숲에서 돌아왔습니다.`)});if(x.pieces.every(p=>p.n==='F'))win(G,o,'🌲 월든에서 돌아와 모두 골인!')});
  if(alive(G).some(o=>has(G,o,'rawls'))){const L=alive(G),f=o=>G.seats[o].pieces.filter(p=>p.n==='F'&&!p.gone).length,mn=Math.min(...L.map(f));L.filter(o=>f(o)===mn).forEach(o=>{G.seats[o].bankRes.push(mk(has(G,o,'rawls')?'걸':'개','차등의 원칙'))});addLog(G,`📘 차등의 원칙: 가장 불리한 ${L.filter(o=>f(o)===mn).map(o=>G.seats[o].name).join(', ')}에게 다음 턴 보너스!`)}
@@ -455,8 +457,8 @@ function doMove(G,s,g,path,back){// 경로를 따라 이동하며 똥·자객 �
  const st=G.seats[s];let from=st.pieces[g[0]].n;
  for(let i=0;i<path.length;i++){const n=path[i];if(n==='FIN')break;const last=i===path.length-1;
   if(!back&&!last&&G.poop[n]!=null&&G.poop[n]!==s){path=path.slice(0,i+1);addLog(G,`💩 ${st.name}의 말이 똥을 밟고 멈췄습니다.`);break}
-  if(!back&&!last&&G.polis&&G.polis[n]!=null&&G.polis[n]!==s){path=path.slice(0,i+1);addLog(G,`🏛️ ${st.name}의 말이 폴리스 성문 앞에서 멈췄습니다.`);break}
-  if(!back&&!last&&G.seats.some(x=>x.pieces.some(q=>q.n===n&&q.labor!=null&&q.labor!==s&&q.lock>=G.round))){path=path.slice(0,i+1);addLog(G,`⛓️ ${st.name}의 말이 노역수에게 길이 막혔습니다.`);break}
+  if(!back&&!last&&i>0&&G.polis&&G.polis[n]!=null&&G.polis[n]!==s){path=path.slice(0,i);addLog(G,`🏛️ ${st.name}의 말이 폴리스 성문 앞에서 멈췄습니다. (다음엔 지나갈 수 있어요)`);break}
+  if(!back&&!last&&i>0&&G.seats.some(x=>x.pieces.some(q=>q.n===n&&q.labor!=null&&q.labor!==s&&q.lock>=G.round))){path=path.slice(0,i);addLog(G,`⛓️ ${st.name}의 말이 노역수에게 길이 막혔습니다.`);break}
   if(!back&&!last&&g.some(k=>st.pieces[k].ch==='R')){G.seats.forEach((x,o)=>{if(o===s||x.out||x.done)return;const vs=x.pieces.map((q,k)=>q.n===n?k:-1).filter(k=>k>=0);if(vs.length&&killStack(G,o,vs,s,'♜ 룩이 쓸어 잡음'))addLog(G,`♜ ${st.name}의 룩이 지나가며 ${x.name}의 말을 쓸어 잡았습니다!`)})}
   if(!back&&!last&&G.enemy&&G.round<G.enemy.until&&G.enemy.o!==s){const vs=G.seats[G.enemy.o].pieces.map((q,k)=>q.n===n?k:-1).filter(k=>k>=0);if(vs.length)killStack(G,G.enemy.o,vs,s,'🚨 국가의 적(지나가며)')}
   if(!back&&!last){let as=null;G.seats.forEach((x,o)=>{if(o===s)return;x.pieces.forEach(q=>{if(q.n===n&&q.asn)as={o,q}})});
@@ -532,6 +534,7 @@ function useAug(G,s,id,t){if(s!==G.turn||!['throw','move'].includes(G.phase)||!h
  const ownOn=pi=>st.pieces[pi]&&onBoard(st.pieces[pi]);
  switch(id){
   case'dogs':G.results.push(mk('개','개 풀기'));break;
+  case'sumin':{if(G.school)return false;const ns=NODES.filter(n=>n!=='o0');for(let i=ns.length-1;i>0;i--){const j=Math.floor(rnd(G)*(i+1));[ns[i],ns[j]]=[ns[j],ns[i]]}G.school={n:ns.slice(0,11),by:s,at:G.round+1};G.ev++;addLog(G,`🏫 ${st.name}: 신흥고를 떨어뜨립니다! 🏫 표시된 11칸에서 다음 라운드가 끝나기 전에 도망치세요!`);break}
   case'kant':{const tot=Math.max(5,G.results.reduce((a,r)=>a+Math.max(0,r.v),0));G.results=[];let n=0;others.forEach(o=>{const x=G.seats[o];x.pieces.forEach((p,k)=>{if(onBoard(p)&&p.t!=='mon'){sendHome(G,o,k);n++}})});fx(G,'kill','C',n||1);G.kantSafe={s,until:G.round+3};addLog(G,`🧐 ${st.name}: 정언명령!! 윷을 수단으로 바쳐 상대 말 ${n}개를 모두 집으로 보냈습니다!`);let k=frontK(G,s);if(k<0)k=st.pieces.findIndex(p=>p.n==='H'&&p.t!=='pawn'&&!(p.lock>=G.round));if(k>=0&&G.phase!=='over'){const t0=G.throws;doMove(G,s,groupOf(G,s,k),walk(st.pieces[k].n,tot),false);if(G.phase!=='over')G.throws=t0;addLog(G,`🧐 내 말이 ${tot}칸 나아갑니다.`)}break}
   case'thoreau':{let n=0;st.pieces.forEach(p=>{if(onBoard(p)){p.wal={n:p.n,until:G.round+2};p.n='H';p.prev=null;p.lock=G.round+2;n++}});if(!n)return false;addLog(G,`🌲 ${st.name}: 월든 숲으로 은둔합니다. (말 ${n}개, 2라운드)`);break}
   case'rawls':{const L=alive(G);if(L.length<2)return false;const arr=L.map(o=>G.seats[o].pieces.filter(p=>p.n!=='F'&&!p.gone).map(p=>p.n));let pm;do{pm=L.slice();for(let i=pm.length-1;i>0;i--){const j=Math.floor(rnd(G)*(i+1));[pm[i],pm[j]]=[pm[j],pm[i]]}}while(pm.every((x,i)=>x===L[i]));L.forEach((o,i)=>{const src=arr[L.indexOf(pm[i])];G.seats[o].pieces.filter(p=>p.n!=='F'&&!p.gone).forEach((p,j)=>{p.n=src[j]||'H';p.prev=null})});addLog(G,`🎭 ${st.name}: 무지의 베일! 모두의 말 배치가 뒤섞였습니다.`);break}
@@ -623,13 +626,13 @@ function useAug(G,s,id,t){if(s!==G.turn||!['throw','move'].includes(G.phase)||!h
  return true}
 
 /* ---- 악마 AI ---- */
-const PREF=['peace','shield','fire','vanguard','dogs','dober','four','coup','treason','assassin','friend','sniper','hit','illusion','marathon','jinmori','poop','reaper','notme','halt','bystander','fix','baduk','kim','piggy','bear','party','alone','s777','echo','comeback','pawn','loan','modo','dogae','flip','lonely','redbtn','exch','fast','sacri','cat','cat_me','cat_all','catlover','backwin','nofriend','domain','duel','cannibal','score','prophet','gambler','plan','bronze','grail','lastdance','chess','hobbes','rawls','mencius','becca','locke','thoreau','mozi','renemy','kant','aristo','general','singer','bentham','laozi','redo'];
+const PREF=['peace','shield','fire','vanguard','dogs','dober','four','coup','treason','assassin','friend','sniper','hit','illusion','marathon','jinmori','poop','reaper','notme','halt','bystander','fix','baduk','kim','piggy','bear','party','alone','s777','echo','comeback','pawn','loan','modo','dogae','flip','lonely','redbtn','exch','fast','sacri','cat','cat_me','cat_all','catlover','backwin','nofriend','domain','duel','cannibal','score','prophet','gambler','plan','bronze','grail','lastdance','sumin','chess','hobbes','rawls','mencius','becca','locke','thoreau','mozi','renemy','kant','aristo','general','singer','bentham','laozi','redo'];
 function aiPick(G,s){const st=G.seats[s];if(!st.offers)return null;if(catForced(G,s))return'cat';return st.offers.slice().sort((a,b)=>PREF.indexOf(a)-PREF.indexOf(b)+(rnd(G)-.5)*12)[0]}
 function aiMove(G,s){let best=null,bs=-1e9;const st=G.seats[s];
  G.results.forEach((r,ri)=>st.pieces.forEach((p,pi)=>{const pv=preview(G,s,ri,pi);if(!pv)return;let sc=0;const d=pv.dest;
   if(d==='FIN')sc+=120*pv.g.length+(pv.g.some(k=>['mara','kim'].includes(st.pieces[k].t))?500:0);
   else{G.seats.forEach((ot,o)=>{if(o!==s&&ot.pieces.some(q=>q.n===d))sc+=80});
-   if(G.traps[d]!=null&&G.traps[d]!==s)sc-=150;if(G.reaper&&G.reaper.n===d&&G.reaper.s!==s)sc-=200;if(G.rewards[d])sc+=25;if(G.garlic&&G.garlic.s===s&&G.garlic.nodes.includes(d)&&!G.garlic.got.includes(d))sc+=90;
+   if(G.traps[d]!=null&&G.traps[d]!==s)sc-=150;if(G.polis&&G.polis[d]!=null&&G.polis[d]!==s)sc-=150*pv.g.length;if(G.school&&G.school.by!==s&&G.school.n.includes(d))sc-=300;if(G.school&&G.school.by!==s&&G.school.n.includes(p.n))sc+=200;if(pv.g.some(k=>st.pieces[k].ch==='K'))G.seats.forEach((ot,o)=>{if(o===s)return;ot.pieces.forEach(q=>{if(!onBoard(q))return;for(let v=1;v<=5;v++){const w=walk(q.n,v);if(w[w.length-1]===d){sc-=40;break}}})});if(G.reaper&&G.reaper.n===d&&G.reaper.s!==s)sc-=200;if(G.rewards[d])sc+=25;if(G.garlic&&G.garlic.s===s&&G.garlic.nodes.includes(d)&&!G.garlic.got.includes(d))sc+=90;
    if(['o5','o10','C'].includes(d))sc+=18;sc+=(distFin(p.n)-distFin(d))*4;
    if(st.pieces.some((q,k)=>!pv.g.includes(k)&&q.n===d))sc+=has(G,s,'cannibal')?-60:20;
    G.seats.forEach((ot,o)=>{if(o===s)return;ot.pieces.forEach(q=>{if(!onBoard(q))return;for(let v=1;v<=5;v++){const w=walk(q.n,v);if(w[w.length-1]===d){sc-=12;break}}})})}
@@ -645,6 +648,7 @@ function aiActive(G,s){const st=G.seats[s];if(rnd(G)>.4)return null;
    case'thoreau':if(st.pieces.filter(onBoard).length>=2&&rnd(G)<.3)return{id:'thoreau'};break;
    case'rawls':{const f=o=>G.seats[o].pieces.filter(p=>p.n==='F'&&!p.gone).length;if(f(s)<f(lead))return{id:'rawls'};break}
    case'renemy':return{id:a.id,t:{o:lead}};
+   case'sumin':if(!G.school)return{id:'sumin'};break;
    case'general':{const f=o=>G.seats[o].pieces.filter(p=>p.n==='F'&&!p.gone).length;if(f(s)<f(lead))return{id:'general'};break}
    case'singer':if(G.results.length>=1)return{id:'singer'};break;case'dober':if(st.st.gae>0)return{id:'dober'};break;
    case'shield':case'fire':case'assassin':if(f>=0&&!st.pieces[f].sh)return{id:a.id,t:{pi:f}};break;
