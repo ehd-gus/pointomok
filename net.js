@@ -4,8 +4,9 @@
   {urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478','turn:eu-0.turn.peerjs.com:3478?transport=tcp','turn:us-0.turn.peerjs.com:3478?transport=tcp'],username:'peerjs',credential:'peerjsp'},
   {urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turn:openrelay.metered.ca:443?transport=tcp','turns:openrelay.metered.ca:443'],username:'openrelayproject',credential:'openrelayproject'}];
  // 휴대폰 데이터(통신사 NAT)끼리 연결용 TURN: Metered 무료 계정의 앱 이름·API 키를 넣으면 자동으로 받아 씁니다.
- const MAPP='',MKEY='';
- if(MAPP&&MKEY)fetch('https://'+MAPP+'.metered.live/api/v1/turn/credentials?apiKey='+MKEY).then(r=>r.json()).then(a=>{if(Array.isArray(a))ICE.unshift(...a)}).catch(()=>{});
+ const MAPP='pointomok',MKEY='be2c7c949ac9dd26c69bdf0fbc32ea1c5805';
+ if(MAPP&&MKEY){let got=0;const use=a=>{if(Array.isArray(a)&&a.length&&!got){got=1;ICE.unshift(...a)}};try{use(JSON.parse(localStorage.getItem('pomok-turn')||'null'))}catch(e){}
+  fetch('https://'+MAPP+'.metered.live/api/v1/turn/credentials?apiKey='+MKEY).then(r=>r.json()).then(a=>{if(!Array.isArray(a))return;if(got){ICE.splice(0,ICE.length-ICE.slice(-4).length)}got=0;use(a);try{localStorage.setItem('pomok-turn',JSON.stringify(a))}catch(e){}}).catch(()=>{})}
  function Peer(id,opt){if(id&&typeof id==='object'){opt=id;id=undefined}
   opt=Object.assign({debug:0,pingInterval:4000,config:{iceServers:ICE,sdpSemantics:'unified-plan'}},opt||{});
   const p=id!==undefined?new P0(id,opt):new P0(opt);let tries=0;
