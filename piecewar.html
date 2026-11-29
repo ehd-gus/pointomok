@@ -432,11 +432,11 @@ html.forced .roster{grid-template-columns:repeat(5,1fr)}
  <details class="log" open><summary>기록</summary><ol id="log"></ol></details>
 </main>
 <div id="arena">
- <div class="ctl p2 hidden" id="ctl2"><div class="stick" data-p="2"><i></i></div><div class="btns"><button class="ab jp" data-p="2" data-k="jp">점프</button><button class="ab sp" data-p="2" data-k="sp">⭐<b></b></button><button class="ab" data-p="2" data-k="at">공격</button></div></div>
+ <div class="ctl p2 hidden" id="ctl2"><div class="stick" data-p="2"><i></i></div><div class="btns"><button class="ab sp" data-p="2" data-k="sp">⭐<b></b></button><button class="ab" data-p="2" data-k="at">공격</button></div></div>
  <div class="ainfo" id="ainfo2"></div>
  <div class="cvw"><canvas id="cv3"></canvas><canvas id="cv" width="600" height="600"></canvas><div class="ov3t" id="ov3t"></div><div class="oppa" id="oppA">▲</div><div class="ret" id="ret"></div><div class="myhp" id="myhp"><i></i></div><div class="ov3b" id="ov3b"></div></div>
  <div class="ainfo" id="ainfo"></div>
- <div class="ctl" id="ctl1"><div class="stick" data-p="1"><i></i></div><div class="btns"><button class="ab jp" data-p="1" data-k="jp">점프</button><button class="ab sp" data-p="1" data-k="sp">⭐<b></b></button><button class="ab" data-p="1" data-k="at">공격</button></div></div>
+ <div class="ctl" id="ctl1"><div class="stick" data-p="1"><i></i></div><div class="btns"><button class="ab sp" data-p="1" data-k="sp">⭐<b></b></button><button class="ab" data-p="1" data-k="at">공격</button></div></div>
 </div>
 <div class="modal" id="mRule"><button class="mx" data-close aria-label="닫기">✕</button><div class="mbox"><h2>기물 전쟁 규칙</h2><ul>
  <li>6×6 판에서 1대1로 합니다. 각자 <b>킹·퀸·룩·비숍·나이트·궁수·마법사·소환사·총잡이 1개, 폰 2개</b>로 시작하고, 기물은 체스처럼 움직입니다. (폰은 앞으로 1칸, 상대를 칠 때는 앞쪽 대각선 1칸 / 궁수는 주변 1칸 또는 가로세로 2칸 / 마법사는 대각선 1~2칸 또는 가로세로 1칸 / 소환사는 주변 1칸 / 총잡이는 가로세로 1~3칸)</li>
@@ -444,11 +444,11 @@ html.forced .roster{grid-template-columns:repeat(5,1fr)}
  <li>전투는 <b>45초</b>입니다. 승부가 안 나면 공격한 기물은 원래 칸으로 돌아갑니다. 깎인 체력은 전투가 끝나도 그대로 남습니다.</li>
  <li><b>직접 조준</b>: 전투 화면을 손가락으로 끌어서 시선을 돌리고, 가운데 조준점에 맞춰 공격 버튼으로 쏩니다. 자동 조준은 없습니다. 화면 밖 상대는 가장자리 빨간 화살표로 보입니다. (키보드: Q·E로 돌기)</li>
  <li>전투는 <b>1인칭</b>으로 내 기물 눈높이에서 상대를 바라봅니다. 원을 위로 밀면 상대 쪽으로, 좌우로 밀면 옆걸음으로 피합니다. (둘이 하기는 위에서 내려다보는 화면)</li>
- <li>조작: 왼쪽 원을 끌어서 이동, <b>점프</b> 버튼으로 점프, <b>공격</b> 버튼으로 기본 공격, <b>⭐</b> 버튼으로 특수 공격. ⭐는 때리거나 맞으면 차오르고 꽉 차야 쓸 수 있습니다. (키보드: 방향키·WASD 이동, 스페이스 점프, J 공격, K 특수)</li>
+ <li>조작: 왼쪽 원을 끌어서 이동, <b>공격</b> 버튼으로 기본 공격, <b>⭐</b> 버튼으로 특수 공격. ⭐는 때리거나 맞으면 차오르고 꽉 차야 쓸 수 있습니다. (키보드: 방향키·WASD 이동, J 공격, K 특수)</li>
  <li>아래 <b>기물 카드</b>를 누르거나 판 위 기물을 <b>꾹 누르면</b> 그 기물의 능력을 볼 수 있습니다.</li>
- <li>전투 맵은 아주 넓고, <b>점프</b>로 단·계단·바위 위에 올라갈 수 있습니다. 높은 곳에 있으면 낮은 곳의 근접 공격이 닿지 않고, 탄은 높이를 맞춰 날아갑니다.</li>
- <li>전투 중에 <b>아이템</b>이 하늘에서 떨어집니다. 걸어가서 먹으면 효과가 생깁니다: ❤️ 회복(체력 +30) · ⚡ 가속(6초 1.6배 빠르게) · 🛡️ 보호막(피해 30까지 막음) · 💪 힘(6초 피해 1.5배) · 🌟 필살 충전(⭐ +60) · 🦘 슈퍼 점프(8초)</li>
- <li>전투 맵은 매번 3개 중 무작위입니다: <b>고대 신전</b>(가운데 높은 제단과 계단) · <b>정원 미로</b>(넘을 수 없는 울타리 사이 낮은 벤치·탑) · <b>용암 협곡</b>(가운데 용암 강, 징검돌을 점프로 건너기)</li>
+ <li>전투 맵은 아주 넓고, <b>계단·낮은 단은 걸어서 올라갈 수 있습니다</b>(한 번에 조금씩 높은 곳까지). 너무 높은 곳은 막힙니다. 높은 곳에 있으면 낮은 곳의 근접 공격이 닿지 않고, 탄은 높이를 맞춰 날아갑니다.</li>
+ <li>전투 중에 <b>아이템</b>이 하늘에서 떨어집니다. 걸어가서 먹으면 효과가 생깁니다: ❤️ 회복(체력 +30) · ⚡ 가속(6초 1.6배 빠르게) · 🛡️ 보호막(피해 30까지 막음) · 💪 힘(6초 피해 1.5배) · 🌟 필살 충전(⭐ +60)</li>
+ <li>전투 맵은 매번 3개 중 무작위입니다: <b>고대 신전</b>(가운데 높은 제단과 계단) · <b>정원 미로</b>(넘을 수 없는 울타리, 계단으로 오르는 탑) · <b>용암 협곡</b>(가운데 용암 강, 징검돌을 밟거나 용암을 뚫고 건너기)</li>
  <li>👑 킹(체력 140) 왕의 검기: 베기 + 짧은 검기 발사 / ⭐ 왕의 분노: 크게 베고 밀쳐냄 + 4초 동안 받는 피해 절반<br>🏰 룩(150) 대포 / ⭐ 포격 세례: 잠시 뒤 상대 자리에 포탄 5발<br>⛪ 비숍(80) 튕기는 마법 구슬 / ⭐ 성역: 2초 무적 + 체력 25 회복<br>🐴 나이트(90) 창 돌진 / ⭐ 연속 돌진: 3번 연달아 돌진, 돌진 중 무적<br>♟️ 폰(50) 단검 / ⭐ 분신: 가짜 폰 2개가 공격을 대신 맞음<br>👸 퀸(110) 번개 채찍(긴 근접) / ⭐ 번개 폭풍: 상대 주변에 번개 3번<br>🏹 궁수(70) 빠른 화살 / ⭐ 화살비: 화살 5발 부채꼴<br>🧙 마법사(75) 화염구 / ⭐ 순간이동 + 얼음 폭발: 상대 뒤로 이동하며 얼려서 느리게<br>🔮 소환사(85) 따라가는 영혼탄 / ⭐ 하수인 소환: 하수인 2마리가 쫓아가 공격<br>🔫 총잡이(80) 연발 사격 3발 / ⭐ 저격: 조준 후 아주 빠른 한 발(피해 35)</li>
  <li>폰이 상대 끝 줄에 닿으면 <b>승급</b>해서 룩·비숍·나이트·궁수 중 하나로 바뀌고 체력이 꽉 찹니다.</li>
  <li><b>상대 킹을 잡으면 승리</b>합니다.</li>
@@ -577,12 +577,12 @@ function maybeAI(){if(MODE!=='ai'||!G||G.over||G.turn!==2||busy)return;setTimeou
  if(best)doMove(best.p,best.r,best.c)},700)}
 
 /* ---- 전투 ---- */
-const cv=$('cv'),cx=cv.getContext('2d'),AW=1200,AH=1200,HW=AW/2,GZ=1100,JUMP=490,STEP=14;
+const cv=$('cv'),cx=cv.getContext('2d'),AW=1200,AH=1200,HW=AW/2,GZ=1100,STEP=42;
 const MAPS=[{id:0,name:'고대 신전',lava:[],pil:[{x:300,y:300,r:40},{x:900,y:300,r:40},{x:300,y:900,r:40},{x:900,y:900,r:40}],
-  box:[{x:600,y:600,w:320,h:320,top:70},{x:600,y:405,w:140,h:70,top:35},{x:600,y:795,w:140,h:70,top:35},{x:405,y:600,w:70,h:140,top:35},{x:795,y:600,w:70,h:140,top:35},{x:600,y:600,w:90,h:90,top:120},{x:170,y:1030,w:140,h:140,top:55},{x:1030,y:170,w:140,h:140,top:55},{x:170,y:900,w:80,h:70,top:28},{x:1030,y:300,w:80,h:70,top:28}]},
+  box:[{x:600,y:600,w:320,h:320,top:70},{x:600,y:405,w:140,h:70,top:35},{x:600,y:795,w:140,h:70,top:35},{x:405,y:600,w:70,h:140,top:35},{x:795,y:600,w:70,h:140,top:35},{x:600,y:600,w:90,h:90,top:120},{x:170,y:1030,w:140,h:140,top:55},{x:1030,y:170,w:140,h:140,top:55},{x:170,y:925,w:80,h:70,top:28},{x:1030,y:275,w:80,h:70,top:28}]},
  {id:1,name:'정원 미로',lava:[],pil:[{x:200,y:200,r:28},{x:1000,y:620,r:28}],
   box:[{x:400,y:300,w:40,h:420,top:150},{x:800,y:900,w:40,h:420,top:150},{x:600,y:600,w:320,h:40,top:150},{x:250,y:850,w:300,h:40,top:150},{x:950,y:330,w:300,h:40,top:150},
-   {x:600,y:240,w:170,h:56,top:42},{x:600,y:960,w:170,h:56,top:42},{x:1020,y:1020,w:140,h:140,top:65},{x:920,y:1020,w:60,h:90,top:32},{x:180,y:180,w:110,h:110,top:0},{x:170,y:470,w:120,h:120,top:60},{x:170,y:570,w:80,h:60,top:30}]},
+   {x:600,y:240,w:170,h:56,top:40},{x:600,y:960,w:170,h:56,top:40},{x:1020,y:1020,w:140,h:140,top:65},{x:920,y:1020,w:60,h:90,top:32},{x:180,y:180,w:110,h:110,top:0},{x:170,y:470,w:120,h:120,top:60},{x:170,y:570,w:80,h:60,top:30}]},
  {id:2,name:'용암 협곡',pil:[{x:140,y:140,r:36},{x:1060,y:1060,r:36}],
   lava:Array.from({length:14},(_,i)=>({x:600+Math.sin(i*.7)*40,y:i*90+20,r:100})).concat([{x:260,y:300,r:80},{x:940,y:900,r:80}]),
   box:[{x:600,y:150,w:90,h:90,top:30},{x:610,y:420,w:90,h:90,top:30},{x:590,y:700,w:90,h:90,top:30},{x:600,y:980,w:90,h:90,top:30},
@@ -595,12 +595,12 @@ const CH=28;
 const AIM='manual';
 const manual=f=>!!f.man;
 const ITEMS={heal:{ic:'❤️',nm:'회복',col:0xff5a6a,d:'체력 +30'},spd:{ic:'⚡',nm:'가속',col:0xffe14a,d:'6초 동안 1.6배 빠르게'},shield:{ic:'🛡️',nm:'보호막',col:0x6ab8ff,d:'피해 30까지 막아줌'},
- pow:{ic:'💪',nm:'힘',col:0xff8a3a,d:'6초 동안 공격 피해 1.5배'},gauge:{ic:'🌟',nm:'필살 충전',col:0xb08aff,d:'⭐ 게이지 +60'},jmp:{ic:'🦘',nm:'슈퍼 점프',col:0x6bdc8a,d:'8초 동안 점프 1.45배'}};
+ pow:{ic:'💪',nm:'힘',col:0xff8a3a,d:'6초 동안 공격 피해 1.5배'},gauge:{ic:'🌟',nm:'필살 충전',col:0xb08aff,d:'⭐ 게이지 +60'}};
 function spawnItem(S){const ks=Object.keys(ITEMS);for(let t=0;t<40;t++){const x=80+Math.random()*(AW-160),y=80+Math.random()*(AH-160);
-  if(CUR.pil.some(p=>Math.hypot(x-p.x,y-p.y)<p.r+30))continue;const z=gh(x,y);if(z>=140)continue;if(z<1&&CUR.lava.some(l=>Math.hypot(x-l.x,y-l.y)<l.r+10))continue;
+  if(CUR.pil.some(p=>Math.hypot(x-p.x,y-p.y)<p.r+30))continue;const z=gh(x,y);if(z>75)continue;if(z<1&&CUR.lava.some(l=>Math.hypot(x-l.x,y-l.y)<l.r+10))continue;
   if(S.F.some(f=>Math.hypot(x-f.x,y-f.y)<120))continue;S.items.push({x,y,z,k:ks[Math.floor(Math.random()*ks.length)],fall:1,life:15});return}}
 function pickItem(S,f,it){const I=ITEMS[it.k];f.buf=f.buf||{};
- if(it.k==='heal')f.hp=Math.min(f.max,f.hp+30);if(it.k==='spd')f.buf.spd=6;if(it.k==='shield')f.shield=30;if(it.k==='pow')f.buf.pow=6;if(it.k==='gauge')f.g=Math.min(100,f.g+60);if(it.k==='jmp')f.buf.jmp=8;
+ if(it.k==='heal')f.hp=Math.min(f.max,f.hp+30);if(it.k==='spd')f.buf.spd=6;if(it.k==='shield')f.shield=30;if(it.k==='pow')f.buf.pow=6;if(it.k==='gauge')f.g=Math.min(100,f.g+60);
  S.fx.push({k:'txt',x:f.x,y:f.y,z:f.z,t:.9,s:I.ic+' '+I.nm+'!'});S.fx.push({k:'ring',x:f.x,y:f.y,z:f.z,r:40,t:.4,col:'#fff6c0'})}
 function battle(a,d){return new Promise(res=>{const two=MODE==='duo';$('arena').classList.add('on');$('arena').classList.toggle('two',two);$('ctl2').classList.toggle('hidden',!two);
  const mk=(p,x,ctrl)=>({p,t:p.t,side:p.side,x,y:HW,z:0,vz:0,gnd:true,r:16,hp:p.hp,max:p.max,spd:ST[p.t].sp*1.25,g:0,cd:0,inv:0,half:0,dash:null,dq:0,dec:[],ctrl,ai:{s:1,tt:0,tgt:null,px:0,py:0,stk:0}});
@@ -669,7 +669,7 @@ function step(S,dt,human,fin){if(S.res){S.end-=dt;S.fx.forEach(e=>e.t-=dt);retur
   if(f.dq>0&&!f.dash){f.dq--;const ang=Math.atan2(f.o.y-f.y,f.o.x-f.x);f.dash={vx:Math.cos(ang)*580,vy:Math.sin(ang)*580,t:.26,hit:false,dm:15}}
   if(f.dash){f.x+=f.dash.vx*dt;f.y+=f.dash.vy*dt;f.dash.t-=dt;if(!f.dash.hit){if(hitDecoy(f.o,f.x,f.y,f.r,f.z+CH))f.dash.hit=true;else if(Math.hypot(f.o.x-f.x,f.o.y-f.y)<f.r+f.o.r+4&&Math.abs(f.o.z-f.z)<46){f.dash.hit=true;dmg(S,f.o,f.dash.dm,f)}}if(f.dash.t<=0)f.dash=null}
   else{let mx=i.mx,my=i.my;if(FP()&&human(f)){const dx=f.man?Math.cos(f.yaw):f.o.x-f.x,dy=f.man?Math.sin(f.yaw):f.o.y-f.y,d=Math.hypot(dx,dy)||1,fx=dx/d,fy=dy/d;mx=fx*(-i.my)+(-fy)*i.mx;my=fy*(-i.my)+fx*i.mx}const sl=(f.slow>0?.3:1)*(f.buf&&f.buf.spd>0?1.6:1);f.x+=mx*f.spd*sl*dt;f.y+=my*f.spd*sl*dt}
-  collide(f);if(i.jp&&f.gnd&&!(f.slow>0)){f.vz=JUMP*(f.buf&&f.buf.jmp>0?1.45:1);f.gnd=false;f.z+=.5}vert(f,dt);
+  collide(f);vert(f,dt);
   if(f.z<1&&CUR.lava.some(l=>Math.hypot(f.x-l.x,f.y-l.y)<l.r)&&f.inv<=0){f.hp-=14*dt*(f.half>0?.5:1);f.lv=(f.lv||0)+dt;if(f.lv>.4){f.lv=0;S.fx.push({k:'hit',x:f.x,y:f.y,z:f.z,t:.3,n:6})}}
   if(i.at&&f.cd<=0&&!f.dash)attack(S,f);if(i.sp)special(S,f);if(human(f)){i.at=0;i.sp=0;i.jp=0}
   f.dec=f.dec.filter(e=>{if(!e.m)return true;e.life-=dt;const o=f.o,dx=o.x-e.x,dy=o.y-e.y,dd=Math.hypot(dx,dy)||1;if(dd>20){e.x+=dx/dd*170*dt;e.y+=dy/dd*170*dt}e.z=Math.max(gh(e.x,e.y),Math.min(o.z,(e.z||0)+200*dt));e.cd-=dt;if(dd<26&&Math.abs(o.z-e.z)<40&&e.cd<=0){e.cd=.8;dmg(S,o,6,f)}return e.life>0});
@@ -691,7 +691,7 @@ function step(S,dt,human,fin){if(S.res){S.end-=dt;S.fx.forEach(e=>e.t-=dt);retur
  const me=S.F.find(f=>f.side===1),op=S.F.find(f=>f.side===2);
  $('ainfo').textContent=`${IC[me.t]} ${NM[me.t]} ${Math.ceil(Math.max(0,me.hp))}/${me.max} · 공격: ${INFO[me.t].at} · ⭐ ${INFO[me.t].sp} ${Math.floor(me.g)}%`+bufTxt(me);
  $('ainfo2').textContent=MODE==='duo'?`${IC[op.t]} ${NM[op.t]} ${Math.ceil(Math.max(0,op.hp))}/${op.max} · ⭐ ${Math.floor(op.g)}%`:''}
-function bufTxt(f){const b=f.buf||{},o=[];if(b.spd>0)o.push('⚡');if(b.pow>0)o.push('💪');if(b.jmp>0)o.push('🦘');if(f.shield>0)o.push('🛡️'+Math.ceil(f.shield));return o.length?' · '+o.join(' '):''}
+function bufTxt(f){const b=f.buf||{},o=[];if(b.spd>0)o.push('⚡');if(b.pow>0)o.push('💪');if(f.shield>0)o.push('🛡️'+Math.ceil(f.shield));return o.length?' · '+o.join(' '):''}
 function drawF(f,x,y,ghost){cx.save();cx.globalAlpha=ghost?.75:1;cx.beginPath();cx.arc(x,y,f.r*(1+(f.z||0)/200),0,7);cx.fillStyle=f.side===1?'#efe2c8':'#7a1f28';cx.fill();cx.lineWidth=f.inv>0&&!ghost?4:2;cx.strokeStyle=f.inv>0&&!ghost?'#fff6c0':f.half>0&&!ghost?'#e9c46a':f.side===1?'#c9a34a':'#e0525c';cx.stroke();
  cx.fillStyle=f.side===1?'#2a1d14':'#ffe3e3';cx.font='bold 20px sans-serif';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(GL[f.t],x,y+1);cx.restore()}
 function draw(S){cx.setTransform(1,0,0,1,0,0);cx.clearRect(0,0,cv.width,cv.height);cx.setTransform(cv.width/AW,0,0,cv.height/AH,0,0);cx.fillStyle='#1b1512';cx.fillRect(0,0,AW,AH);cx.strokeStyle='#2c231d';cx.lineWidth=2;for(let i=60;i<AW;i+=60){cx.beginPath();cx.moveTo(i,0);cx.lineTo(i,AH);cx.moveTo(0,i);cx.lineTo(AW,i);cx.stroke()}
@@ -838,7 +838,7 @@ document.querySelectorAll('.stick').forEach(st=>{const k=+st.dataset.p,knob=st.q
  const end=e=>{if(e.pointerId!==id)return;id=null;knob.style.transform='';inp[k].mx=inp[k].my=0};st.addEventListener('pointerup',end);st.addEventListener('pointercancel',end)});
 document.querySelectorAll('.ab').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();inp[+b.dataset.p][b.dataset.k]=1}));
 const keys=new Set();addEventListener('keydown',e=>{if(!$('arena').classList.contains('on'))return;keys.add(e.key.toLowerCase());
- const k=e.key.toLowerCase();if(MODE==='duo'){if(k==='f')inp[1].at=1;if(k==='g')inp[1].sp=1;if(k==='r')inp[1].jp=1;if(k==='enter')inp[2].at=1;if(k==='shift')inp[2].sp=1;if(k==='control'||k==='0')inp[2].jp=1}else{if(k==='j')inp[1].at=1;if(k==='k'||k==='shift')inp[1].sp=1;if(k===' ')inp[1].jp=1}keyMove();e.preventDefault()});
+ const k=e.key.toLowerCase();if(MODE==='duo'){if(k==='f')inp[1].at=1;if(k==='g')inp[1].sp=1;if(k==='enter')inp[2].at=1;if(k==='shift')inp[2].sp=1;}else{if(k==='j'||k===' ')inp[1].at=1;if(k==='k'||k==='shift')inp[1].sp=1}keyMove();e.preventDefault()});
 addEventListener('keyup',e=>{keys.delete(e.key.toLowerCase());keyMove()});
 function keyMove(){const h=(a,b)=>(keys.has(a)?1:0)-(keys.has(b)?1:0);const set=(k,x,y)=>{if(!x&&!y&&inp[k]._kb===false)return;const n=Math.hypot(x,y)||1;inp[k].mx=x/n;inp[k].my=y/n;inp[k]._kb=!!(x||y)};
  if(MODE==='duo'){set(1,h('d','a'),h('s','w'));set(2,h('arrowright','arrowleft'),h('arrowdown','arrowup'))}else set(1,h('d','a')+h('arrowright','arrowleft'),h('s','w')+h('arrowdown','arrowup'))}
