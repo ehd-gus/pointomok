@@ -685,7 +685,7 @@ function drawBoard(){const hf=G&&G.half||null;if(hf!==drawnHalf){drawnHalf=hf;$(
  if(G&&G.fold)foldSeen=G.fold.id;
  const P=Y.POS,g=$('ypieces');if(!G){g.innerHTML='';$('yfx').innerHTML='';$('ydest').innerHTML='';for(const k in pieceEls)delete pieceEls[k];return}
  let fx='';
- for(const k in G.traps)fx+=ic(k,'🪤');for(const k in G.rewards)fx+=ic(k,'🎁');for(const k in G.poop)fx+=ic(k,'💩');
+ for(const k in G.traps)fx+=ic(k,'🪤');for(const k in G.rewards)fx+=ic(k,'🎁');for(const k in G.poop)fx+=ic(k,'💩');for(const k in (G.polis||{}))fx+=ic(k,'🏛️');
  if(G.garlic)G.garlic.nodes.forEach(k=>{if(!G.garlic.got.includes(k))fx+=ic(k,'🧄')});
  for(const s in G.fires)fx+=ic(G.fires[s],'🔥',`<circle r="4.6" fill="none" stroke="${G.seats[s].color}" stroke-width=".6"/>`);
  G.marks.forEach(m=>{if(m.s===MY)fx+=ic(m.n,'🎯')});
@@ -697,7 +697,7 @@ function drawBoard(){const hf=G&&G.half||null;if(hf!==drawnHalf){drawnHalf=hf;$(
   seats.forEach((s,si)=>{const pis=bySeat[s],[x,y]=P[k],off=seats.length>1?(si-(seats.length-1)/2)*4.4:0;
    const sn=parseInt(s);pis.forEach((pi,j)=>{const id=sn+'-'+pi;want.add(id);let el=pieceEls[id];const p=G.seats[sn].pieces[pi];
     if(!el){el=document.createElementNS(SV,'g');el.setAttribute('class','ypc');el.dataset.s=sn;el.dataset.p=pi;el.style.transform=`translate(${x+off}px,${y}px) scale(.2)`;g.appendChild(el);pieceEls[id]=el;void el.getBoundingClientRect()}
-    const top=j===pis.length-1,badge=pis.map(q=>G.seats[sn].pieces[q]);const lvs=badge.reduce((a,q)=>a+(q.lv||0),0);const tIcon=lvs?lvs+'★':badge.map(q=>Y.TYPEICON[q.t]).find(Boolean)||'';
+    const top=j===pis.length-1,badge=pis.map(q=>G.seats[sn].pieces[q]);const lvs=badge.reduce((a,q)=>a+(q.lv||0),0);const tIcon=lvs?lvs+'★':badge.map(q=>Y.TYPEICON[q.t]).find(Boolean)||badge.map(q=>q.labor!=null&&q.lock>=G.round?'⛓️':q.disc!=null?'🤲':q.crim!=null?'⚖️':'').find(Boolean)||'';
     const sh=badge.some(q=>q.sh),lock=badge.some(q=>q.lock>=G.round),dom=badge.some(q=>q.dom>0),asn=sn===MY&&badge.some(q=>q.asn);
     el.innerHTML=`${sh?'<circle r="4.6" fill="none" stroke="#9fd8ff" stroke-width=".8"/>':''}${dom?'<circle r="5" fill="none" stroke="#b28cff" stroke-width=".9" stroke-dasharray="1.2 .8"/>':''}<circle r="3.4" fill="${G.seats[sn].color}" stroke="${sn===MY?'#ffe7a0':'#fff'}" stroke-width=".6"/>`+
      (tIcon?`<text y="1.3" text-anchor="middle" font-size="3.4">${tIcon}</text>`:`<text y="1.3" text-anchor="middle" font-size="3.6" font-weight="800" fill="#fff">${pis.length>1?pis.length:''}</text>`)+
