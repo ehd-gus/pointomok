@@ -366,6 +366,7 @@ body:has(#instBar:not(.hide)) .modal:not(#mInstall){padding-bottom:96px}body:has
 body.fp .ret,body.fp .myhp{display:block}
 .ammo{position:absolute;right:14px;bottom:30px;z-index:3;font:700 22px/1 system-ui,sans-serif;color:#fff3d0;text-shadow:0 2px 6px #000;pointer-events:none;display:none}.ammo small{font-size:13px;opacity:.7;margin-left:2px}.ammo.low{color:#ff8a6a}.ammo.rl{color:#9fd8ff;font-size:16px}body.fp .ammo{display:block}.ammo:empty{display:none!important}
 .ab.rn{width:58px;height:58px;font-size:13px;background:#3a2a14;border-color:#e0a050;position:relative;overflow:hidden}.ab.rn b{position:absolute;left:0;right:0;bottom:0;background:rgba(240,170,80,.35);pointer-events:none}.ab.rn.on{background:#6a4a1a}
+.vbtn{position:absolute;top:8px;right:10px;z-index:5;display:none;background:rgba(0,0,0,.5);color:#fff3d0;border:1px solid rgba(255,230,170,.6);border-radius:8px;padding:6px 10px;font:700 13px system-ui,sans-serif}body.fp .vbtn{display:block}
 .ab.rl{width:58px;height:58px;font-size:14px;background:#1e2c3c;border-color:#6aa8e0}
 .ov3b{position:absolute;left:0;right:0;top:44%;padding:12px 0;text-align:center;background:rgba(0,0,0,.55);color:#fff;font-size:26px;font-weight:800;pointer-events:none;opacity:0;transition:opacity .2s}.ov3b.on{opacity:1}
 .ctl{width:min(96vw,520px);height:130px;display:flex;justify-content:space-between;align-items:center;padding:0 6px;box-sizing:border-box}
@@ -442,7 +443,7 @@ html.forced .roster{grid-template-columns:repeat(5,1fr)}
 <div id="arena">
  <div class="ctl p2 hidden" id="ctl2"><div class="stick" data-p="2"><i></i></div><div class="btns"><button class="ab sp" data-p="2" data-k="sp">⭐<b></b></button><button class="ab rn" data-p="2" data-k="run">달리기<b></b></button><button class="ab rl" data-p="2" data-k="rl">장전</button><button class="ab jp" data-p="2" data-k="jp">점프</button><button class="ab" data-p="2" data-k="at">공격</button></div></div>
  <div class="ainfo" id="ainfo2"></div>
- <div class="cvw"><canvas id="cv3"></canvas><canvas id="cv" width="600" height="600"></canvas><div class="ov3t" id="ov3t"></div><div class="oppa" id="oppA">▲</div><div class="ret" id="ret"></div><div class="ammo" id="ammo"></div><div class="myhp" id="myhp"><i></i></div><div class="ov3b" id="ov3b"></div></div>
+ <div class="cvw"><canvas id="cv3"></canvas><canvas id="cv" width="600" height="600"></canvas><div class="ov3t" id="ov3t"></div><div class="oppa" id="oppA">▲</div><div class="ret" id="ret"></div><button class="vbtn" id="bView" aria-label="시점 바꾸기">3인칭</button><div class="ammo" id="ammo"></div><div class="myhp" id="myhp"><i></i></div><div class="ov3b" id="ov3b"></div></div>
  <div class="ainfo" id="ainfo"></div>
  <div class="ctl" id="ctl1"><div class="stick" data-p="1"><i></i></div><div class="btns"><button class="ab sp" data-p="1" data-k="sp">⭐<b></b></button><button class="ab rn" data-p="1" data-k="run">달리기<b></b></button><button class="ab rl" data-p="1" data-k="rl">장전</button><button class="ab jp" data-p="1" data-k="jp">점프</button><button class="ab" data-p="1" data-k="at">공격</button></div></div>
 </div>
@@ -450,6 +451,7 @@ html.forced .roster{grid-template-columns:repeat(5,1fr)}
  <li>6×6 판에서 1대1로 합니다. 각자 <b>킹·퀸·룩·비숍·나이트·궁수·마법사·소환사·카우보이·샷건 1개, 폰 2개</b>로 시작하고, 기물은 체스처럼 움직입니다. (폰은 앞으로 1칸, 상대를 칠 때는 앞쪽 대각선 1칸 / 궁수는 주변 1칸 또는 가로세로 2칸 / 마법사는 대각선 1~2칸 또는 가로세로 1칸 / 소환사는 주변 1칸 / 카우보이는 가로세로 1~3칸 / 샷건은 주변 1칸 또는 대각선 2칸)</li>
  <li>상대 기물이 있는 칸으로 옮기면 <b>전투</b>가 열립니다. 두 기물을 직접 조종해서 싸우고, 상대 체력을 0으로 만든 쪽이 그 칸을 차지합니다. 진 기물은 사라집니다.</li>
  <li>전투는 <b>45초</b>입니다. 승부가 안 나면 공격한 기물은 원래 칸으로 돌아갑니다. 깎인 체력은 전투가 끝나도 그대로 남습니다.</li>
+ <li><b>배그식 시점</b>: 기본은 어깨 너머 <b>3인칭</b>이고, 전투 화면 오른쪽 위 👁 버튼(키보드 V)으로 1인칭과 바꿀 수 있어요.</li>
  <li><b>1인칭 슈팅</b>: 화면을 끌어서 시점을 돌리고 <b>공격</b>으로 쏩니다. 상대가 화면 안에 보이면 자동으로 조준되고, 안 보이면 조준점 방향으로 나가요. 원거리 기물은 탄창이 있어 다 쓰면 자동 장전되고, <b>장전</b> 버튼으로 미리 갈 수도 있어요(화면 오른쪽 아래 남은 탄). <b>점프</b>로 뛰어올라 피하거나 높은 곳에 올라갈 수 있어요. 화면 밖 상대는 가장자리 빨간 화살표로 보입니다. <b>달리기</b> 버튼을 누르고 있으면 빨라지고, 버튼 안 주황색 기력이 다 떨어지면 다시 찰 때까지 못 뛰어요. (키보드: WASD 이동 · Shift 달리기 · J 공격 · 스페이스 점프 · R 장전 · K ⭐ · Q·E 돌기)</li>
  <li>전투는 <b>1인칭</b>으로 내 기물 눈높이에서 상대를 바라봅니다. 원을 위로 밀면 상대 쪽으로, 좌우로 밀면 옆걸음으로 피합니다. (둘이 하기는 위에서 내려다보는 화면)</li>
  <li>조작: 왼쪽 원을 끌어서 이동, <b>공격</b> 버튼으로 기본 공격, <b>⭐</b> 버튼으로 특수 공격. ⭐는 때리거나 맞으면 차오르고 꽉 차야 쓸 수 있습니다. (키보드: 방향키·WASD 이동, J 공격, K 특수)</li>
@@ -783,6 +785,11 @@ $('bRuleW').onclick=()=>$('mRule').classList.add('on');
 /* ---- 3D 전투 화면 (Three.js) ---- */
 const R3={ok:false};
 const FP=()=>MODE!=='duo'&&document.body.classList.contains('has3d');
+let VIEW=(()=>{try{return localStorage.getItem('pwView')||'tpp'}catch(e){return'tpp'}})();
+const TPP=()=>FP()&&VIEW==='tpp'&&inp[1].man;
+function viewLabel(){const b=$('bView');if(b)b.textContent=VIEW==='tpp'?'👁 1인칭으로':'👁 3인칭으로'}
+function toggleView(){VIEW=VIEW==='tpp'?'fpp':'tpp';try{localStorage.setItem('pwView',VIEW)}catch(e){}viewLabel()}
+$('bView').addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();toggleView()});viewLabel();
 const rnd=(a,b)=>a+Math.random()*(b-a);
 function cTex(s,paint,srgb=true){const c=document.createElement('canvas');c.width=c.height=s;paint(c.getContext('2d'),s);const t=new THREE.CanvasTexture(c);if(srgb)t.encoding=THREE.sRGBEncoding;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;return t}
 function dots(g,s,n,cols,r0,r1,a0,a1){for(let i=0;i<n;i++){const x=Math.random()*s,y=Math.random()*s,r=rnd(r0,r1);g.globalAlpha=rnd(a0,a1);g.fillStyle=cols[(Math.random()*cols.length)|0];const xs=[x],ys=[y];if(x<r)xs.push(x+s);else if(x>s-r)xs.push(x-s);if(y<r)ys.push(y+s);else if(y>s-r)ys.push(y-s);xs.forEach(a=>ys.forEach(b=>{g.beginPath();g.arc(a,b,r,0,7);g.fill()}))}g.globalAlpha=1}
@@ -929,7 +936,7 @@ function draw3(S){if(!init3())return draw(S);const T=R3.T,{rd,sc,cam}=R3;
  const dk=d=>(d.e.m?'P':d.f.t)+d.f.side+(d.e.m?'m':'');if(R3.dec.length&&(R3.dec[0].userData.t!==(decs[0]&&dk(decs[0]))||R3.dec.some((m,i)=>decs[i]&&m.userData.t!==dk(decs[i])))){R3.dec.forEach(m=>sc.remove(m));R3.dec=[]}
  pool(R3.dec,()=>{const d=decs[R3.dec.length]||decs[0];const m=pieceMesh(d.e.m?'P':d.f.t,d.f.side);m.userData.t=dk(d);if(d.e.m)m.scale.setScalar(1.05);m.traverse(c=>{if(c.material){c.material=c.material.clone();c.material.transparent=true;c.material.opacity=d.e.m?.85:.55;if(d.e.m)c.material.emissive=new T.Color(0x5a2a8a)}});return m},decs.length).forEach((m,i)=>{if(i<decs.length){const[x,z]=W3(decs[i].e.x,decs[i].e.y);m.position.set(x,(decs[i].e.z||0)/20+Math.sin(now*7+i)*.06,z)}});
  const meS=S.F.find(f=>f.side===(MODE==='net'?MY:1));
- {const vs=S.shots.filter(q=>{const so=q.o!=null?q.o:(q.own&&q.own.side);return !(FP()&&meS&&so===meS.side&&Math.hypot(q.x-meS.x,q.y-meS.y)<90)});drawShots(T,S,vs)}
+ {const vs=S.shots.filter(q=>{const so=q.o!=null?q.o:(q.own&&q.own.side);return !(FP()&&!TPP()&&meS&&so===meS.side&&Math.hypot(q.x-meS.x,q.y-meS.y)<90)});drawShots(T,S,vs)}
  const rings=[];S.marks.forEach(m=>rings.push({x:m.x,y:m.y,r:m.rr||26,c:m.col?0xa0d8ff:0xe8a04a,o:.35+.5*(1-Math.min(1,m.t/1.6)),y0:(m.z||0)/20+.04}));
  (S.fx||[]).forEach(e=>{if(e.k==='ring'||e.k==='boom')rings.push({x:e.x,y:e.y,r:e.r*(1.2-e.t),c:e.k==='boom'?(e.col?0xa0d8ff:0xe8a04a):(e.col?0xfff6c0:0xe9c46a),o:Math.min(1,e.t*3),y0:(e.z||0)/20+.06});if(e.k==='slash')rings.push({x:e.x,y:e.y,r:e.r,c:0xfff0c8,o:e.t*5,y0:(e.z||0)/20+.9,arc:e.a})});
  pool(R3.rings,()=>{const m=new T.Mesh(new T.RingGeometry(.86,1,40),new T.MeshBasicMaterial({color:0xffffff,transparent:true,side:T.DoubleSide,depthWrite:false}));m.rotation.x=-Math.PI/2;return m},rings.length).forEach((m,i)=>{const q=rings[i];if(!q)return;const[x,z]=W3(q.x,q.y);
@@ -948,9 +955,13 @@ function draw3(S){if(!init3())return draw(S);const T=R3.T,{rd,sc,cam}=R3;
   if(cam.fov!==72){cam.fov=72;cam.updateProjectionMatrix()}
   const dtc=R3.dt||.016,kk=r=>1-Math.exp(-dtc*r);const my3=R3.cy=R3.cy==null||Math.abs(R3.cy-(me.z||0)/20)>4?(me.z||0)/20:R3.cy+((me.z||0)/20-R3.cy)*kk(12),oy3=(op.z||0)/20;
   {const ty=inp[1].yaw||0;if(R3.yw==null||Math.abs(R3.yw-ty)>3)R3.yw=ty;else R3.yw+=(ty-R3.yw)*kk(28);const tp=inp[1].pitch||0;R3.pt=R3.pt==null?tp:R3.pt+(tp-R3.pt)*kk(28)}
-  if(inp[1].man&&MODE!=='duo'){const yw=R3.yw,pt=R3.pt,cxv=Math.cos(yw),czv=Math.sin(yw);cam.position.set(mx-cxv*1.8+(Math.random()-.5)*sh,my3+2.9+Math.sin(now*9)*.03+(Math.random()-.5)*sh,mz-czv*1.8);cam.lookAt(mx+cxv*10,my3+2.9+Math.tan(pt)*11.8-.9,mz+czv*10)}
+  if(inp[1].man&&MODE!=='duo'&&TPP()){const yw=R3.yw,pt=R3.pt,cxv=Math.cos(yw),czv=Math.sin(yw),rx=-czv,rz=cxv;
+   const back=6.6-Math.max(-1.5,Math.min(1.2,pt))*1.4,tx=mx-cxv*back+rx*1.6,tz=mz-czv*back+rz*1.6;let ty=my3+3.9-Math.tan(pt)*2;const gb=gh(tx*20+HW,tz*20+HW)/20;if(ty<gb+.7)ty=gb+.7;
+   const C=R3.tc||(R3.tc=new T.Vector3(tx,ty,tz)),tgt=new T.Vector3(tx,ty,tz);if(C.distanceTo(tgt)>8)C.copy(tgt);else C.lerp(tgt,kk(20));
+   cam.position.set(C.x+(Math.random()-.5)*sh,C.y+(Math.random()-.5)*sh,C.z);cam.lookAt(mx+cxv*14+rx*1.6,my3+2.3+Math.tan(pt)*14,mz+czv*14+rz*1.6)}
+  else if(inp[1].man&&MODE!=='duo'){R3.tc=null;const yw=R3.yw,pt=R3.pt,cxv=Math.cos(yw),czv=Math.sin(yw);cam.position.set(mx-cxv*1.8+(Math.random()-.5)*sh,my3+2.9+Math.sin(now*9)*.03+(Math.random()-.5)*sh,mz-czv*1.8);cam.lookAt(mx+cxv*10,my3+2.9+Math.tan(pt)*11.8-.9,mz+czv*10)}
   else{cam.position.set(mx-dx/d*1.8+(Math.random()-.5)*sh,my3+2.9+Math.sin(now*9)*.03+(Math.random()-.5)*sh,mz-dz/d*1.8);{const L=R3.lk||(R3.lk=new T.Vector3(ox,oy3+1.3,oz));if(L.distanceTo(new T.Vector3(ox,oy3+1.3,oz))>15)L.set(ox,oy3+1.3,oz);else L.lerp(new T.Vector3(ox,oy3+1.3,oz),kk(10));cam.lookAt(L)}}
-  const o=R3.F[meI+me.t+me.side];if(o){o.m.visible=false;o.bar.visible=false}}
+  const o=R3.F[meI+me.t+me.side];if(o){if(TPP()){o.m.visible=me.hp>0||!S.res;o.bar.visible=false;o.m.rotation.y=Math.atan2(Math.cos(R3.yw),Math.sin(R3.yw))}else{o.m.visible=false;o.bar.visible=false}}}
  else{if(cam.fov!==42){cam.fov=42;cam.updateProjectionMatrix()}const a3=S.F[0],b3=S.F[1],[ax,az]=W3(a3.x,a3.y),[bx,bz]=W3(b3.x,b3.y),cx3=(ax+bx)/2,cz3=(az+bz)/2,dd3=Math.hypot(ax-bx,az-bz);const hh=Math.max(16,dd3*.95+8);const kd=1-Math.exp(-(R3.dt||.016)*6),O=R3.ov||(R3.ov={x:cx3,z:cz3,h:hh});O.x+=(cx3-O.x)*kd;O.z+=(cz3-O.z)*kd;O.h+=(hh-O.h)*kd;cam.position.set(O.x+(Math.random()-.5)*sh,O.h+(Math.random()-.5)*sh,O.z+O.h*.75);cam.lookAt(O.x,0,O.z+1)}
  rd.render(sc,cam);
  {const A=$('oppA');let show=false;if(FP()&&inp[1].man&&me&&op){const[ox,oz]=W3(op.x,op.y);const v=new T.Vector3(ox,(op.z||0)/20+1.3,oz).project(cam);let x=v.x,y=v.y;if(v.z>1){x=-x;y=-y}
@@ -965,7 +976,7 @@ document.querySelectorAll('.stick').forEach(st=>{const k=+st.dataset.p,knob=st.q
  const end=e=>{if(e.pointerId!==id)return;id=null;knob.style.transform='';inp[k].mx=inp[k].my=0};st.addEventListener('pointerup',end);st.addEventListener('pointercancel',end)});
 document.querySelectorAll('.ab').forEach(b=>{b.addEventListener('pointerdown',e=>{e.preventDefault();inp[+b.dataset.p][b.dataset.k]=1;if(b.dataset.k==='run'){b.classList.add('on');try{b.setPointerCapture(e.pointerId)}catch(_){}}});if(b.dataset.k==='run')['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>{inp[+b.dataset.p].run=0;b.classList.remove('on')}))});
 const keys=new Set();addEventListener('keydown',e=>{if(!$('arena').classList.contains('on'))return;keys.add(e.key.toLowerCase());
- const k=e.key.toLowerCase();if(MODE==='duo'){if(k==='f')inp[1].at=1;if(k==='g')inp[1].sp=1;if(k==='h')inp[1].jp=1;if(k==='r')inp[1].rl=1;if(k==='enter')inp[2].at=1;if(k==='shift')inp[2].sp=1;if(k==='/')inp[2].jp=1;if(k==='.')inp[2].rl=1}else{if(k==='j'||k==='f')inp[1].at=1;if(k===' ')inp[1].jp=1;if(k==='r')inp[1].rl=1;if(k==='k')inp[1].sp=1;if(k==='shift')inp[1].run=1}keyMove();e.preventDefault()});
+ const k=e.key.toLowerCase();if(MODE==='duo'){if(k==='f')inp[1].at=1;if(k==='g')inp[1].sp=1;if(k==='h')inp[1].jp=1;if(k==='r')inp[1].rl=1;if(k==='enter')inp[2].at=1;if(k==='shift')inp[2].sp=1;if(k==='/')inp[2].jp=1;if(k==='.')inp[2].rl=1}else{if(k==='j'||k==='f')inp[1].at=1;if(k===' ')inp[1].jp=1;if(k==='r')inp[1].rl=1;if(k==='k')inp[1].sp=1;if(k==='shift')inp[1].run=1;if(k==='v')toggleView()}keyMove();e.preventDefault()});
 addEventListener('keyup',e=>{const k=e.key.toLowerCase();keys.delete(k);if(k==='shift'&&MODE!=='duo')inp[1].run=0;keyMove()});
 function keyMove(){const h=(a,b)=>(keys.has(a)?1:0)-(keys.has(b)?1:0);const set=(k,x,y)=>{if(!x&&!y&&inp[k]._kb===false)return;const n=Math.hypot(x,y)||1;inp[k].mx=x/n;inp[k].my=y/n;inp[k]._kb=!!(x||y)};
  if(MODE==='duo'){set(1,h('d','a'),h('s','w'));set(2,h('arrowright','arrowleft'),h('arrowdown','arrowup'))}else set(1,h('d','a')+h('arrowright','arrowleft'),h('s','w')+h('arrowdown','arrowup'))}
