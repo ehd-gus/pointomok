@@ -108,7 +108,7 @@ const AUGS=[
  {id:'zombie',tag:'g',icon:'🧟‍♂️',name:'변환: 좀비',d:'1회: 판 위 내 일반 말 하나를 좀비로 바꿉니다. 좀비에게 잡힌 말은 좀비가 됩니다(좀비가 된 말도 다른 말을 잡으면 감염시킴). 전체 말의 절반 이상이 좀비가 되면 내가 승리합니다.',use:1,tg:'own'},
  {id:'cannon',tag:'g',icon:'💣',name:'변환: 포',d:'1회: 판 위 내 일반 말 하나를 장기의 포로 바꿉니다. 매 차례 한 번, 포는 말이 있는 칸 하나를 뛰어넘어 그 줄을 따라 원하는 만큼 일직선으로 갈 수 있습니다. 상대 말이 있는 칸에 서면 잡습니다.',use:1,tg:'own'},
  {id:'spin',tag:'g',icon:'🎡',name:'돌려돌려 돌림판',d:'판을 무작위로 90°/180°/270° 회전시킵니다. 모든 말과 물건이 함께 돌아갑니다. 결과가 마음에 안 들면 한 번 더 돌릴 수 있습니다.',use:2},
- {id:'overflow',tag:'g',icon:'🎋',name:'과유불급',d:'윷 6개를 던집니다. 앞면 0개 = 모, 1 = 도, 2 = 개, 3 = 걸, 4·5 = 윷, 6개 모두 앞면 = 탈락!'},
+ {id:'overflow',tag:'g',icon:'🎋',name:'과유불급',d:'윷 6개를 던집니다. 앞면 0개 = 모, 1 = 도, 2 = 개, 3 = 걸, 4 = 개(지나치면 모자람), 5 = 윷, 6개 모두 앞면 = 탈락!'},
  {id:'queen',tag:'start',icon:'👑',name:'시작 변환: 중전마마',d:'말 하나가 중전마마가 되어 좌측 상단에서 시작합니다. 중전마마가 잡혀 목숨이 0이 되면 탈락하고, 내가 윷을 12번 던질 때까지 지키면 승리합니다. 중전마마는 골인할 수 없습니다. 다른 내 말이 골인할 때마다 목숨이 1개 늘어납니다. (처음 목숨 1)'},
  {id:'monster',tag:'start',icon:'👾',name:'시작 변환: 괴물',d:'골인할 수 없는 괴물 하나만 가지고 시작합니다. (한 바퀴를 돌면 다시 돕니다) 괴물이 말을 12개 잡으면 승리합니다. 괴물은 잡혀도 죽지 않지만, 잡힐 때마다 목표 개수가 1개씩 늘어납니다.'},
  {id:'star',tag:'start',icon:'⭐',name:'시작 변환: 1성',d:'말이 8개가 되고 모두 1성이 됩니다. 내 말끼리 업힐 때마다 하나로 합쳐지며 성급이 더해집니다. 8성을 만들면 승리합니다.'},
@@ -411,7 +411,7 @@ function endTurn(G){if(G.phase==='over')return;const s=G.turn,st=G.seats[s];st.s
 function rollKind(G,s){const st=G.seats[s];
  if(G.force[s]){const k=G.force[s];delete G.force[s];return[k,'조작']}
  if(has(G,s,'modo'))return[rnd(G)<.45?'모':'도',''];
- if(has(G,s,'overflow')){let h=0;for(let i=0;i<6;i++)if(rnd(G)<.5)h++;return[['모','도','개','걸','윷','윷','탈락'][h],'과유불급',h]}
+ if(has(G,s,'overflow')){let h=0;for(let i=0;i<6;i++)if(rnd(G)<.5)h++;return[['모','도','개','걸','개','윷','탈락'][h],'과유불급',h]}
  if(st.sticks===3){const r=rnd(G)*8;return[r<1?'모':r<2?(has(G,s,'clover')?'도':'빽도'):r<4?'도':r<7?'개':'걸','']}
  const w=has(G,s,'clover')?[0,3,6,4,1,1]:[1,3,6,4,1,1];let r=rnd(G)*w.reduce((a,b)=>a+b),i=0;while(r>=w[i]){r-=w[i];i++}return[KINDS[i],'']}
 function throwYut(G,s,choose){if(G.phase!=='throw'||s!==G.turn||G.throws<=0)return null;const st=G.seats[s];
