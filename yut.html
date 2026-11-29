@@ -397,7 +397,7 @@ body:has(#instBar:not(.hide)) .modal:not(#mInstall){padding-bottom:96px}body:has
  <section class="ypl yplMe" id="yplMe"></section>
  <section class="yact" id="yact">
   <div class="yres" id="yres"></div>
-  <div class="godbar hide" id="godBar"><b>👑 관전 찬스</b><small id="godS">라운드마다 1번</small><div><button class="btn" data-god="gift">🎁 선물</button><button class="btn" data-god="bomb">💣 방해</button><button class="btn" data-god="ice">🧊 얼음</button></div></div>
+  <div class="godbar hide" id="godBar"><b>👑 관전 찬스</b><small id="godS">2라운드마다 1번</small><div><button class="btn" data-god="gift">🎁 선물</button><button class="btn" data-god="bomb">💣 방해</button><button class="btn" data-god="ice">🧊 얼음</button></div></div>
   <div class="ybtns"><button class="btn red" id="bThrow">윷 던지기</button><button class="btn red hide" id="bDo">도 내기</button><button class="btn red hide" id="bGae">개 내기</button><button class="btn" id="bNew">새 말 내기</button><button class="btn hide" id="bCancelT">선택 취소</button></div>
   <div class="ycombo" id="ycombo"></div>
   <div class="yaug" id="yaug"></div>
@@ -688,7 +688,7 @@ function drawBoard(){const hf=G&&G.half||null;if(hf!==drawnHalf){drawnHalf=hf;$(
  if(G&&G.fold)foldSeen=G.fold.id;
  const P=Y.POS,g=$('ypieces');if(!G){g.innerHTML='';$('yfx').innerHTML='';$('ydest').innerHTML='';for(const k in pieceEls)delete pieceEls[k];return}
  let fx='';
- for(const k in G.traps)fx+=ic(k,'🪤');for(const k in G.rewards)fx+=ic(k,'🎁');for(const k in G.poop)fx+=ic(k,'💩');for(const k in (G.polis||{}))fx+=ic(k,'🏛️');if(G.school)G.school.n.forEach(k=>{fx+=ic(k,'🏫')});
+ for(const k in G.traps)fx+=ic(k,'🪤');for(const k in G.rewards)fx+=ic(k,'🎁');for(const k in G.poop)fx+=ic(k,'💩');for(const k in (G.polis||{}))fx+=ic(k,'🏛️');if(G.school)G.school.n.forEach(k=>{fx+=ic(k,'🏫')});if(G.yarn)fx+=ic(G.yarn.n,'🧶');
  if(G.garlic)G.garlic.nodes.forEach(k=>{if(!G.garlic.got.includes(k))fx+=ic(k,'🧄')});
  for(const s in G.fires)fx+=ic(G.fires[s],'🔥',`<circle r="4.6" fill="none" stroke="${G.seats[s].color}" stroke-width=".6"/>`);
  G.marks.forEach(m=>{if(m.s===MY)fx+=ic(m.n,'🎯')});
@@ -728,7 +728,7 @@ function card(st,s){const home=st.pieces.filter(p=>p.n==='H').length,fin=st.piec
   <div class="yc-pcs" data-home="${s}">${st.pieces.map(p=>`<i class="${p.n==='H'?'h':p.n==='F'?'f':'b'}">${p.t?Y.TYPEICON[p.t]:''}</i>`).join('')}<span>집 ${home}${extra.length?' · '+extra.join(' · '):''}</span></div>
   <div class="yc-slots">${slots.join('')}</div><div class="bubble"></div></div>`}
 document.querySelectorAll('[data-god]').forEach(b=>b.onclick=()=>{if(!G)return;const k=b.dataset.god,L=G.seats.map((x,o)=>o).filter(o=>o!==MY&&!G.seats[o].out&&!G.seats[o].done);const T={gift:'선물(다음 턴 개)을 줄 사람',bomb:'가장 앞선 말을 2칸 뒤로 보낼 사람',ice:'판 위 말을 얼릴 사람'}[k];openList(`👑 ${T}을 고르세요`,L.map(o=>({l:G.seats[o].name,c:G.seats[o].color,f:()=>act({t:'god',k,o})})))});
-function godUI(){const b=$('godBar');if(!b)return;const me=G&&G.seats[MY];const show=!!(me&&me.done&&!me.out&&G.phase!=='over');b.classList.toggle('hide',!show);if(!show)return;const ok=Y.godReady(G,MY);b.querySelectorAll('button').forEach(x=>x.disabled=!ok);$('godS').textContent=ok?`${me.rank}등 특권: 라운드마다 1번, 남은 사람에게 장난치기`:'이번 라운드에 썼어요. 다음 라운드에 다시!'}
+function godUI(){const b=$('godBar');if(!b)return;const me=G&&G.seats[MY];const show=!!(me&&me.done&&!me.out&&G.phase!=='over');b.classList.toggle('hide',!show);if(!show)return;const ok=Y.godReady(G,MY);b.querySelectorAll('button').forEach(x=>x.disabled=!ok);$('godS').textContent=ok?`${me.rank}등 특권: 2라운드마다 1번, 남은 사람에게 장난치기`:'쉬는 중이에요. 2라운드마다 다시 쓸 수 있어요!'}
 function render(){
  if(L&&!L.started){$('vs').innerHTML=[0,1,2,3].map(i=>{const s=L.seats[i];return s?`<div class="seat${i===MY?' me':''}"><i class="ydot big" style="background:${Y.COLORS[i]}"></i><b>${esc(s.name)}</b><small>${Y.CNAMES[i]}${s.ai?' · 악마':i===MY?' · 나':''}${i===0?' · 방장':''}</small></div>`:`<div class="seat empty"><div class="ring"></div><b>빈자리</b><small>${Y.CNAMES[i]}</small></div>`}).join('');
   $('wHost').classList.toggle('hide',!host);$('wGuest').classList.toggle('hide',host);$('bStart').disabled=L.seats.length<2;$('bAddAi').disabled=L.seats.length>=4;$('bDelAi').disabled=!L.seats.some((s,i)=>i>0&&s.ai)}
