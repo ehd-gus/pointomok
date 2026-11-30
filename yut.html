@@ -320,6 +320,7 @@ body:has(#instBar:not(.hide)) .modal:not(#mInstall){padding-bottom:96px}body:has
 .yhint{margin:0;min-height:1.4em;font-size:14px;color:var(--gold)}
 .ypick{max-width:620px}.ypick-s{color:var(--dim);margin:-6px 0 12px;font-size:14px}
 .cmb-w{font-size:13px;margin:6px 0;line-height:2}.wchip{display:inline-flex;gap:4px;align-items:center;background:#ffffff14;border-radius:8px;padding:2px 6px;font-weight:800}.wchip .btn{padding:2px 8px;font-size:12px;min-height:0}
+.flk{display:flex;flex-direction:column;gap:6px;max-height:46vh;overflow:auto}.flk-o{display:flex;gap:10px;align-items:center;text-align:left;padding:10px 12px;border-radius:10px;border:1px solid #ffffff22;background:#ffffff0d;color:inherit;font:inherit}.flk-o b{min-width:42px}.flk-o.hit{border-color:#ffb347}.flk-o.bad{border-color:#ff6b6b;opacity:.85}.flk-o.on{background:#7ad0ff33;border-color:#7ad0ff;outline:2px solid #7ad0ff}
 .pcards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .pcard{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 8px;border:1px solid var(--line2);border-radius:12px;background:#1b1415;color:var(--ink);font:inherit;cursor:pointer;text-align:center}
 .pcard:hover{border-color:var(--gold);background:#231919}.pcard .pc-i{font-size:34px}.pcard b{font-family:var(--serif);font-size:16px}.pcard span{font-size:12px;color:var(--dim);line-height:1.45}.pcard em{font-style:normal;font-size:11px;color:var(--gold)}
@@ -612,7 +613,7 @@ $('yres').addEventListener('click',e=>{const b=e.target.closest('[data-ri]');if(
 function flash(t){$('yhint').textContent=t;clearTimeout(flash.t);flash.t=setTimeout(()=>render(),2200)}
 $('board').addEventListener('click',e=>{if(!G)return;const nd=e.target.closest('[data-node]');const t=e.target.closest('[data-s]');
  if(target&&target.tg==='flick'){if(target.pi==null){if(!t||+t.dataset.s!==MY){flash('판 위의 내 말을 누르세요.');return}target.pi=+t.dataset.p;flash('🥌 날릴 방향(바로 옆 칸)을 누르세요.');render();return}
-  const n=nd?nd.dataset.node:t?G.seats[+t.dataset.s].pieces[+t.dataset.p].n:null;if(!n||!flickDirs(target.pi).includes(n)){flash('바로 옆 칸 중 하나를 누르세요.');return}const tg=target;target=null;render();powerBar(pw=>act({t:'use',id:tg.id,x:{pi:tg.pi,to:n,pw}}));return}
+  const n=nd?nd.dataset.node:t?G.seats[+t.dataset.s].pieces[+t.dataset.p].n:null;if(!n||!flickDirs(target.pi).includes(n)){flash('바로 옆 칸 중 하나를 누르세요.');return}const tg=target;target=null;render();powerBar(pw=>act({t:'use',id:tg.id,x:{pi:tg.pi,to:n,pw}}),tg.pi,n);return}
  if(target&&target.tg==='po'){const n=nd?nd.dataset.node:t?G.seats[+t.dataset.s].pieces[+t.dataset.p].n:null;if(n&&Y.poTargets(G,MY,target.pi).includes(n)){act({t:'po',pi:target.pi,n});target=null;render()}else{target=null;flash('포 이동을 취소했습니다.')}return}
  if(target&&target.tg==='node'){const n=t?G.seats[+t.dataset.s].pieces[+t.dataset.p].n:nd&&nd.dataset.node;if(n){act({t:'use',id:target.id,x:{n}});target=null;render()}return}
  if(!t)return;const s=+t.dataset.s,pi=+t.dataset.p;
@@ -652,9 +653,13 @@ function targetClick(s,pi){const p=G.seats[s].pieces[pi];
  if(target.tg==='two'){if(s!==MY||!Y.onBoard(p)){flash('판 위에 있는 내 말을 누르세요.');return}
   if(target.a==null){target.a=pi;flash('두 번째 내 말을 누르세요.');return}act({t:'use',id:'baduk',x:{a:target.a,b:pi}});target=null;render()}}
 function flickDirs(pi){const p=G.seats[MY].pieces[pi];if(!p||!Y.onBoard(p))return[];const out=new Set();Y.LINES.forEach(l=>{const j=l.indexOf(p.n);if(j<0)return;if(l[j+1])out.add(l[j+1]);if(l[j-1])out.add(l[j-1])});const h=G.half&&Y.HALF[G.half];return[...out].filter(n=>!h||h.keep.has(n))}
-function powerBar(cb){$('tgT').textContent='🥌 힘 조절: 원하는 곳에서 멈추세요 (6칸 넘으면 위험!)';$('tgList').innerHTML='<div class="pbar"><i id="pbI"></i></div><div class="pbl"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span></div><button class="btn wide" id="pbGo">튕기기!</button>';
- $('mTarget').classList.add('on');let t0=performance.now(),run=true;const loop=now=>{if(!run)return;const ph=((now-t0)/900)%2,v=ph<1?ph:2-ph;$('pbI').style.width=(v*100)+'%';$('pbI').dataset.v=v;requestAnimationFrame(loop)};requestAnimationFrame(loop);
- $('pbGo').onclick=()=>{run=false;const v=+$('pbI').dataset.v||0;$('mTarget').classList.remove('on');cb(Math.max(1,Math.min(6,1+Math.floor(v*6))))}}
+function powerBar(cb,pi,to){const me=G.seats[MY],from=me.pieces[pi].n,h=G.half&&Y.HALF[G.half];let L=null,d=0,i0=0;for(const l of Y.LINES){const j=l.indexOf(from);if(j<0)continue;if(l[j+1]===to){L=l;d=1;i0=j;break}if(l[j-1]===to){L=l;d=-1;i0=j;break}}
+ const opts=[];if(L){let j=i0;for(let k=1;k<=12;k++){j+=d;if(j<0||j>=L.length||h&&!h.keep.has(L[j])){opts.push({k,txt:'💨 판 밖! (내 말 집으로)',c:'bad'});break}const n=L[j],who=G.seats.map((x,o)=>o!==MY&&!x.out&&x.pieces.some(q=>q.n===n)?x.name:null).filter(Boolean);if(who.length){opts.push({k,txt:'💥 '+who.join('·')+' 말 맞힘!',c:'hit'});break}opts.push({k,txt:'➡️ '+(n==='C'?'가운데':'빈 칸')+'에 멈춤',c:''})}}
+ let sel=opts.findIndex(o=>o.c==='hit');if(sel<0)sel=0;
+ const draw=()=>{$('tgT').textContent='🥌 힘 조절: 날아갈 칸 수를 고르세요';$('tgList').innerHTML=`<div class="flk">${opts.map((o,x)=>`<button class="flk-o ${o.c}${x===sel?' on':''}" data-fk="${x}"><b>${o.k}칸</b><span>${o.txt}</span></button>`).join('')}</div><div class="fx-b"><button class="btn" id="fkM">− 1칸</button><button class="btn" id="fkP">+ 1칸</button></div><button class="btn wide red" id="pbGo">${opts[sel].k}칸 튕기기!</button>`;
+  $('tgList').querySelectorAll('[data-fk]').forEach(b=>b.onclick=()=>{sel=+b.dataset.fk;draw()});$('fkM').onclick=()=>{sel=Math.max(0,sel-1);draw()};$('fkP').onclick=()=>{sel=Math.min(opts.length-1,sel+1);draw()};
+  $('pbGo').onclick=()=>{$('mTarget').classList.remove('on');cb(opts[sel].k)}};
+ if(!opts.length)return;draw();$('mTarget').classList.add('on')}
 function formulaUI(){const me=G.seats[MY],cards=me.cards||[];let seq=[];
  const draw=()=>{const v=seq.length?Y.comboEval(cards,seq):null;$('tgT').textContent=`🧮 수식 만들기 (목표 ${G.combo.target})`;
   $('tgList').innerHTML=`<div class="fx-show">${seq.map(i=>cards[i]).join(' ')||'카드를 순서대로 누르세요'}${v!=null?(cards[seq[seq.length-1]]==='='?` ${G.combo.target}`:` (= ${Math.round(v*1000)/1000})`):''}</div><div class="cmb-c pick">${cards.map((c,i)=>`<button class="${/[0-9]/.test(c)?'n':c==='='?'e':'o'}" data-ci="${i}" ${seq.includes(i)?'disabled':''}>${c}</button>`).join('')}</div><div class="fx-b"><button class="btn" id="fxBack">하나 지우기</button><button class="btn red" id="fxGo" ${v!=null&&cards[seq[seq.length-1]]==='='&&Math.abs(v-G.combo.target)<1e-9?'':'disabled'}>제출</button></div><p class="fx-tip">마지막에 등호(=) 카드를 눌러야 제출할 수 있습니다. 숫자 카드를 이어 붙이면 두 자리 수가 됩니다. (1, 2 → 12) 곱셈·나눗셈 먼저 계산합니다.</p>`;
@@ -675,7 +680,7 @@ function openList(title,items){$('tgT').textContent=title;$('tgList').innerHTML=
 $('pcards').addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(!b||b.disabled)return;if(allPick&&MODE==='ai'&&G&&G.seats[MY]){G.seats[MY].offers=[b.dataset.pick];allPick=false}act({t:'pick',id:b.dataset.pick})});
 let allPick=false;
 document.addEventListener('click',e=>{if(e.target.id!=='bAllPick'||!G||MODE!=='ai')return;const st=G.seats[MY],tag=G.pickRound===1?'start':G.pickRound===6?'mid':'end',own=new Set(st.aug.map(a=>a.id));
- const list=Y.AUGS.filter(a=>(a.tag==='g'||a.tag===tag)&&!own.has(a.id)&&a.id!=='redo');allPick=true;deadline=Date.now()+600000;
+ const list=Y.AUGS.filter(a=>(a.tag==='g'||a.tag===tag)&&!own.has(a.id)&&a.id!=='redo').sort((a,b)=>a.name.localeCompare(b.name,'ko'));allPick=true;deadline=Date.now()+600000;
  $('pickS').textContent=`${list.length}개 중에서 고르세요 · 이름이나 설명으로 검색`;$('pmine').innerHTML='';
  $('pcards').innerHTML='<input id="augQ" class="augq" placeholder="증강 검색 (예: 콤보, 좀비)" autocomplete="off">'+list.map(A=>`<button class="pcard${A.tag!=='g'?' special':''}" data-pick="${A.id}" data-q="${esc((A.name+' '+A.d).toLowerCase())}"><span class="pc-i">${A.icon}</span><b>${esc(A.name)}</b><span>${esc(A.d)}</span></button>`).join('');
  $('augQ').oninput=()=>{const q=$('augQ').value.trim().toLowerCase();$('pcards').querySelectorAll('[data-pick]').forEach(b=>b.style.display=!q||b.dataset.q.includes(q)?'':'none')};schedule()});
