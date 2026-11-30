@@ -113,6 +113,9 @@ const AUGS=[
  {id:'monster',tag:'start',icon:'👾',name:'시작 변환: 괴물',d:'골인할 수 없는 괴물 하나만 가지고 시작합니다. (한 바퀴를 돌면 다시 돕니다) 괴물이 말을 12개 잡으면 승리합니다. 괴물은 잡혀도 죽지 않지만, 잡힐 때마다 목표 개수가 1개씩 늘어납니다.'},
  {id:'star',tag:'start',icon:'⭐',name:'시작 변환: 1성',d:'말이 8개가 되고 모두 1성이 됩니다. 내 말끼리 업힐 때마다 하나로 합쳐지며 성급이 더해집니다. 8성을 만들면 승리합니다.'},
  {id:'flick',tag:'g',icon:'🥌',name:'알까기',d:'1회: 내 차례(윷을 던지기 전)를 써서 알까기를 합니다. 판 위 내 말 하나와 방향을 고르고 힘을 정해 튕깁니다. 줄을 따라 날아가다 처음 부딪힌 상대 말을 쳐내고 그 자리에 섭니다. 너무 세게 튕겨 판 밖으로 나가면 내 말이 집으로 돌아갑니다.',use:1,tg:'flick'},
+ {id:'words',tag:'start',icon:'🔤',name:'단어콤보',d:'판의 모든 칸에 영어 알파벳 카드가 생깁니다. 말이 멈춘 칸의 알파벳을 1장씩 모아 영어 단어(3글자 이상)를 만들어 제출하세요. 먼저 제출한 사람(1빠)은 2빠가 나올 때까지 단어를 최대 3개까지 더 걸어두거나 취소할 수 있고, 2빠가 제출하면 🤖 AI 심판이 두 단어를 전투시킵니다. 이긴 사람은 바로 통과(골인), 진 사람은 카드를 모두 잃고 다시 모읍니다.'},
+ {id:'dwit',tag:'g',icon:'🤫',name:'송현도: 뒷공부의 신',perTurn:1,tg:'kind',d:'매 턴 1회: 뒤에서 몰래 윷을 조작해 다음 결과를 내가 정합니다! 하지만 부작용이 있는 법… 조작할 때마다 선생님한테 들킬 수 있습니다(처음 15%, 쓸 때마다 +10%, 최대 60%). 들키면 🚨 조작 무효 + 판 위 내 말 전부 집으로 + 한 턴 쉬기, 들킬 확률은 15%로 초기화.'},
+ {id:'allreset',tag:'g',icon:'🔄',name:'모두 리셋',use:1,d:'1회: 모든 것을 처음으로! 아직 게임 중인 모든 플레이어의 증강·말·라운드가 리셋되고 1라운드 증강부터 다시 고릅니다. (이미 순위가 정해진 플레이어는 그대로, 한 판에 한 번만)'},
  {id:'combo',tag:'start',icon:'🧮',name:'위치콤보',d:'판의 모든 칸에 숫자(1~9)·부호(+ − × ÷)·등호(=) 카드가 생기고 목표 숫자가 정해집니다. 모두가 말이 멈춘 칸의 카드를 1장씩 얻고, 먹은 칸은 새 카드로 채워집니다. 판에는 항상 등호(=) 카드가 1장 이상 있습니다. 등호 카드까지 모아서 「수식 = 목표 숫자」를 먼저 제출한 사람이 승리합니다.'},
  {id:'fold',tag:'g',icon:'📄',name:'판 접기',d:'윷판을 진짜로 반으로 접습니다. 접은 쪽 칸이 사라져서 판이 절반(한 바퀴 20칸 → 10칸)이 되고, 그쪽에 있던 말과 물건은 반대편으로 넘어갑니다. 넘어간 자리에 있던 상대 말은 깔려서 잡힙니다. 판은 한 번만 접을 수 있습니다.',use:1,tg:'fold'},
  {id:'redo',tag:'g',icon:'✋',name:'이의 있음',d:'고르는 즉시 이번 증강 선택을 새 선택지로 다시 합니다. 자리를 차지하지 않습니다.'},
@@ -138,7 +141,7 @@ const AUGS=[
  {id:'thoreau',tag:'g',icon:'🌲',name:'소로: 월든',d:'1회: 월든 숲으로 은둔! 판 위 내 말이 모두 2라운드 동안 숲에 숨어 아무도 못 잡습니다. 돌아올 때는 원래 자리보다 3칸 앞에 나타납니다. 시민 불복종: 얼음·잠깐!·윷 맞히기·자석·함정은 양심에 따라 거부합니다. (사상가 · 3개 모으면 윤리의 왕)',use:1},
  {id:'rawls',tag:'g',icon:'🎭',name:'롤스: 무지의 베일',d:'1회: 무지의 베일! 모든 플레이어의 판 위·집에 있는 말 배치를 무작위로 섞어 나눠 줍니다(골인한 말은 그대로). 차등의 원칙: 라운드가 끝날 때마다 골인한 말이 가장 적은 사람이 다음 턴에 개를 받습니다(그게 나면 걸). (사상가 · 3개 모으면 윤리의 왕)',use:1},
  {id:'singer',tag:'g',icon:'💸',name:'싱어: 효율적 이타주의',d:'턴마다 한 번, 내 윷 결과 중 가장 큰 것을 골인한 말이 가장 적은 상대에게 기부합니다. 공리 계산 — 성공 가능성 50%: 성공하면 공리 점수 +1. 공리 점수 5점이면 세상을 가장 행복하게 만들어 승리합니다. (사상가 · 3개 모으면 윤리의 왕)',perTurn:1},
- {id:'sumin',tag:'g',icon:'🏫',name:'양수민',d:'1회: 신흥고를 떨어뜨립니다! 판 위 무작위 11칸에 🏫 낙하 예고가 뜨고, 한 바퀴 돌아 다음 내 차례가 오면 학교가 쿵 떨어집니다. 그때 그 칸에 말이 하나라도 있는 상대는 탈락! (내 말은 무사, 다른 사람들은 한 번씩 피할 기회가 있음)',use:1},
+ {id:'sumin',tag:'g',icon:'🏫',name:'양수민',d:'1회: 신흥고를 떨어뜨립니다! 판의 절반(무작위 칸)에 🏫 낙하 예고가 뜨고, 한 바퀴 돌아 다음 내 차례가 오면 학교가 쿵 떨어집니다. 그때 그 칸에 말이 하나라도 있는 상대는 탈락! (내 말은 무사, 다른 사람들은 한 번씩 피할 기회가 있음)',use:1},
  {id:'laser',tag:'g',icon:'🔦',name:'레이저 포인터',d:'1회: 레이저를 쏩니다! 판 위의 모든 상대 말이 빨간 점을 쫓아 무작위 한 칸으로 우르르 몰려갑니다. (고양이 계열)',use:1},
  {id:'liquid',tag:'g',icon:'🫗',name:'고양이는 액체',d:'내 말이 잡히면 집에 가지 않고 녹아서 잡은 말에 스며듭니다. 그 말이 움직이면 같이 따라가고, 그 말이 골인하면 내 말도 같이 골인! (고양이 계열)'},
  {id:'schrod',tag:'g',icon:'📦',name:'슈뢰딩거의 고양이',d:'2회: 판 위 내 말 무리를 상자에 넣습니다(판에서 사라짐). 다음 라운드가 끝날 때 상자를 열면 50% 확률로 살아서 바로 골인, 50% 확률로 집으로! (고양이 계열)',use:2,tg:'own'},
@@ -248,6 +251,49 @@ function aiFormula(cards,target){const EQ=cards.indexOf('=');if(EQ<0)return null
 function comboSubmit(G,s,seq){const st=G.seats[s];if(!G.combo||st.out||st.done||G.phase==='over'||G.phase==='pick')return false;const v=Array.isArray(seq)&&seq.length&&(st.cards||[])[seq[seq.length-1]]==='='?comboEval(st.cards||[],seq):null;
  const txt=(seq||[]).map(i=>(st.cards||[])[i]).join(' ');if(v==null||Math.abs(v-G.combo.target)>1e-9){addLog(G,`🧮 ${st.name}: ${txt} — 틀렸습니다.`);G.ev++;return true}
  addLog(G,`🧮 ${st.name}: ${txt} = ${G.combo.target}!`);win(G,s,`🧮 위치콤보: ${txt} = ${G.combo.target}`);if(G.phase!=='over'&&G.turn===s)endTurn(G);G.ev++;return true}
+/* ---- 단어콤보 ---- */
+const LETW='eeeeeeeeeeeaaaaaaaaaiiiiiiiiooooooooonnnnnnrrrrrrttttttllllssssuuuudddgggbbccmmppffhhvvwwyykjxqz';
+const LVAL={a:1,b:3,c:3,d:2,e:1,f:4,g:2,h:4,i:1,j:8,k:5,l:1,m:3,n:1,o:1,p:3,q:10,r:1,s:1,t:1,u:1,v:4,w:4,x:8,y:4,z:10};
+let WSET=null;function wordSet(){if(WSET)return WSET;if(typeof YUT_WORDS!=='undefined')return WSET=YUT_WORDS;try{WSET=require('./yut-words.js')}catch(e){WSET=null}return WSET}
+function isWord(w){const W=wordSet();return!!W&&/^[a-z]{3,8}$/.test(w)&&W.has(w)}
+function letterCard(G){return LETW[Math.floor(rnd(G)*LETW.length)]}
+function wordsGet(G,s,n){if(!G.words||!G.words.cells[n])return;const st=G.seats[s];st.letters=st.letters||[];const c=G.words.cells[n];st.letters.push(c);G.words.cells[n]=letterCard(G);addLog(G,`🔤 ${st.name}: 알파벳 「${c.toUpperCase()}」 획득`)}
+const WTYPE={fire:'fire flame flames burn blaze lava heat sun hell torch fiery inferno dragon phoenix volcano bomb blast explode',water:'water sea ocean rain wave flood river lake storm tsunami ice snow frost whale',grass:'tree wood forest leaf plant root grass vine flower seed jungle oak',metal:'sword iron steel gun blade knife axe armor shield tank cannon spear arrow bullet rifle hammer',beast:'lion tiger bear wolf shark bull eagle snake cobra gorilla rhino beast monster horse dog cat',volt:'bolt laser zap power energy robot thunder storm electric lightning',holy:'god king queen angel hero saint light heaven holy prince knight wizard',dark:'death ghost demon devil night dark evil curse poison virus zombie doom skull vampire witch',tiny:'ant bug egg baby mouse cup toy pea dot bee fly tiny small mini kid'};
+const WTN={fire:'🔥불',water:'🌊물',grass:'🌳풀',metal:'⚔️강철',beast:'🦁야수',volt:'⚡전기',holy:'👑신성',dark:'💀어둠',tiny:'🐜꼬마',normal:'🔤보통'};
+const WBEAT={fire:['grass','metal','tiny'],water:['fire','metal'],grass:['water','beast'],metal:['beast','grass','tiny'],beast:['tiny','dark'],volt:['water','metal','beast'],holy:['dark','beast'],dark:['holy','grass','tiny'],tiny:[],normal:[]};
+const WVERB={fire:'태워버렸습니다',water:'집어삼켰습니다',grass:'휘감아 버렸습니다',metal:'베어버렸습니다',beast:'물어뜯었습니다',volt:'감전시켰습니다',holy:'심판했습니다',dark:'저주했습니다',tiny:'간지럽혀 쓰러뜨렸습니다',normal:'때려눕혔습니다'};
+const WTMAP={};for(const k in WTYPE)WTYPE[k].split(' ').forEach(w=>{if(!WTMAP[w])WTMAP[w]=k});
+function wordType(w){if(WTMAP[w])return WTMAP[w];for(const k in WTMAP)if(k.length>=4&&w.includes(k))return WTMAP[k];return'normal'}
+function wordPow(w){const t=wordType(w);let p=w.length*3;for(const c of w)p+=LVAL[c]||1;if(t!=='normal')p+=t==='tiny'?-4:6;return p}
+function wordBattle(G,a,b){const A=G.seats[a.s],B=G.seats[b.s],ta=wordType(a.w),tb=wordType(b.w);let pa=wordPow(a.w),pb=wordPow(b.w);
+ const adA=WBEAT[ta].includes(tb),adB=WBEAT[tb].includes(ta);if(adA)pa*=1.6;if(adB)pb*=1.6;pa*=0.85+rnd(G)*0.3;pb*=0.85+rnd(G)*0.3;
+ const aw=pa>=pb,W=aw?a:b,L=aw?b:a,tw=aw?ta:tb,adv=aw?adA:adB;
+ const line=`${W.w.toUpperCase()}(${WTN[tw]})이(가) ${L.w.toUpperCase()}을(를) ${WVERB[tw]}!${adv?' 상성 우위!':''} (전투력 ${Math.round(aw?pa:pb)} vs ${Math.round(aw?pb:pa)})`;
+ return{W,L,line,A:{name:A.name,w:a.w.toUpperCase(),t:WTN[ta],p:Math.round(pa)},B:{name:B.name,w:b.w.toUpperCase(),t:WTN[tb],p:Math.round(pb)}}}
+function wordSubmit(G,s,seq){const st=G.seats[s];if(!G.words||st.out||st.done||G.phase==='over'||G.phase==='pick')return false;const L=st.letters||[];
+ if(!Array.isArray(seq)||seq.length<3||seq.length>8||new Set(seq).size!==seq.length||seq.some(i=>!Number.isInteger(i)||i<0||i>=L.length))return false;
+ const w=seq.map(i=>L[i]).join('');const wt=G.words.wait;if(wt&&(G.seats[wt.s].out||G.seats[wt.s].done))G.words.wait=null;
+ if(!isWord(w)){addLog(G,`🔤 ${st.name}: 「${w.toUpperCase()}」 — 사전에 없는 단어입니다.`);G.ev++;return true}
+ const mine=G.words.wait&&G.words.wait.s===s;if(mine&&G.words.wait.ws.length>=3){addLog(G,`🔤 ${st.name}: 단어는 3개까지 걸어둘 수 있습니다.`);G.ev++;return true}
+ st.letters=L.filter((c,i)=>!seq.includes(i));
+ if(!G.words.wait||mine){if(mine)G.words.wait.ws.push(w);else G.words.wait={s,ws:[w]};addLog(G,`🔤 ${st.name}: 1빠 제출! (${w.length}글자${mine?`, 걸어둔 단어 ${G.words.wait.ws.length}개`:''}) 2빠 제출자를 기다립니다.`);G.ev++;return true}
+ const W1=G.words.wait,tb=wordType(w);const ex=x=>wordPow(x)*(WBEAT[wordType(x)].includes(tb)?1.6:1)/(WBEAT[tb].includes(wordType(x))?1.6:1);const best=W1.ws.slice().sort((a,b)=>ex(b)-ex(a))[0];
+ const bt=wordBattle(G,{s:W1.s,w:best},{s,w});G.words.wait=null;G.showN=(G.showN||0)+1;G.show={t:'wbattle',id:G.showN,a:bt.A,b:bt.B,win:G.seats[bt.W.s].name,line:bt.line};
+ addLog(G,`⚔️ 단어 배틀! ${bt.A.name}「${bt.A.w}」${W1.ws.length>1?`(걸어둔 ${W1.ws.length}개 중 최강)`:''} vs ${bt.B.name}「${bt.B.w}」 — 🤖 AI 심판: ${bt.line}`);
+ const ls=G.seats[bt.L.s];ls.letters=[];addLog(G,`🔤 ${ls.name}: 패배… 카드를 모두 잃고 다시 모읍니다.`);
+ win(G,bt.W.s,`🔤 단어콤보: 「${bt.W.w.toUpperCase()}」로 단어 배틀 승리!`);if(G.phase!=='over'&&G.turn===s&&(st.done||st.out))endTurn(G);G.ev++;return true}
+function wordCancel(G,s,i){const st=G.seats[s],wt=G.words&&G.words.wait;if(!wt||wt.s!==s||G.phase==='over'||!Number.isInteger(i)||!wt.ws[i])return false;const w=wt.ws.splice(i,1)[0];st.letters=(st.letters||[]).concat([...w]);if(!wt.ws.length)G.words.wait=null;addLog(G,`🔤 ${st.name}: 제출 취소 — 알파벳 ${w.length}장을 돌려받았습니다.`);G.ev++;return true}
+const AIW=new Map();
+function aiWord(L){const key=L.slice().sort().join('');if(AIW.has(key))return AIW.get(key);const W=wordSet();let best=null,bp=0;if(W){const cnt={};for(const c of L)cnt[c]=(cnt[c]||0)+1;
+ for(const w of W){if(w.length>L.length)continue;const c2={};let ok=true;for(const ch of w){c2[ch]=(c2[ch]||0)+1;if(c2[ch]>(cnt[ch]||0)){ok=false;break}}if(ok){const p=wordPow(w);if(p>bp){bp=p;best=w}}}}
+ let seq=null;if(best){const used=new Set();seq=[...best].map(ch=>{const i=L.findIndex((c,k)=>c===ch&&!used.has(k));used.add(i);return i})}
+ const r={w:best,p:bp,seq:best?seq.map(i=>L[i]).join(''):null};if(AIW.size>500)AIW.clear();AIW.set(key,r);return r}
+function aiWordSeq(L,w){const used=new Set();return[...w].map(ch=>{const i=L.findIndex((c,k)=>c===ch&&!used.has(k));used.add(i);return i})}
+function doReset(G,s){const ps=G.seats.map(x=>({name:x.name,ai:x.ai}));const F=newGame(ps,G.seed);const KEEP=new Set(['v','seed','seats','log','ev','showN','show','fxN','fx','ranks']);
+ Object.keys(G).forEach(k=>{if(!KEEP.has(k))delete G[k]});Object.keys(F).forEach(k=>{if(!KEEP.has(k))G[k]=F[k]});
+ G.seats.forEach((x,i)=>{if(x.out||x.done)return;const f=F.seats[i],keepSt=x.st;Object.keys(x).forEach(k=>delete x[k]);Object.assign(x,f,{st:keepSt,offers:null})});
+ G.resetDone=true;G.round=1;G.picked={};G.order=G.turn=s;G.showN=(G.showN||0)+1;G.show={t:'reset',id:G.showN,who:G.seats[s].name};
+ addLog(G,`🔄 ${G.seats[s].name}: 모두 리셋!!! 증강·말·라운드가 전부 처음으로 돌아갑니다. 1라운드 증강을 다시 고르세요.`);startPick(G)}
 function mapBoard(G,f){const h=G.half?HALF[G.half]:null;const m=n=>{if(!POS[n])return n;const[x,y]=f(POS[n][0],POS[n][1]);const k=AT[Math.round(x)+','+Math.round(y)]||n;return h?nearKeep(h,k):k};
  G.seats.forEach(x=>x.pieces.forEach(p=>{if(onBoard(p)){p.n=m(p.n);p.prev=null}}));const mo=o=>{const r={};for(const k in o)r[m(k)]=o[k];return r};
  G.traps=mo(G.traps);G.rewards=mo(G.rewards);G.poop=mo(G.poop);G.fires=mo(G.fires);if(G.reaper)G.reaper.n=m(G.reaper.n);if(G.teachers)G.teachers.list=G.teachers.list.map(m);if(G.garlic)G.garlic.nodes=G.garlic.nodes.map(m)}
@@ -290,10 +336,10 @@ function nunchiEnd(G){const N=G.nunchi;N.on=false;N.done=true;const cnt={};for(c
   ks.forEach(k=>{const p=bs.pieces[k];p.n='F';p.prev=null});if(ks.length){fx(G,'fin','o0',ks.length);addLog(G,`👀 ${bs.name}: 눈치싸움 성공! 말 ${ks.length}개 골인!`)}boardWins(G)}}
 const PHILO=['kant','aristo','renemy','general','becca','bentham','hobbes','locke','mencius','laozi','mozi','thoreau','rawls','singer'];
 const SCI=['newton','tesla','curie','heis','darwin','einstein','galileo','edison','pasteur','faraday','wegener','turing','fleming','pavlov'];
-const RECENT=new Set(['kant','aristo','renemy','general','becca','bentham','hobbes','locke','mencius','laozi','mozi','thoreau','rawls','singer','chess','sumin','tft','songhd','jty','songkg','palm','newton','tesla','curie','heis','darwin','einstein','galileo','edison','pasteur','faraday','wegener','turing','fleming','pavlov','laser','liquid','schrod','cup','zoomies','fish','kitten','bully','catgift']);// 최근 추가 증강: 선택지에 3배 잘 나옴
+const RECENT=new Set(['words','allreset','dwit','kant','aristo','renemy','general','becca','bentham','hobbes','locke','mencius','laozi','mozi','thoreau','rawls','singer','chess','sumin','tft','songhd','jty','songkg','palm','newton','tesla','curie','heis','darwin','einstein','galileo','edison','pasteur','faraday','wegener','turing','fleming','pavlov','laser','liquid','schrod','cup','zoomies','fish','kitten','bully','catgift']);// 최근 추가 증강: 선택지에 3배 잘 나옴
 function offersFor(G,s,tag){const st=G.seats[s],own=new Set(st.aug.map(a=>a.id));
  const EXC=[['dogae','modo','overflow']],bad=new Set();EXC.forEach(gp=>{if(gp.some(x=>own.has(x)))gp.forEach(x=>bad.add(x))});
- const pool=AUGS.filter(a=>(a.tag==='g'||a.tag===tag)&&!own.has(a.id)&&!bad.has(a.id)&&!(st.redoUsed&&a.id==='redo')&&!(a.id==='bronze'&&(G.seats.length<3||G.ranks[2]!=null))).map(a=>a.id);
+ const pool=AUGS.filter(a=>(a.tag==='g'||a.tag===tag)&&!own.has(a.id)&&!bad.has(a.id)&&!(st.redoUsed&&a.id==='redo')&&!(a.id==='words'&&G.combo)&&!(a.id==='combo'&&G.words)&&!(a.id==='allreset'&&G.resetDone)&&!(a.id==='bronze'&&(G.seats.length<3||G.ranks[2]!=null))).map(a=>a.id);
  const W=id=>RECENT.has(id)?3:1;const off=[];while(off.length<3&&pool.length){let tot=pool.reduce((a,id)=>a+W(id),0),pk=rnd(G)*tot,ix=0;for(;ix<pool.length-1;ix++){pk-=W(pool[ix]);if(pk<0)break}const x=pool.splice(ix,1)[0];off.push(x);const gp=EXC.find(g=>g.includes(x));if(gp)for(let i=pool.length-1;i>=0;i--)if(gp.includes(pool[i]))pool.splice(i,1)}return off}
 function catForced(G,s){const st=G.seats[s];return!!(st.offers&&st.offers.includes('cat')&&(has(G,s,'cat_me')||G.seats.some((x,i)=>has(G,i,'cat_all'))))}
 function pickAug(G,s,id){const st=G.seats[s];if(G.phase!=='pick'||!st.offers||!st.offers.includes(id))return false;
@@ -307,6 +353,7 @@ function gain(G,s,id){const st=G.seats[s],A=AUG[id];st.aug.push({id});addLog(G,`
  switch(id){
   case'poop':{const k=freeNode(G);if(k)G.poop[k]=s;break}
   case'overflow':st.sticks=6;break;
+  case'words':{if(!G.words){const cells={};NODES.forEach(n=>{if(n!=='o0')cells[n]=letterCard(G)});G.words={cells,wait:null};G.seats.forEach(x=>{x.letters=x.letters||[]});addLog(G,'🔤 단어콤보! 모든 칸에 알파벳 카드가 생겼습니다. 단어를 만들어 제출하세요!')}break}
   case'combo':{if(!G.combo){const cells={};NODES.forEach(n=>{if(n!=='o0')cells[n]=comboCard(G)});G.combo={target:12+Math.floor(rnd(G)*37),cells};comboEq(G);G.seats.forEach(x=>{x.cards=x.cards||[]});addLog(G,`🧮 위치콤보! 모든 칸에 카드가 생겼습니다. 목표 숫자: ${G.combo.target}`)}
    break}
   case'queen':{let k=st.pieces.findIndex(p=>p.n==='H'&&!p.t);if(k<0)k=st.pieces.findIndex(p=>p.n!=='F');if(k>=0){const p=st.pieces[k];p.t='queen';p.n='o10';p.prev=null}st.qLife=1;st.qThrows=0;addLog(G,`👑 ${st.name}: 중전마마가 좌측 상단에 등장했습니다. (목숨 1, 0/12)`);break}
@@ -532,7 +579,7 @@ function doMove(G,s,g,path,back){// 경로를 따라 이동하며 똥·자객 �
   if(!back&&!last){let as=null;G.seats.forEach((x,o)=>{if(o===s)return;x.pieces.forEach(q=>{if(q.n===n&&q.asn)as={o,q}})});
    if(as){as.q.asn=0;g.forEach(k=>{st.pieces[k].n=n});killStack(G,s,g.slice(),as.o,'🗡️ 자객');return 0}}}
  const dest=path[path.length-1],prevNode=path.length>=2?path[path.length-2]:from;
- if(G.combo&&dest!=='FIN')comboGet(G,s,dest);
+ if(G.combo&&dest!=='FIN')comboGet(G,s,dest);if(G.words&&dest!=='FIN')wordsGet(G,s,dest);
  if(riders.length){const by={};riders.forEach(([o,k])=>{const q=G.seats[o].pieces[k];if(dest==='FIN'){q.n='F';q.prev=null;delete q.ride;(by[o]=by[o]||[]).push(k)}else{q.n=dest;q.prev=prevNode}});for(const o in by){addLog(G,`🫗 ${G.seats[o].name}의 말이 스며든 채로 함께 골인했습니다!`);finished(G,+o,by[o]);if(G.phase==='over')return 0}}
  if(dest==='FIN'){g.forEach(k=>{st.pieces[k].n='F';st.pieces[k].prev=null;st.pieces[k].asn=0});finished(G,s,g);return 0}
  g.forEach(k=>{st.pieces[k].n=dest;st.pieces[k].prev=back?null:prevNode});
@@ -609,6 +656,8 @@ function useAug(G,s,id,t){if(s!==G.turn||!['throw','move'].includes(G.phase)||!h
  switch(id){
   case'dogs':G.results.push(mk('개','개 풀기'));break;
   case'newton':{let n=0;G.seats.forEach(x=>{if(x.out||x.done)return;x.pieces.forEach(p=>{if(onBoard(p)&&!p.box&&p.n!=='C'){p.n='C';p.prev=null;n++}})});if(!n)return false;fx(G,'kill','C',n);addLog(G,`🍎 ${st.name}: 만유인력! 판 위 말 ${n}개가 가운데 방으로 떨어졌습니다!`);break}
+  case'dwit':{if(!KINDS.includes(t.k))return false;const pr=st.dwitP||.15;if(rnd(G)<pr){let n=0;st.pieces.forEach((p,k)=>{if(onBoard(p)){fx(G,'kill',p.n,1);sendHome(G,s,k);n++}});st.skip=Math.max(st.skip||0,1);st.dwitP=.15;G.showN=(G.showN||0)+1;G.show={t:'dwit',id:G.showN,who:st.name};addLog(G,`🚨 ${st.name}: 뒷공부하다 선생님한테 걸렸습니다!! 조작 무효, 판 위 말 ${n}개 집으로, 한 턴 쉽니다.`);endAfter=true}else{G.force[s]=t.k;st.dwitP=Math.min(.6,pr+.1);addLog(G,`🤫 ${st.name}: 몰래 윷을 조작했습니다… (다음에 들킬 확률 ${Math.round(st.dwitP*100)}%)`)}break}
+  case'allreset':{if(G.resetDone)return false;doReset(G,s);G.seats[s].used={};G.ev++;return true}
   case'curie':{if(!ownOn(t.pi))return false;groupOf(G,s,t.pi).forEach(k=>{st.pieces[k].rad=G.round+3});addLog(G,`☢️ ${st.name}: 말이 방사능을 띱니다! (3라운드)`);break}
   case'einstein':st.rel=G.round+2;addLog(G,`🌌 ${st.name}: 시간 팽창 시작! 3라운드 동안 내 턴마다 한 번 더.`);G.throws++;break;
   case'pasteur':{G.traps={};G.rewards={};G.poop={};G.fires={};G.polis={};G.yarn=null;G.fish=null;G.reaper=null;G.teachers=null;G.school=null;G.marks=[];addLog(G,`🧫 ${st.name}: 저온 살균! 판 위의 물체가 모두 사라졌습니다.`);break}
@@ -625,7 +674,7 @@ function useAug(G,s,id,t){if(s!==G.turn||!['throw','move'].includes(G.phase)||!h
   case'kitten':{const ot=G.seats[t.o];if(!ot||t.o===s||ot.out||ot.done)return false;const np=newPiece();np.t='kitty';ot.pieces.push(np);addLog(G,`🐈 ${st.name}: ${ot.name}에게 길고양이를 입양시켰습니다! 이제 고양이 말까지 골인해야 합니다.`);break}
   case'bully':{const ot=G.seats[t.o];if(!ot||t.o===s||ot.out||ot.done)return false;G.tribute={o:t.o,by:s,until:G.round+3};addLog(G,`😼 ${st.name}: ${ot.name}을(를) 집사로 삼았습니다! 3라운드 동안 도·개는 상납!`);break}
   case'catgift':{let n=0;others.forEach(o=>{const x=G.seats[o];if(!x.aug.some(a=>a.id==='cat')){x.aug.push({id:'cat',used:0});n++}});if(!n)return false;addLog(G,`🎀 ${st.name}: 고양이 대소동! 모두에게 고양이를 한 마리씩 선물했습니다. 🐈`);G.catCheck=1;break}
-  case'sumin':{if(G.school)return false;const ns=NODES.filter(n=>n!=='o0');for(let i=ns.length-1;i>0;i--){const j=Math.floor(rnd(G)*(i+1));[ns[i],ns[j]]=[ns[j],ns[i]]}G.school={n:ns.slice(0,11),by:s};G.ev++;addLog(G,`🏫 ${st.name}: 신흥고를 떨어뜨립니다! 🏫 표시된 11칸에서 한 바퀴 안에 도망치세요! (다음 내 차례에 떨어짐)`);break}
+  case'sumin':{if(G.school)return false;const ns=NODES.filter(n=>n!=='o0');for(let i=ns.length-1;i>0;i--){const j=Math.floor(rnd(G)*(i+1));[ns[i],ns[j]]=[ns[j],ns[i]]}G.school={n:ns.slice(0,Math.ceil(ns.length/2)),by:s};G.ev++;addLog(G,`🏫 ${st.name}: 신흥고를 떨어뜨립니다! 🏫 표시된 칸(판의 절반!)에서 한 바퀴 안에 도망치세요! (다음 내 차례에 떨어짐)`);break}
   case'kant':{const tot=Math.max(5,G.results.reduce((a,r)=>a+Math.max(0,r.v),0));G.results=[];let n=0;others.forEach(o=>{const x=G.seats[o];x.pieces.forEach((p,k)=>{if(onBoard(p)&&p.t!=='mon'){sendHome(G,o,k);n++}})});fx(G,'kill','C',n||1);G.kantSafe={s,until:G.round+3};addLog(G,`🧐 ${st.name}: 정언명령!! 윷을 수단으로 바쳐 상대 말 ${n}개를 모두 집으로 보냈습니다!`);let k=frontK(G,s);if(k<0)k=st.pieces.findIndex(p=>p.n==='H'&&p.t!=='pawn'&&!(p.lock>=G.round));if(k>=0&&G.phase!=='over'){const t0=G.throws;doMove(G,s,groupOf(G,s,k),walk(st.pieces[k].n,tot),false);if(G.phase!=='over')G.throws=t0;addLog(G,`🧐 내 말이 ${tot}칸 나아갑니다.`)}break}
   case'thoreau':{let n=0;st.pieces.forEach(p=>{if(onBoard(p)){p.wal={n:p.n,until:G.round+2};p.n='H';p.prev=null;p.lock=G.round+2;n++}});if(!n)return false;addLog(G,`🌲 ${st.name}: 월든 숲으로 은둔합니다. (말 ${n}개, 2라운드)`);break}
   case'rawls':{const L=alive(G);if(L.length<2)return false;const arr=L.map(o=>G.seats[o].pieces.filter(p=>p.n!=='F'&&!p.gone).map(p=>p.n));let pm;do{pm=L.slice();for(let i=pm.length-1;i>0;i--){const j=Math.floor(rnd(G)*(i+1));[pm[i],pm[j]]=[pm[j],pm[i]]}}while(pm.every((x,i)=>x===L[i]));L.forEach((o,i)=>{const src=arr[L.indexOf(pm[i])];G.seats[o].pieces.filter(p=>p.n!=='F'&&!p.gone).forEach((p,j)=>{p.n=src[j]||'H';p.prev=null})});addLog(G,`🎭 ${st.name}: 무지의 베일! 모두의 말 배치가 뒤섞였습니다.`);break}
@@ -679,7 +728,7 @@ function useAug(G,s,id,t){if(s!==G.turn||!['throw','move'].includes(G.phase)||!h
   case'zombie':{if(!ownOn(t.pi)||st.pieces[t.pi].t)return false;st.pieces[t.pi].t='zomb';addLog(G,`🧟‍♂️ ${st.name}의 말이 좀비가 되었습니다.`);break}
   case'cannon':{if(!ownOn(t.pi)||st.pieces[t.pi].t)return false;st.pieces[t.pi].t='po';addLog(G,`💣 ${st.name}의 말이 포가 되었습니다.`);break}
   case'spin':{const a=[90,180,270][Math.floor(rnd(G)*3)];G.showN=(G.showN||0)+1;G.show={t:'spin',a,id:G.showN,who:st.name};const f=a===90?(x,y)=>[100-y,x]:a===180?(x,y)=>[100-x,100-y]:(x,y)=>[y,100-x];mapBoard(G,f);addLog(G,`🎡 ${st.name}: 돌림판이 ${a}° 돌았습니다!`);break}
-  case'necro':{const ot=G.seats[t.o];if(!ot||!(ot.out||ot.done)||t.o===s)return false;const wasDone=ot.done;const i=G.ranks.indexOf(t.o);if(i>=0)G.ranks[i]=null;ot.out=false;ot.done=false;ot.rank=0;ot.why='';ot.skip=0;if(wasDone)ot.pieces.forEach(p=>{if(!p.gone){p.n='H';p.prev=null;p.lock=0}});
+  case'necro':{const ot=G.seats[t.o];if(!ot||!(ot.out||ot.done)||t.o===s)return false;const wasDone=ot.done;const i=G.ranks.indexOf(t.o);if(i>=0)G.ranks[i]=null;ot.out=false;ot.done=false;ot.rank=0;ot.why='';ot.skip=0;if(wasDone){ot.cards=[];ot.letters=[];addLog(G,`🧮 ${ot.name}: 부활하면서 카드를 모두 잃었습니다.`)}if(wasDone)ot.pieces.forEach(p=>{if(!p.gone){p.n='H';p.prev=null;p.lock=0}});
    if(G.hp)G.hp[t.o]=3;(G.bonds=G.bonds||[]).push({a:s,b:t.o});addLog(G,`🧟 ${st.name}: ${ot.name}을(를) 부활시켰습니다!`);break}
   case'pelican':{if(!ownOn(t.pi)||st.pieces[t.pi].t)return false;st.pieces[t.pi].t='peli';addLog(G,`🦤 ${st.name}의 말이 펠리컨으로 변했습니다.`);break}
   case'fix':{if(!KINDS.includes(t.k))return false;G.force[s]=t.k;break}
@@ -735,6 +784,8 @@ function aiActive(G,s){const st=G.seats[s];if(rnd(G)>.4)return null;
  const front=()=>{let k=-1,d=99;st.pieces.forEach((p,i)=>{if(onBoard(p)&&distFin(p.n)<d){d=distFin(p.n);k=i}});return k};
  for(const a of st.aug){if(a.off||usesLeft(G,s,a.id)<=0)continue;const f=front();
   switch(a.id){case'dogs':if(G.phase==='move')return{id:'dogs'};break;
+   case'dwit':if(G.phase==='throw'&&!G.force[s]&&(st.dwitP||.15)<=.35)return{id:'dwit',t:{k:rnd(G)<.5?'모':'윷'}};break;
+   case'allreset':{const fin=x=>G.seats[x].pieces.filter(p=>p.n==='F').length;const kings=['kingdh','sciking','catking'];if(G.phase==='throw'&&(others.some(o=>kings.some(k=>has(G,o,k)))||others.some(o=>fin(o)-fin(s)>=2)))return{id:'reset'};break}
    case'kant':if(others.some(o=>G.seats[o].pieces.some(onBoard)))return{id:'kant'};break;
    case'thoreau':if(st.pieces.filter(onBoard).length>=2&&rnd(G)<.3)return{id:'thoreau'};break;
    case'rawls':{const f=o=>G.seats[o].pieces.filter(p=>p.n==='F'&&!p.gone).length;if(f(s)<f(lead))return{id:'rawls'};break}
@@ -774,6 +825,7 @@ function autoStep(G,s){
  if(G.phase==='pick'){const st=G.seats[s];if(st.offers)return pickAug(G,s,aiPick(G,s));return false}
  if(G.seats[s]&&G.seats[s].ai&&godReady(G,s)&&rnd(G)<.35){const L=alive(G),f=o=>G.seats[o].pieces.filter(p=>p.n==='F'&&!p.gone).length;const lead=L.slice().sort((a,b)=>f(b)-f(a))[0],last=L.slice().sort((a,b)=>f(a)-f(b))[0];const r0=rnd(G);if(godAct(G,s,r0<.4?'gift':r0<.75?'bomb':'ice',r0<.4?last:lead))return true;G.seats[s].godR=G.round}
  if(s!==G.turn)return false;const st=G.seats[s];
+ if(G.phase==='throw'&&st.ai&&G.words&&(st.letters||[]).length>=3&&!(G.words.wait&&G.words.wait.s===s)){const L=st.letters,b=aiWord(L);const wt=G.words.wait;if(b.w&&(b.w.length>=5||L.length>=7||(wt&&b.p>=Math.max(...wt.ws.map(wordPow))*0.9)||(wt&&L.length>=5)))return wordSubmit(G,s,aiWordSeq(L,b.w))}
  if(G.phase==='throw'&&st.ai&&G.combo&&(st.cards||[]).length>=3){const sq=aiFormula(st.cards,G.combo.target);if(sq)return comboSubmit(G,s,sq)}
  if(G.phase==='throw'){const u=st.ai?aiActive(G,s):null;if(u&&useAug(G,s,u.id,u.t))return true;return!!throwYut(G,s,rnd(G)<.6?'개':'도')}
  if(G.phase==='move'){const u=st.ai?aiActive(G,s):null;if(u&&u.id==='dogs'&&useAug(G,s,'dogs'))return true;const m=aiMove(G,s);if(m)return movePiece(G,s,m.ri,m.pi);endTurn(G);G.ev++;return true}
@@ -793,9 +845,11 @@ function apply(G,s,a){if(!a||G.phase==='over')return false;
  if(a.t==='use')return useAug(G,s,a.id,a.x);
  if(a.t==='vote')return castVote(G,s,a.v);
  if(a.t==='formula')return comboSubmit(G,s,a.seq);
+ if(a.t==='word')return wordSubmit(G,s,a.seq);
+ if(a.t==='wcancel')return wordCancel(G,s,a.i);
  if(a.t==='po')return poMove(G,s,a.pi,a.n);
  return false}
-const API0={HALF,FOLDS,foldNode,CATS,isCat,PIECES,PICK_ROUNDS,COLORS,CNAMES,POS,NODES,LINES,AUGS,AUG,TYPEICON,KINDS,FLATS,BYFLATS,step,walk,backOf,distFin,newGame,pickAug,poTargets,comboEval,throwYut,movePiece,useAug,usesLeft,preview,canUse,groupOf,apply,autoStep,endTurn,godReady,has,catForced,onBoard};
+const API0={HALF,FOLDS,foldNode,CATS,isCat,PIECES,PICK_ROUNDS,COLORS,CNAMES,POS,NODES,LINES,AUGS,AUG,TYPEICON,KINDS,FLATS,BYFLATS,step,walk,backOf,distFin,newGame,pickAug,poTargets,comboEval,isWord,wordType,WTN,throwYut,movePiece,useAug,usesLeft,preview,canUse,groupOf,apply,autoStep,endTurn,godReady,has,catForced,onBoard};
 const API={};for(const k in API0){const f=API0[k];API[k]=typeof f==='function'?function(G){if(G&&G.seats)FG=G;return f.apply(null,arguments)}:f}
 API.setGame=G=>{FG=G};
 if(typeof module!=='undefined')module.exports=API;else root.YUT=API;
