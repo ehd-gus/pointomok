@@ -1,7 +1,7 @@
 // 마법 윷놀이 규칙 엔진 v2 — 방장 화면에서만 실행하고, 결과 상태를 모두에게 보냅니다.
 (function(root){
 'use strict';
-const PIECES=4,PICK_ROUNDS=[1,5,10];
+const PIECES=4,PICK_ROUNDS=[1,6,10];
 const COLORS=['#d8443f','#3f7fd8','#3fae5c','#e0a92e'];
 const CNAMES=['빨강','파랑','초록','노랑'];
 
@@ -54,7 +54,7 @@ const KINDS=['빽도','도','개','걸','윷','모'],KV={'빽도':-1,'도':1,'�
 const FLATS={'모':0,'빽도':1,'도':1,'개':2,'걸':3,'윷':4},BYFLATS=['모','도','개','걸','윷'];
 const mk=(k,tag)=>({k,v:KV[k],tag:tag||''});
 
-/* ---- 증강 (tag: g 범용 · start 1라운드 · mid 5라운드 · end 10라운드 / use: 직접 쓰는 횟수 / tg: 대상) ---- */
+/* ---- 증강 (tag: g 범용 · start 1라운드 · mid 6라운드 · end 10라운드 / use: 직접 쓰는 횟수 / tg: 대상) ---- */
 const AUGS=[
  // 범용
  {id:'cat',tag:'g',icon:'🐈',name:'고양이',d:'아무 능력도 없습니다. 대신 귀엽습니다. (고양이 계열: 3개를 모으면 승리)'},
@@ -180,7 +180,7 @@ const AUGS=[
  {id:'bear',tag:'start',icon:'🧄',name:'웅녀',d:'판 위 무작위 칸에 마늘 4개가 생깁니다. 내 말로 모두 밟으면 승리합니다.'},
  {id:'kim',tag:'start',icon:'🛺',name:'김첨지',d:'내 말 하나가 김첨지가 됩니다. 김첨지가 내 턴 6번 안에 골인하면 승리합니다.'},
  {id:'party',tag:'start',icon:'🎪',name:'함정 파티',d:'판에 함정 5개와 보상 3개가 생깁니다. 함정에 멈춘 상대 말은 집으로, 보상에 멈춘 말은 3칸 더 갑니다.'},
- // 5라운드 전용
+ // 6라운드 전용
  {id:'s777',tag:'mid',icon:'🎰',name:'777',d:'한 턴에 같은 결과가 3번 나오면 승리합니다.'},
  {id:'nofriend',tag:'mid',icon:'🥲',name:'나만 친구 없어',d:'이제부터 다른 모든 플레이어에게 한 번씩 잡히면 승리합니다.'},
  {id:'coup',tag:'mid',icon:'⚔️',name:'무신정변',d:'이제부터 상대 말을 4개 잡으면 승리합니다.'},
@@ -226,7 +226,7 @@ function newGame(players,seed){
  G.order=G.turn=Math.floor(rnd(G)*players.length);
  addLog(G,'게임 시작! 1라운드 증강을 고르세요.');startPick(G);return G}
 function startPick(G){G.phase='pick';G.pickRound=G.round;G.picked[G.round]=1;
- const tag=G.round===1?'start':G.round===5?'mid':'end';
+ const tag=G.round===1?'start':G.round===6?'mid':'end';
  G.seats.forEach((st,s)=>{if(st.out||st.done){st.offers=null;return}st.offers=offersFor(G,s,tag)});
  if(G.nunchi&&!G.nunchi.on&&!G.nunchi.done){const by=G.nunchi.by;const base=offersFor(G,alive(G).includes(by)?by:alive(G)[0],tag).filter(x=>x!=='redo');
   G.nunchi.on=true;G.nunchi.picks={};G.seats.forEach(st=>{if(st.offers)st.offers=base.slice()});addLog(G,'👀 눈치싸움! 모두에게 같은 선택지가 나왔습니다. 가장 많이 고른 증강은 무효가 됩니다.')}
@@ -299,7 +299,7 @@ function catForced(G,s){const st=G.seats[s];return!!(st.offers&&st.offers.includ
 function pickAug(G,s,id){const st=G.seats[s];if(G.phase!=='pick'||!st.offers||!st.offers.includes(id))return false;
  if(catForced(G,s)&&id!=='cat')return false;
  if(G.nunchi&&G.nunchi.on){G.nunchi.picks[s]=id;st.offers=null;addLog(G,`${st.name}: 👀 선택 완료`);if(G.seats.every(x=>!x.offers)){nunchiEnd(G);if(G.phase!=='over')beginTurn(G)}G.ev++;return true}
- if(id==='redo'){st.redoUsed=true;addLog(G,`${st.name}: ✋ 이의 있음! 다시 고릅니다.`);st.offers=offersFor(G,s,G.round===1?'start':G.round===5?'mid':'end');G.ev++;return true}
+ if(id==='redo'){st.redoUsed=true;addLog(G,`${st.name}: ✋ 이의 있음! 다시 고릅니다.`);st.offers=offersFor(G,s,G.round===1?'start':G.round===6?'mid':'end');G.ev++;return true}
  st.offers=null;gain(G,s,id);if(PHILO.includes(id)&&!has(G,s,'kingdh')&&st.aug.filter(a=>PHILO.includes(a.id)).length>=3&&G.phase!=='over')gain(G,s,'kingdh');if(SCI.includes(id)&&!has(G,s,'sciking')&&st.aug.filter(a=>SCI.includes(a.id)).length>=3&&G.phase!=='over')gain(G,s,'sciking');
  if(G.phase!=='over'&&G.seats.every(x=>!x.offers))beginTurn(G);G.ev++;return true}
 function gain(G,s,id){const st=G.seats[s],A=AUG[id];st.aug.push({id});addLog(G,`${st.name}: ${A.icon} ${A.name}`);
