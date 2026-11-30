@@ -271,7 +271,7 @@ const RECENT=new Set(['kant','aristo','renemy','general','becca','bentham','hobb
 function offersFor(G,s,tag){const st=G.seats[s],own=new Set(st.aug.map(a=>a.id));
  const EXC=[['dogae','modo','overflow']],bad=new Set();EXC.forEach(gp=>{if(gp.some(x=>own.has(x)))gp.forEach(x=>bad.add(x))});
  const pool=AUGS.filter(a=>(a.tag==='g'||a.tag===tag)&&!own.has(a.id)&&!bad.has(a.id)&&!(st.redoUsed&&a.id==='redo')&&!(a.id==='bronze'&&(G.seats.length<3||G.ranks[2]!=null))).map(a=>a.id);
- const W=id=>RECENT.has(id)?3:1;const off=[];while(off.length<3&&pool.length){let tot=pool.reduce((a,id)=>a+W(id),0),pk=rnd(G)*tot,ix=0;for(;ix<pool.length-1;ix++){pk-=W(pool[ix]);if(pk<0)break}const x=pool.splice(ix,1)[0];off.push(x);const gp=EXC.find(g=>g.includes(x));if(gp)for(let i=pool.length-1;i>=0;i--)if(gp.includes(pool[i]))pool.splice(i,1)}return off}
+ const W=id=>1;const off=[];while(off.length<3&&pool.length){let tot=pool.reduce((a,id)=>a+W(id),0),pk=rnd(G)*tot,ix=0;for(;ix<pool.length-1;ix++){pk-=W(pool[ix]);if(pk<0)break}const x=pool.splice(ix,1)[0];off.push(x);const gp=EXC.find(g=>g.includes(x));if(gp)for(let i=pool.length-1;i>=0;i--)if(gp.includes(pool[i]))pool.splice(i,1)}return off}
 function catForced(G,s){const st=G.seats[s];return!!(st.offers&&st.offers.includes('cat')&&(has(G,s,'cat_me')||G.seats.some((x,i)=>has(G,i,'cat_all'))))}
 function pickAug(G,s,id){const st=G.seats[s];if(G.phase!=='pick'||!st.offers||!st.offers.includes(id))return false;
  if(catForced(G,s)&&id!=='cat')return false;
