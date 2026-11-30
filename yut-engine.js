@@ -124,20 +124,20 @@ const AUGS=[
  {id:'score',tag:'g',icon:'🎼',name:'악보',d:'이번 판에서 빽도·도·개·걸·윷·모를 모두 한 번 이상 내면 승리합니다.'},
  {id:'prophet',tag:'g',icon:'🔮',name:'예언',d:'플레이어 한 명과 윷 결과를 고릅니다. 그 사람이 다음에 던질 첫 결과가 맞으면 다음 내 턴에 모를 하나 받습니다.',use:2,tg:'predict'},
  // 사상가
- {id:'kant',tag:'g',icon:'🧐',name:'칸트: 정언명령',d:'2회: 이번 턴의 윷 결과를 모두 수단으로 바쳐 어마어마한 짓을 저지릅니다. 판 위 모든 상대 말이 집으로 돌아가고, 바친 칸 수의 합(최소 5)만큼 내 가장 앞선 말이 나아갑니다. 정언명령: 그 뒤 3라운드 동안 아무도 내 말을 잡을 수 없습니다.',use:2},
- {id:'aristo',tag:'g',icon:'🏛️',name:'아리스토텔레스: 폴리스',d:'인간은 폴리스적 동물! 라운드가 끝날 때 내 말이 3개 이상 업혀 있는 칸에는 자연적으로 폴리스(🏛️)가 세워집니다(최대 3곳, 영구). 상대 말은 폴리스를 지나가려면 성문 바로 앞 칸에서 한 번 멈춰야 하고(다음 이동 때 통과), 폴리스 칸에 딱 멈추면 공동체 밖으로 쫓겨나 집으로 돌아갑니다.'},
- {id:'renemy',tag:'g',icon:'🚨',name:'루소: 국가의 적',d:'1회: 상대 한 명을 국가의 적으로 선포합니다. 3라운드 동안 그 사람의 말은 시민이 아니라 적이라서, 다른 사람의 말이 지나가기만 해도 잡힙니다. 보호막·평화 협정도 소용없습니다.',use:1,tg:'opp'},
- {id:'general',tag:'g',icon:'🗳️',name:'루소: 일반의지',d:'1회: 일반의지가 사유재산을 정리합니다! 모든 사람의 골인한 말 수가 가장 적은 사람과 같아지고, 남는 말은 집으로 돌아갑니다.',use:1},
- {id:'becca',tag:'g',icon:'⛓️',name:'베카리아: 종신 노역형',d:'사형 말고 노역형! 내가 잡은 상대 말은 집으로 가지 않고 그 자리에서 쇠사슬에 묶인 노역수(⛓️)가 됩니다. 노역수는 3라운드 동안 움직이지 못하고, 나를 위해 길을 막습니다 — 다른 사람의 말은 그 칸을 지나가려면 멈춰야 합니다.'},
- {id:'bentham',tag:'g',icon:'👁️',name:'벤담: 판옵티콘',d:'모든 형벌은 그 자체로 악: 내 말은 잡혀도 2칸만 뒤로 물러납니다. 판옵티콘: 대각선(가운데 감시탑에서 보이는 칸)에 멈춘 상대 말은 감시당해 다음 라운드까지 움직이지 못합니다. 대신 나는 잡아도 한 번 더 못 던집니다.'},
- {id:'hobbes',tag:'g',icon:'🐺',name:'홉스: 만인의 투쟁',d:'얻는 즉시 3라운드 동안 자연 상태(전쟁)가 됩니다. 만인의 만인에 대한 투쟁 — 나를 뺀 모두는 자기 말끼리도 같은 칸에 서면 서로 잡아먹고, 누구든 상대 말을 잡으면 두 번 더 던집니다. 자기보존: 내 모든 말에 보호막 한 겹.'},
- {id:'locke',tag:'g',icon:'⚖️',name:'로크: 재판관은 나',d:'자연 상태의 집행권은 나에게! 내 말을 잡은 말에는 전과(⚖️)가 찍힙니다. 전과 찍힌 말이 내 말과 같은 줄(직선) 위에 놓이는 순간, 재판관인 내가 체포해 집으로 보냅니다.'},
- {id:'mencius',tag:'g',icon:'📿',name:'공자·맹자: 항산과 항심',d:'항산(恒産)이 있어야 항심(恒心)이 있습니다. 골인한 말(항산)이 쌓일수록 내 윷이 흔들리지 않습니다: 1개 이상 → 빽도가 도로, 2개 이상 → 도가 개로, 3개 이상 → 개가 걸로 바뀝니다. 덕치: 내가 잡은 상대에게 도를 하나 베풉니다.'},
- {id:'laozi',tag:'g',icon:'☯️',name:'노자: 무위자연',d:'인위적인 개입은 하지 않습니다. 나는 직접 쓰는 증강을 쓸 수 없습니다. 대신 다른 사람이 직접 쓰는 증강을 쓸 때마다 내 가장 앞선 말이 저절로 2칸 나아갑니다.'},
- {id:'mozi',tag:'g',icon:'🤲',name:'묵자: 겸애',d:'비공(非攻)·겸애(兼愛): 나는 상대 말을 잡지 않습니다. 대신 내 말이 상대 말과 같은 칸에 멈추면 겸애 교리를 전파해 그 말을 신도(🤲)로 만듭니다. 신도가 된 상대 말이 5개가 되면 승리합니다.'},
- {id:'thoreau',tag:'g',icon:'🌲',name:'소로: 월든',d:'1회: 월든 숲으로 은둔! 판 위 내 말이 모두 2라운드 동안 숲에 숨어 아무도 못 잡습니다. 돌아올 때는 원래 자리보다 3칸 앞에 나타납니다. 시민 불복종: 얼음·잠깐!·윷 맞히기·자석·함정은 양심에 따라 거부합니다.',use:1},
- {id:'rawls',tag:'g',icon:'🎭',name:'롤스: 무지의 베일',d:'1회: 무지의 베일! 모든 플레이어의 판 위·집에 있는 말 배치를 무작위로 섞어 나눠 줍니다(골인한 말은 그대로). 차등의 원칙: 라운드가 끝날 때마다 골인한 말이 가장 적은 사람이 다음 턴에 개를 받습니다(그게 나면 걸).',use:1},
- {id:'singer',tag:'g',icon:'💸',name:'싱어: 효율적 이타주의',d:'턴마다 한 번, 내 윷 결과 중 가장 큰 것을 골인한 말이 가장 적은 상대에게 기부합니다. 공리 계산 — 성공 가능성 50%: 성공하면 공리 점수 +1. 공리 점수 5점이면 세상을 가장 행복하게 만들어 승리합니다.',perTurn:1},
+ {id:'kant',tag:'g',icon:'🧐',name:'칸트: 정언명령',d:'2회: 이번 턴의 윷 결과를 모두 수단으로 바쳐 어마어마한 짓을 저지릅니다. 판 위 모든 상대 말이 집으로 돌아가고, 바친 칸 수의 합(최소 5)만큼 내 가장 앞선 말이 나아갑니다. 정언명령: 그 뒤 3라운드 동안 아무도 내 말을 잡을 수 없습니다. (사상가 · 3개 모으면 윤리의 왕)',use:2},
+ {id:'aristo',tag:'g',icon:'🏛️',name:'아리스토텔레스: 폴리스',d:'인간은 폴리스적 동물! 라운드가 끝날 때 내 말이 3개 이상 업혀 있는 칸에는 자연적으로 폴리스(🏛️)가 세워집니다(최대 3곳, 영구). 상대 말은 폴리스를 지나가려면 성문 바로 앞 칸에서 한 번 멈춰야 하고(다음 이동 때 통과), 폴리스 칸에 딱 멈추면 공동체 밖으로 쫓겨나 집으로 돌아갑니다. (사상가 · 3개 모으면 윤리의 왕)'},
+ {id:'renemy',tag:'g',icon:'🚨',name:'루소: 국가의 적',d:'1회: 상대 한 명을 국가의 적으로 선포합니다. 3라운드 동안 그 사람의 말은 시민이 아니라 적이라서, 다른 사람의 말이 지나가기만 해도 잡힙니다. 보호막·평화 협정도 소용없습니다. (사상가 · 3개 모으면 윤리의 왕)',use:1,tg:'opp'},
+ {id:'general',tag:'g',icon:'🗳️',name:'루소: 일반의지',d:'1회: 일반의지가 사유재산을 정리합니다! 모든 사람의 골인한 말 수가 가장 적은 사람과 같아지고, 남는 말은 집으로 돌아갑니다. (사상가 · 3개 모으면 윤리의 왕)',use:1},
+ {id:'becca',tag:'g',icon:'⛓️',name:'베카리아: 종신 노역형',d:'사형 말고 노역형! 내가 잡은 상대 말은 집으로 가지 않고 그 자리에서 쇠사슬에 묶인 노역수(⛓️)가 됩니다. 노역수는 3라운드 동안 움직이지 못하고, 나를 위해 길을 막습니다 — 다른 사람의 말은 그 칸을 지나가려면 멈춰야 합니다. (사상가 · 3개 모으면 윤리의 왕)'},
+ {id:'bentham',tag:'g',icon:'👁️',name:'벤담: 판옵티콘',d:'모든 형벌은 그 자체로 악: 내 말은 잡혀도 2칸만 뒤로 물러납니다. 판옵티콘: 대각선(가운데 감시탑에서 보이는 칸)에 멈춘 상대 말은 감시당해 다음 라운드까지 움직이지 못합니다. 대신 나는 잡아도 한 번 더 못 던집니다. (사상가 · 3개 모으면 윤리의 왕)'},
+ {id:'hobbes',tag:'g',icon:'🐺',name:'홉스: 만인의 투쟁',d:'얻는 즉시 3라운드 동안 자연 상태(전쟁)가 됩니다. 만인의 만인에 대한 투쟁 — 나를 뺀 모두는 자기 말끼리도 같은 칸에 서면 서로 잡아먹고, 누구든 상대 말을 잡으면 두 번 더 던집니다. 자기보존: 내 모든 말에 보호막 한 겹. (사상가 · 3개 모으면 윤리의 왕)'},
+ {id:'locke',tag:'g',icon:'⚖️',name:'로크: 재판관은 나',d:'자연 상태의 집행권은 나에게! 내 말을 잡은 말에는 전과(⚖️)가 찍힙니다. 전과 찍힌 말이 내 말과 같은 줄(직선) 위에 놓이는 순간, 재판관인 내가 체포해 집으로 보냅니다. (사상가 · 3개 모으면 윤리의 왕)'},
+ {id:'mencius',tag:'g',icon:'📿',name:'공자·맹자: 항산과 항심',d:'항산(恒産)이 있어야 항심(恒心)이 있습니다. 골인한 말(항산)이 쌓일수록 내 윷이 흔들리지 않습니다: 1개 이상 → 빽도가 도로, 2개 이상 → 도가 개로, 3개 이상 → 개가 걸로 바뀝니다. 덕치: 내가 잡은 상대에게 도를 하나 베풉니다. (사상가 · 3개 모으면 윤리의 왕)'},
+ {id:'laozi',tag:'g',icon:'☯️',name:'노자: 무위자연',d:'인위적인 개입은 하지 않습니다. 나는 직접 쓰는 증강을 쓸 수 없습니다. 대신 다른 사람이 직접 쓰는 증강을 쓸 때마다 내 가장 앞선 말이 저절로 2칸 나아갑니다. (사상가 · 3개 모으면 윤리의 왕)'},
+ {id:'mozi',tag:'g',icon:'🤲',name:'묵자: 겸애',d:'비공(非攻)·겸애(兼愛): 나는 상대 말을 잡지 않습니다. 대신 내 말이 상대 말과 같은 칸에 멈추면 겸애 교리를 전파해 그 말을 신도(🤲)로 만듭니다. 신도가 된 상대 말이 5개가 되면 승리합니다. (사상가 · 3개 모으면 윤리의 왕)'},
+ {id:'thoreau',tag:'g',icon:'🌲',name:'소로: 월든',d:'1회: 월든 숲으로 은둔! 판 위 내 말이 모두 2라운드 동안 숲에 숨어 아무도 못 잡습니다. 돌아올 때는 원래 자리보다 3칸 앞에 나타납니다. 시민 불복종: 얼음·잠깐!·윷 맞히기·자석·함정은 양심에 따라 거부합니다. (사상가 · 3개 모으면 윤리의 왕)',use:1},
+ {id:'rawls',tag:'g',icon:'🎭',name:'롤스: 무지의 베일',d:'1회: 무지의 베일! 모든 플레이어의 판 위·집에 있는 말 배치를 무작위로 섞어 나눠 줍니다(골인한 말은 그대로). 차등의 원칙: 라운드가 끝날 때마다 골인한 말이 가장 적은 사람이 다음 턴에 개를 받습니다(그게 나면 걸). (사상가 · 3개 모으면 윤리의 왕)',use:1},
+ {id:'singer',tag:'g',icon:'💸',name:'싱어: 효율적 이타주의',d:'턴마다 한 번, 내 윷 결과 중 가장 큰 것을 골인한 말이 가장 적은 상대에게 기부합니다. 공리 계산 — 성공 가능성 50%: 성공하면 공리 점수 +1. 공리 점수 5점이면 세상을 가장 행복하게 만들어 승리합니다. (사상가 · 3개 모으면 윤리의 왕)',perTurn:1},
  {id:'sumin',tag:'g',icon:'🏫',name:'양수민',d:'1회: 신흥고를 떨어뜨립니다! 판 위 무작위 11칸에 🏫 낙하 예고가 뜨고, 한 바퀴 돌아 다음 내 차례가 오면 학교가 쿵 떨어집니다. 그때 그 칸에 말이 하나라도 있는 상대는 탈락! (내 말은 무사, 다른 사람들은 한 번씩 피할 기회가 있음)',use:1},
  {id:'laser',tag:'g',icon:'🔦',name:'레이저 포인터',d:'1회: 레이저를 쏩니다! 판 위의 모든 상대 말이 빨간 점을 쫓아 무작위 한 칸으로 우르르 몰려갑니다. (고양이 계열)',use:1},
  {id:'liquid',tag:'g',icon:'🫗',name:'고양이는 액체',d:'내 말이 잡히면 집에 가지 않고 녹아서 잡은 말에 스며듭니다. 그 말이 움직이면 같이 따라가고, 그 말이 골인하면 내 말도 같이 골인! (고양이 계열)'},
@@ -152,6 +152,7 @@ const AUGS=[
  {id:'jty',tag:'g',icon:'💥',name:'전태연: 호남제일고 폭파',d:'1회: 호남제일고가 폭파됩니다! 가운데 방과 그 주변 칸이 터져서 거기 있던 상대 말은 모두 집으로. 그 자리에서 기간제 교사 3명(👨‍🏫)의 반란이 시작됩니다: 라운드마다 교사들이 가장 가까운 상대 말을 향해 2칸씩 쫓아가 잡고, 교사 칸에 멈춘 상대 말도 잡힙니다. 기간제라서 4라운드 뒤 계약 만료로 사라집니다.',use:1},
  {id:'songkg',tag:'g',icon:'🐷',name:'송현도: 무거운 말',d:'내 말은 움직일 때마다 1kg씩 무거워집니다(말 위에 무게 표시). 5kg이 넘은 말은 상대가 잡으려 하면 튕겨내서, 오히려 잡으러 온 말이 2칸 뒤로 날아갑니다. 10kg이 되면 돼지 🐷로 변신! 돼지는 지나가는 칸의 상대 말을 모두 깔아뭉개 잡습니다. 잡혀서 집에 가면 무게는 0으로.'},
  {id:'palm',tag:'g',icon:'🫸',name:'장풍',d:'1회: 내 가장 앞선 말에서 앞쪽으로 장풍! 앞 4칸 안의 상대 말이 모두 집으로 날아갑니다. 이 증강을 얻을 때 1등 상대는 정석준, 2등 상대는 배기범이 됩니다(상대가 한 명이면 그 사람이 둘 다라서, 그 사람 말 2개 이상을 한 방에 날려야 함). 장풍 한 방에 정석준과 배기범을 모두 날려버리면 1타 강사에 올라 승리!',use:1},
+ {id:'kingdh',tag:'x',icon:'👑',name:'윤리의 왕 김동현',d:'사상가 증강 3개를 모아 윤리의 왕 김동현이 강림했습니다!! 얻는 즉시 판 위 상대 말 전부 + 상대마다 골인한 말 2개씩 집으로 + 상대 모두 한 턴 쉼, 내 판 위 말은 5칸 전진. 이후 내 말은 모든 결과에서 1칸 더 가고, 아무도 내 말을 잡을 수 없으며, 내 턴마다 두 번 더 던집니다.'},
  {id:'tft',tag:'g',icon:'👑',name:'천세혁: 롤체의 왕(2등)',d:'롤토체스의 왕(근데 2등)이 강림합니다! 얻는 즉시 골드 5. 💰 라운드마다 골드 2 + 이자(5골드당 1, 최대 3) + 2등의 설움(내가 1등이 아니면 +1), 상대 말을 잡으면 킬 골드 2. 🛒 턴마다 한 번 상점에서 윷 결과를 사서 바로 씁니다 (빽도·도 1 · 개 2 · 걸 3 · 윷 4 · 모 5골드). ⭐ 같은 결과를 3번 사면 3성 완성 — 그 결과를 3개 한 번에!',perTurn:1,tg:'kind'},
  {id:'chess',tag:'g',icon:'♟️',name:'천세혁: 체스판',d:'얻는 즉시 모든 사람의 말이 체스 말로 변합니다! 사람마다 ♚킹 1개와 ♛퀸·♜룩·♞나이트. ♚킹: 한 번에 최대 2칸만 가고, 잡히면 그 사람은 즉시 탈락! ♛퀸: 항상 1칸 더 갑니다. ♜룩: 지나가는 칸의 상대 말을 모두 쓸어서 잡습니다. ♞나이트: 도가 나오면 L자로 뛰어 3칸 갑니다.'},
  // 1라운드 전용
@@ -271,6 +272,7 @@ function nunchiEnd(G){const N=G.nunchi;N.on=false;N.done=true;const cnt={};for(c
  const by=N.by,bs=G.seats[by];if(G.phase!=='over'&&N.picks[by]!=null&&!bad.has(N.picks[by])&&!bs.out&&!bs.done){
   const ks=bs.pieces.map((p,k)=>k).filter(k=>bs.pieces[k].n!=='F'&&bs.pieces[k].t!=='pawn').sort((a,b)=>(bs.pieces[a].n==='H'?99:distFin(bs.pieces[a].n))-(bs.pieces[b].n==='H'?99:distFin(bs.pieces[b].n))).slice(0,2);
   ks.forEach(k=>{const p=bs.pieces[k];p.n='F';p.prev=null});if(ks.length){fx(G,'fin','o0',ks.length);addLog(G,`👀 ${bs.name}: 눈치싸움 성공! 말 ${ks.length}개 골인!`)}boardWins(G)}}
+const PHILO=['kant','aristo','renemy','general','becca','bentham','hobbes','locke','mencius','laozi','mozi','thoreau','rawls','singer'];
 const RECENT=new Set(['kant','aristo','renemy','general','becca','bentham','hobbes','locke','mencius','laozi','mozi','thoreau','rawls','singer','chess','sumin','tft','songhd','jty','songkg','palm','laser','liquid','schrod','cup','zoomies','fish','kitten','bully','catgift']);// 최근 추가 증강: 선택지에 3배 잘 나옴
 function offersFor(G,s,tag){const st=G.seats[s],own=new Set(st.aug.map(a=>a.id));
  const EXC=[['dogae','modo','overflow']],bad=new Set();EXC.forEach(gp=>{if(gp.some(x=>own.has(x)))gp.forEach(x=>bad.add(x))});
@@ -281,7 +283,7 @@ function pickAug(G,s,id){const st=G.seats[s];if(G.phase!=='pick'||!st.offers||!s
  if(catForced(G,s)&&id!=='cat')return false;
  if(G.nunchi&&G.nunchi.on){G.nunchi.picks[s]=id;st.offers=null;addLog(G,`${st.name}: 👀 선택 완료`);if(G.seats.every(x=>!x.offers)){nunchiEnd(G);if(G.phase!=='over')beginTurn(G)}G.ev++;return true}
  if(id==='redo'){st.redoUsed=true;addLog(G,`${st.name}: ✋ 이의 있음! 다시 고릅니다.`);st.offers=offersFor(G,s,G.round===1?'start':G.round===5?'mid':'end');G.ev++;return true}
- st.offers=null;gain(G,s,id);
+ st.offers=null;gain(G,s,id);if(PHILO.includes(id)&&!has(G,s,'kingdh')&&st.aug.filter(a=>PHILO.includes(a.id)).length>=3&&G.phase!=='over')gain(G,s,'kingdh');
  if(G.phase!=='over'&&G.seats.every(x=>!x.offers))beginTurn(G);G.ev++;return true}
 function gain(G,s,id){const st=G.seats[s],A=AUG[id];st.aug.push({id});addLog(G,`${st.name}: ${A.icon} ${A.name}`);
  const others=alive(G).filter(o=>o!==s);
@@ -300,6 +302,7 @@ function gain(G,s,id){const st=G.seats[s],A=AUG[id];st.aug.push({id});addLog(G,`
   case'fish':{const fr=NODES.filter(n=>n!=='o0'&&!G.seats.some(x=>x.pieces.some(q=>q.n===n)));G.fish={s,n:{},eat:0};for(let i=0;i<4&&fr.length;i++){const j=Math.floor(rnd(G)*fr.length);G.fish.n[fr.splice(j,1)[0]]=1}addLog(G,`🐟 ${st.name}: 생선 가게 개업! 판 위에 생선 4마리가 놓였습니다.`);break}
   case'tft':st.gold=(st.gold||0)+5;st.tftBuy={};addLog(G,`👑 ${st.name}: 롤체의 왕(2등) 강림! 💰 골드 ${st.gold}`);break;
   case'palm':{const f=o=>G.seats[o].pieces.filter(p=>p.n==='F'&&!p.gone).length,L=alive(G).filter(o=>o!==s).sort((a,b)=>f(b)-f(a)||distFin((G.seats[b].pieces[frontK(G,b)]||{}).n||'H')-distFin((G.seats[a].pieces[frontK(G,a)]||{}).n||'H'));if(L.length){st.palmR=[L[0],L[1]!=null?L[1]:L[0]];st.palmB=[0,0];addLog(G,`🫸 ${st.name}: 1타를 노립니다! 정석준 = ${G.seats[st.palmR[0]].name}, 배기범 = ${G.seats[st.palmR[1]].name}`)}break}
+  case'kingdh':{let n=0;alive(G).forEach(o=>{if(o===s)return;G.seats[o].pieces.forEach((p,k)=>{if(onBoard(p)){sendHome(G,o,k);n++}});G.seats[o].pieces.filter(p=>p.n==='F'&&!p.gone).slice(0,2).forEach(fp=>{fp.n='H';fp.prev=null;n++});G.seats[o].skip=Math.max(G.seats[o].skip||0,1)});const grp={};st.pieces.forEach((p,k)=>{if(onBoard(p))(grp[p.n]=grp[p.n]||[]).push(k)});G.showN=(G.showN||0)+1;G.show={t:'king',id:G.showN,who:st.name,n};addLog(G,`👑👑👑 윤리의 왕 김동현 강림!!! 상대 말 ${n}개가 무릎 꿇고 집으로 돌아갑니다.`);for(const g of Object.values(grp)){if(G.phase==='over')break;const t0=G.throws;doMove(G,s,g,walk(st.pieces[g[0]].n,5),false);if(G.phase!=='over')G.throws=t0}break}
   case'hobbes':G.war={until:G.round+3,by:s};st.pieces.forEach(p=>{if(p.n!=='F')p.sh=1});addLog(G,`🐺 ${st.name}: 만인의 만인에 대한 투쟁! 3라운드 동안 전쟁 상태입니다. (잡으면 두 번 더)`);break;
   case'reset':{G.seats.forEach(x=>{if(x.out||x.done)return;x.pieces.forEach(p=>{p.n='H';p.prev=null;p.sh=0;p.lock=0;p.asn=0;p.dom=0;p.sw=0;p.belly=[]})});
    G.traps={};G.rewards={};G.poop={};G.polis={};G.fires={};G.marks=[];G.reaper=null;G.teachers=null;if(G.garlic)G.garlic.got=[];G.half=null;G.fold={dir:null,id:Math.random()};
@@ -355,7 +358,7 @@ function sendHome(G,o,k){const p=G.seats[o].pieces[k];if(p.belly&&p.belly.length
  const f=G.fires[o];if(f){p.n=f;delete G.fires[o];addLog(G,`🔥 ${G.seats[o].name}의 말이 화톳불에서 되살아납니다.`)}else p.n='H';
  p.prev=null;p.lock=0;p.asn=0;p.dom=0;p.sh=0;p.crim=null;p.labor=null;delete p.ride;delete p.box;delete p.kg;delete p.pig}
 function killStack(G,o,idx,by,cause){// o의 말 idx를 잡음. 반환: 잡힌 개수
- const ot=G.seats[o];if(!idx.length||ot.out)return 0;if(G.kantSafe&&G.kantSafe.s===o&&G.round<G.kantSafe.until&&by!==o){addLog(G,`🧐 정언명령: ${ot.name}의 말은 잡을 수 없습니다.`);return 0}if(by!=null&&by!==o&&has(G,o,'liquid')&&G.seats[by].pieces.some(q=>q.n===ot.pieces[idx[0]].n)){idx.forEach(k=>{const q=ot.pieces[k];q.ride=by;q.sh=0});addLog(G,`🫗 고양이는 액체! ${ot.name}의 말이 녹아서 ${G.seats[by].name}의 말에 스며들었습니다.`);G.ev++;return 0}if(by!=null&&by!==o&&has(G,o,'songkg')&&idx.some(k=>(ot.pieces[k].kg||0)>=5)){const cn=ot.pieces[idx[0]].n,ag=G.seats[by].pieces.map((q,k)=>q.n===cn?k:-1).filter(k=>k>=0);if(ag.length)pushBack(G,by,ag,2);fx(G,'kill',cn,1);addLog(G,`⚖️ 튕! ${ot.name}의 무거운 말이 ${G.seats[by].name}의 말을 튕겨냈습니다!${ag.length?' (2칸 뒤로)':''}`);G.ev++;return 0}const en=G.enemy&&G.enemy.o===o&&G.round<G.enemy.until;
+ const ot=G.seats[o];if(!idx.length||ot.out)return 0;if(by!==o&&has(G,o,'kingdh')){addLog(G,`👑 윤리의 왕은 잡을 수 없습니다.`);return 0}if(G.kantSafe&&G.kantSafe.s===o&&G.round<G.kantSafe.until&&by!==o){addLog(G,`🧐 정언명령: ${ot.name}의 말은 잡을 수 없습니다.`);return 0}if(by!=null&&by!==o&&has(G,o,'liquid')&&G.seats[by].pieces.some(q=>q.n===ot.pieces[idx[0]].n)){idx.forEach(k=>{const q=ot.pieces[k];q.ride=by;q.sh=0});addLog(G,`🫗 고양이는 액체! ${ot.name}의 말이 녹아서 ${G.seats[by].name}의 말에 스며들었습니다.`);G.ev++;return 0}if(by!=null&&by!==o&&has(G,o,'songkg')&&idx.some(k=>(ot.pieces[k].kg||0)>=5)){const cn=ot.pieces[idx[0]].n,ag=G.seats[by].pieces.map((q,k)=>q.n===cn?k:-1).filter(k=>k>=0);if(ag.length)pushBack(G,by,ag,2);fx(G,'kill',cn,1);addLog(G,`⚖️ 튕! ${ot.name}의 무거운 말이 ${G.seats[by].name}의 말을 튕겨냈습니다!${ag.length?' (2칸 뒤로)':''}`);G.ev++;return 0}const en=G.enemy&&G.enemy.o===o&&G.round<G.enemy.until;
  if(by!=null&&by!==o&&has(G,by,'mozi')){const ms=G.seats[by];let nw=0;idx.forEach(k=>{if(ot.pieces[k].disc!==by){ot.pieces[k].disc=by;nw++}});const tot=G.seats.reduce((a,x,j)=>a+(j===by?0:x.pieces.filter(q=>q.disc===by).length),0);if(nw)addLog(G,`🤲 ${ms.name}: 겸애 교리 전파! ${ot.name}의 말 ${nw}개가 신도가 되었습니다. (신도 ${tot}/5)`);if(tot>=5)win(G,by,'🤲 겸애: 신도 5명을 모았습니다!');G.ev++;return 0}
  if(!en&&(has(G,o,'peace')||(by!=null&&by!==o&&has(G,by,'peace')))){if(has(G,o,'peace'))addLog(G,`🕊️ ${ot.name}은(는) 평화 협정으로 잡히지 않습니다.`);return 0}
  const sh=idx.filter(k=>ot.pieces[k].sh>0);if(sh.length&&!en){idx.forEach(k=>ot.pieces[k].sh=0);addLog(G,`🫧 ${ot.name}의 보호막이 막았습니다.`);return 0}
@@ -401,6 +404,7 @@ function beginTurn(G){{const cs=G.seats[G.turn];if(cs&&!cs.out&&!cs.done){const 
  // 내 턴 시작 효과
  G.marks=G.marks.filter(m=>{if(m.s!==s)return true;const c=killAt(G,m.n,s,{cause:'🎯 명사수'});if(!c)addLog(G,`🎯 ${st.name}의 조준이 빗나갔습니다.`);return false});
  lockeCheck(G);
+ if(has(G,s,'kingdh')){G.throws+=2;addLog(G,`👑 윤리의 왕 ${st.name}: 두 번 더 던집니다.`)}
  if(has(G,s,'songhd')&&st.ls>0){const k=st.ls>=4?'윷':['','도','개','걸'][st.ls];G.results.push(mk(k,'연패 보너스'));addLog(G,`💔 ${st.name}: 연패 보너스 ${k}! (스택 ${st.ls})`)}
  if(has(G,s,'zoomies')&&rnd(G)<.4){const on=st.pieces.map((p,k)=>onBoard(p)&&!(p.lock>=G.round)?k:-1).filter(k=>k>=0);if(on.length){const k=on[Math.floor(rnd(G)*on.length)],v=1+Math.floor(rnd(G)*5);addLog(G,`💨 ${st.name}의 말이 갑자기 우다다! ${v}칸 달려갑니다.`);doMove(G,s,groupOf(G,s,k),walk(st.pieces[k].n,v),false);if(G.phase==='over')return}}
 
@@ -479,7 +483,7 @@ function canUse(G,s,r,pi){const st=G.seats[s],p=st.pieces[pi];if(!p||p.n==='F'||
  return!groupOf(G,s,pi).some(k=>st.pieces[k].lock>=G.round||st.pieces[k].dom>0)}
 function anyMove(G,s){return G.results.some((r,ri)=>G.seats[s].pieces.some((p,pi)=>!!preview(G,s,ri,pi))||has(G,s,'chaos')&&G.seats.some((x,o)=>o!==s&&!x.out&&!x.done&&x.pieces.some((p,pi)=>onBoard(p)&&!!preview(G,o,ri,pi))))}
 function toMove(G){G.phase='move';if(!anyMove(G,G.turn)){if(G.results.length)addLog(G,'쓸 수 있는 결과가 없어 넘어갑니다.');endTurn(G)}}
-function moveLen(G,s,r){let v=r.v;if(v<0)return v;if(G.seats[s].pieces.some(p=>p.t==='van'&&onBoard(p)))v++;if(G.dance===s)v*=2;return v}
+function moveLen(G,s,r){let v=r.v;if(v<0)return v;if(has(G,s,'kingdh'))v++;if(G.seats[s].pieces.some(p=>p.t==='van'&&onBoard(p)))v++;if(G.dance===s)v*=2;return v}
 function preview(G,s,ri,pi){const r=G.results[ri];if(!r||!canUse(G,s,r,pi))return null;const p=G.seats[s].pieces[pi],g=groupOf(G,s,pi);
  let v=moveLen(G,s,r);if(p.n==='H'&&v>0&&has(G,s,'rabbit'))v++;{const cs=g.map(k=>G.seats[s].pieces[k].ch);if(v>0){if(cs.includes('K'))v=Math.min(v,2);else if(cs.includes('Q'))v++;else if(cs.includes('N')&&r.k==='도')v=3}}let path=v<0?[backOf(p)]:walk(p.n,v);
  const fi=path.indexOf('FIN');if(fi>=0&&g.some(k=>G.seats[s].pieces[k].t==='queen'))return null;
