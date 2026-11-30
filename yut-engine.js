@@ -278,7 +278,7 @@ function wordSubmit(G,s,seq){const st=G.seats[s];if(!G.words||st.out||st.done||G
  st.letters=L.filter((c,i)=>!seq.includes(i));
  if(!G.words.wait||mine){if(mine)G.words.wait.ws.push(w);else G.words.wait={s,ws:[w]};addLog(G,`🔤 ${st.name}: 1빠 제출! (${w.length}글자${mine?`, 걸어둔 단어 ${G.words.wait.ws.length}개`:''}) 2빠 제출자를 기다립니다.`);G.ev++;return true}
  const W1=G.words.wait,tb=wordType(w);const ex=x=>wordPow(x)*(WBEAT[wordType(x)].includes(tb)?1.6:1)/(WBEAT[tb].includes(wordType(x))?1.6:1);const best=W1.ws.slice().sort((a,b)=>ex(b)-ex(a))[0];
- const bt=wordBattle(G,{s:W1.s,w:best},{s,w});G.words.wait=null;G.showN=(G.showN||0)+1;G.show={t:'wbattle',id:G.showN,a:bt.A,b:bt.B,win:G.seats[bt.W.s].name,line:bt.line};
+ const bt=wordBattle(G,{s:W1.s,w:best},{s,w});G.words.wait=null;G.showN=(G.showN||0)+1;G.show={t:'wbattle',id:G.showN,a:bt.A,b:bt.B,aw:bt.W.s===W1.s,win:G.seats[bt.W.s].name,line:bt.line};
  addLog(G,`⚔️ 단어 배틀! ${bt.A.name}「${bt.A.w}」${W1.ws.length>1?`(걸어둔 ${W1.ws.length}개 중 최강)`:''} vs ${bt.B.name}「${bt.B.w}」 — 🤖 AI 심판: ${bt.line}`);
  const ls=G.seats[bt.L.s];ls.letters=[];addLog(G,`🔤 ${ls.name}: 패배… 카드를 모두 잃고 다시 모읍니다.`);
  win(G,bt.W.s,`🔤 단어콤보: 「${bt.W.w.toUpperCase()}」로 단어 배틀 승리!`);if(G.phase!=='over'&&G.turn===s&&(st.done||st.out))endTurn(G);G.ev++;return true}
