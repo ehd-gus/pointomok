@@ -112,8 +112,8 @@ const AUGS=[
  {id:'queen',tag:'start',icon:'👑',name:'시작 변환: 중전마마',d:'말 하나가 중전마마가 되어 좌측 상단에서 시작합니다. 중전마마가 잡혀 목숨이 0이 되면 탈락하고, 내가 윷을 12번 던질 때까지 지키면 승리합니다. 중전마마는 골인할 수 없습니다. 다른 내 말이 골인할 때마다 목숨이 1개 늘어납니다. (처음 목숨 1)'},
  {id:'monster',tag:'start',icon:'👾',name:'시작 변환: 괴물',d:'골인할 수 없는 괴물 하나만 가지고 시작합니다. (한 바퀴를 돌면 다시 돕니다) 괴물이 말을 12개 잡으면 승리합니다. 괴물은 잡혀도 죽지 않지만, 잡힐 때마다 목표 개수가 1개씩 늘어납니다.'},
  {id:'star',tag:'start',icon:'⭐',name:'시작 변환: 1성',d:'말이 8개가 되고 모두 1성이 됩니다. 내 말끼리 업힐 때마다 하나로 합쳐지며 성급이 더해집니다. 8성을 만들면 승리합니다.'},
- {id:'flick',tag:'g',icon:'🥌',name:'알까기',d:'1회: 내 차례(윷을 던지기 전)를 써서 알까기를 합니다. 판 위 내 말 하나와 방향을 고르고 힘을 정해 튕깁니다. 줄을 따라 날아가다 처음 부딪힌 상대 말을 쳐내고 그 자리에 섭니다. 너무 세게 튕겨 판 밖으로 나가면 내 말이 집으로 돌아갑니다.',use:1,tg:'flick'},
- {id:'words',tag:'start',icon:'🔤',name:'단어콤보',d:'판의 모든 칸에 영어 알파벳 카드가 생깁니다. 말이 멈춘 칸의 알파벳을 1장씩 모아 영어 단어(3글자 이상)를 만들어 제출하세요. 먼저 제출한 사람(1빠)은 2빠가 나올 때까지 단어를 최대 3개까지 더 걸어두거나 취소할 수 있고, 2빠가 제출하면 🤖 AI 심판이 두 단어를 전투시킵니다. 이긴 사람은 바로 통과(골인), 진 사람은 카드를 모두 잃고 다시 모읍니다.'},
+ {id:'flick',tag:'g',icon:'🥌',name:'알까기',d:'2회: 내 차례(윷을 던지기 전)를 써서 알까기를 합니다. 판 위 내 말 하나와 방향을 고르고 힘을 정해 튕깁니다. 힘(날아갈 칸 수)은 1칸 단위로 직접 정하고, 칸마다 어디에 멈출지 미리 보입니다. 줄을 따라 날아가다 처음 부딪힌 상대 말을 쳐내고 그 자리에 섭니다. 너무 세게 튕겨 판 밖으로 나가면 내 말이 집으로 돌아갑니다. (2회 사용 가능)',use:2,tg:'flick'},
+ {id:'words',tag:'g',icon:'🔤',name:'단어콤보',d:'판의 모든 칸에 영어 알파벳 카드가 생깁니다. 말이 멈춘 칸의 알파벳을 1장씩 모아 영어 단어(3글자 이상)를 만들어 제출하세요. 먼저 제출한 사람(1빠)은 2빠가 나올 때까지 단어를 최대 3개까지 더 걸어두거나 취소할 수 있고, 2빠가 제출하면 🤖 AI 심판이 두 단어를 전투시킵니다. 이긴 사람은 바로 통과(골인), 진 사람은 카드를 모두 잃고 다시 모읍니다.'},
  {id:'dwit',tag:'g',icon:'🤫',name:'송현도: 뒷공부의 신',perTurn:1,tg:'kind',d:'매 턴 1회: 뒤에서 몰래 윷을 조작해 다음 결과를 내가 정합니다! 하지만 부작용이 있는 법… 조작할 때마다 선생님한테 들킬 수 있습니다(처음 15%, 쓸 때마다 +10%, 최대 60%). 들키면 🚨 조작 무효 + 판 위 내 말 전부 집으로 + 한 턴 쉬기, 들킬 확률은 15%로 초기화.'},
  {id:'allreset',tag:'g',icon:'🔄',name:'모두 리셋',use:1,d:'1회: 모든 것을 처음으로! 아직 게임 중인 모든 플레이어의 증강·말·라운드가 리셋되고 1라운드 증강부터 다시 고릅니다. (이미 순위가 정해진 플레이어는 그대로, 한 판에 한 번만)'},
  {id:'combo',tag:'start',icon:'🧮',name:'위치콤보',d:'판의 모든 칸에 숫자(1~9)·부호(+ − × ÷)·등호(=) 카드가 생기고 목표 숫자가 정해집니다. 모두가 말이 멈춘 칸의 카드를 1장씩 얻고, 먹은 칸은 새 카드로 채워집니다. 판에는 항상 등호(=) 카드가 1장 이상 있습니다. 등호 카드까지 모아서 「수식 = 목표 숫자」를 먼저 제출한 사람이 승리합니다.'},
@@ -716,7 +716,7 @@ function useAug(G,s,id,t){if(s!==G.turn||!['throw','move'].includes(G.phase)||!h
   case'clone':{if(!ownOn(t.pi))return false;const k=st.pieces.findIndex(p=>p.n==='H'&&!p.t);if(k<0)return false;st.pieces[k].n=st.pieces[t.pi].n;st.pieces[k].prev=st.pieces[t.pi].prev;addLog(G,`👥 ${st.name}: 분신술!`);break}
   case'lifeswap':{const ot=G.seats[t.o];if(t.o===s||!ot||ot.out||ot.done)return false;const A=st.pieces.filter(p=>p.n!=='F'),B=ot.pieces.filter(p=>p.n!=='F');
    const na=A.map(p=>p.n),nb=B.map(p=>p.n);A.forEach((p,i)=>{p.n=nb[i]||'H';p.prev=null});B.forEach((p,i)=>{p.n=na[i]||'H';p.prev=null});addLog(G,`🎭 ${st.name}와(과) ${ot.name}이(가) 인생을 바꿨습니다!`);break}
-  case'flick':{if(G.phase!=='throw'||G.results.length||G.turnRes.length)return false;if(!ownOn(t.pi))return false;const pw=Math.max(1,Math.min(6,Math.round(+t.pw||1)));
+  case'flick':{if(G.phase!=='throw'||G.results.length||G.turnRes.length)return false;if(!ownOn(t.pi))return false;const pw=Math.max(1,Math.min(12,Math.round(+t.pw||1)));
    const from=st.pieces[t.pi].n;let L=null,d=0,i=0;for(const l of LINES){const j=l.indexOf(from);if(j<0)continue;if(l[j+1]===t.to){L=l;d=1;i=j;break}if(l[j-1]===t.to){L=l;d=-1;i=j;break}}if(!L)return false;
    const g=groupOf(G,s,t.pi),keep=G.half?HALF[G.half].keep:null;let j=i,stop=null,off=false;addLog(G,`🥌 ${st.name}: 알까기! (힘 ${pw})`);
    for(let k=0;k<pw;k++){j+=d;if(j<0||j>=L.length||keep&&!keep.has(L[j])){off=true;break}const n=L[j];let hit=false;G.seats.forEach((x,o)=>{if(o===s||x.out)return;const vs=x.pieces.map((q,qi)=>q.n===n?qi:-1).filter(qi=>qi>=0);if(vs.length){hit=true;killStack(G,o,vs,s,'🥌 알까기')}});stop=n;if(hit)break}
