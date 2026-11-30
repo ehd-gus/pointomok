@@ -149,6 +149,8 @@ const AUGS=[
  {id:'bully',tag:'g',icon:'😼',name:'냥아치',d:'1회: 상대 한 명을 집사로 삼습니다. 3라운드 동안 그 사람이 던져서 나온 도·개는 간식으로 상납되어 내 것이 됩니다(그 사람은 못 씀). (고양이 계열)',use:1,tg:'opp'},
  {id:'catgift',tag:'g',icon:'🎀',name:'고양이 대소동',d:'1회: 모든 상대에게 고양이를 한 마리씩 선물합니다! 받은 사람은 고양이 증강이 하나 생깁니다. 조심: 고양이 계열이 3개 모이면 그 사람이 이깁니다. (고양이 계열)',use:1},
  {id:'songhd',tag:'g',icon:'🤕',name:'송현도: 롤체의 아픈 손가락',d:'롤체만 하면 손가락이 아파요… 💔 연패 보너스: 라운드가 끝날 때 내가 꼴찌(골인한 말이 가장 적음)면 연패 스택 +1, 내 턴이 시작될 때 스택에 따라 보상(1 도 · 2 개 · 3 걸 · 4 이상 윷)을 받습니다. 꼴찌를 벗어나면 스택 초기화. 🤕 아픈 손가락: 윷을 던질 때 15% 확률로 손가락이 미끄러져 빽도가 나옵니다. 👑 천세혁(롤체의 왕)이 판에 있으면 롤체 친구 버프로 연패 스택이 2배로 쌓입니다.'},
+ {id:'jty',tag:'g',icon:'💥',name:'전태연: 호남제일고 폭파',d:'1회: 호남제일고가 폭파됩니다! 가운데 방과 그 주변 칸이 터져서 거기 있던 상대 말은 모두 집으로. 그 자리에서 기간제 교사 3명(👨‍🏫)의 반란이 시작됩니다: 라운드마다 교사들이 가장 가까운 상대 말을 향해 2칸씩 쫓아가 잡고, 교사 칸에 멈춘 상대 말도 잡힙니다. 기간제라서 4라운드 뒤 계약 만료로 사라집니다.',use:1},
+ {id:'songkg',tag:'g',icon:'🐷',name:'송현도: 무거운 말',d:'내 말은 움직일 때마다 1kg씩 무거워집니다(말 위에 무게 표시). 5kg이 넘은 말은 상대가 잡으려 하면 튕겨내서, 오히려 잡으러 온 말이 2칸 뒤로 날아갑니다. 10kg이 되면 돼지 🐷로 변신! 돼지는 지나가는 칸의 상대 말을 모두 깔아뭉개 잡습니다. 잡혀서 집에 가면 무게는 0으로.'},
  {id:'tft',tag:'g',icon:'👑',name:'천세혁: 롤체의 왕(2등)',d:'롤토체스의 왕(근데 2등)이 강림합니다! 얻는 즉시 골드 5. 💰 라운드마다 골드 2 + 이자(5골드당 1, 최대 3) + 2등의 설움(내가 1등이 아니면 +1), 상대 말을 잡으면 킬 골드 2. 🛒 턴마다 한 번 상점에서 윷 결과를 사서 바로 씁니다 (빽도·도 1 · 개 2 · 걸 3 · 윷 4 · 모 5골드). ⭐ 같은 결과를 3번 사면 3성 완성 — 그 결과를 3개 한 번에!',perTurn:1,tg:'kind'},
  {id:'chess',tag:'g',icon:'♟️',name:'천세혁: 체스판',d:'얻는 즉시 모든 사람의 말이 체스 말로 변합니다! 사람마다 ♚킹 1개와 ♛퀸·♜룩·♞나이트. ♚킹: 한 번에 최대 2칸만 가고, 잡히면 그 사람은 즉시 탈락! ♛퀸: 항상 1칸 더 갑니다. ♜룩: 지나가는 칸의 상대 말을 모두 쓸어서 잡습니다. ♞나이트: 도가 나오면 L자로 뛰어 3칸 갑니다.'},
  // 1라운드 전용
@@ -229,7 +231,7 @@ function comboSubmit(G,s,seq){const st=G.seats[s];if(!G.combo||st.out||st.done||
  addLog(G,`🧮 ${st.name}: ${txt} = ${G.combo.target}!`);win(G,s,`🧮 위치콤보: ${txt} = ${G.combo.target}`);if(G.phase!=='over'&&G.turn===s)endTurn(G);G.ev++;return true}
 function mapBoard(G,f){const h=G.half?HALF[G.half]:null;const m=n=>{if(!POS[n])return n;const[x,y]=f(POS[n][0],POS[n][1]);const k=AT[Math.round(x)+','+Math.round(y)]||n;return h?nearKeep(h,k):k};
  G.seats.forEach(x=>x.pieces.forEach(p=>{if(onBoard(p)){p.n=m(p.n);p.prev=null}}));const mo=o=>{const r={};for(const k in o)r[m(k)]=o[k];return r};
- G.traps=mo(G.traps);G.rewards=mo(G.rewards);G.poop=mo(G.poop);G.fires=mo(G.fires);if(G.reaper)G.reaper.n=m(G.reaper.n);if(G.garlic)G.garlic.nodes=G.garlic.nodes.map(m)}
+ G.traps=mo(G.traps);G.rewards=mo(G.rewards);G.poop=mo(G.poop);G.fires=mo(G.fires);if(G.reaper)G.reaper.n=m(G.reaper.n);if(G.teachers)G.teachers.list=G.teachers.list.map(m);if(G.garlic)G.garlic.nodes=G.garlic.nodes.map(m)}
 function zombieCheck(G){const own=alive(G).filter(o=>has(G,o,'zombie'));if(!own.length)return;let z=0,t=0;G.seats.forEach(x=>{if(x.out)return;x.pieces.forEach(p=>{t++;if(p.t==='zomb')z++})});
  if(t&&z*2>=t)win(G,own[0],`🧟‍♂️ 좀비가 전체 말의 절반을 넘었습니다! (${z}/${t})`)}
 function poTargets(G,s,pi){const p=G.seats[s].pieces[pi];if(!p||p.t!=='po'||!onBoard(p))return[];const keep=G.half?HALF[G.half].keep:null;const occ=n=>{let r=null;G.seats.forEach((x,o)=>{if(x.out)return;x.pieces.forEach(q=>{if(q.n===n)r=r==null?o:r})});return r};
@@ -267,7 +269,7 @@ function nunchiEnd(G){const N=G.nunchi;N.on=false;N.done=true;const cnt={};for(c
  const by=N.by,bs=G.seats[by];if(G.phase!=='over'&&N.picks[by]!=null&&!bad.has(N.picks[by])&&!bs.out&&!bs.done){
   const ks=bs.pieces.map((p,k)=>k).filter(k=>bs.pieces[k].n!=='F'&&bs.pieces[k].t!=='pawn').sort((a,b)=>(bs.pieces[a].n==='H'?99:distFin(bs.pieces[a].n))-(bs.pieces[b].n==='H'?99:distFin(bs.pieces[b].n))).slice(0,2);
   ks.forEach(k=>{const p=bs.pieces[k];p.n='F';p.prev=null});if(ks.length){fx(G,'fin','o0',ks.length);addLog(G,`👀 ${bs.name}: 눈치싸움 성공! 말 ${ks.length}개 골인!`)}boardWins(G)}}
-const RECENT=new Set(['kant','aristo','renemy','general','becca','bentham','hobbes','locke','mencius','laozi','mozi','thoreau','rawls','singer','chess','sumin','tft','songhd','laser','liquid','schrod','cup','zoomies','fish','kitten','bully','catgift']);// 최근 추가 증강: 선택지에 3배 잘 나옴
+const RECENT=new Set(['kant','aristo','renemy','general','becca','bentham','hobbes','locke','mencius','laozi','mozi','thoreau','rawls','singer','chess','sumin','tft','songhd','jty','songkg','laser','liquid','schrod','cup','zoomies','fish','kitten','bully','catgift']);// 최근 추가 증강: 선택지에 3배 잘 나옴
 function offersFor(G,s,tag){const st=G.seats[s],own=new Set(st.aug.map(a=>a.id));
  const EXC=[['dogae','modo','overflow']],bad=new Set();EXC.forEach(gp=>{if(gp.some(x=>own.has(x)))gp.forEach(x=>bad.add(x))});
  const pool=AUGS.filter(a=>(a.tag==='g'||a.tag===tag)&&!own.has(a.id)&&!bad.has(a.id)&&!(st.redoUsed&&a.id==='redo')&&!(a.id==='bronze'&&(G.seats.length<3||G.ranks[2]!=null))).map(a=>a.id);
@@ -297,7 +299,7 @@ function gain(G,s,id){const st=G.seats[s],A=AUG[id];st.aug.push({id});addLog(G,`
   case'tft':st.gold=(st.gold||0)+5;st.tftBuy={};addLog(G,`👑 ${st.name}: 롤체의 왕(2등) 강림! 💰 골드 ${st.gold}`);break;
   case'hobbes':G.war={until:G.round+3,by:s};st.pieces.forEach(p=>{if(p.n!=='F')p.sh=1});addLog(G,`🐺 ${st.name}: 만인의 만인에 대한 투쟁! 3라운드 동안 전쟁 상태입니다. (잡으면 두 번 더)`);break;
   case'reset':{G.seats.forEach(x=>{if(x.out||x.done)return;x.pieces.forEach(p=>{p.n='H';p.prev=null;p.sh=0;p.lock=0;p.asn=0;p.dom=0;p.sw=0;p.belly=[]})});
-   G.traps={};G.rewards={};G.poop={};G.polis={};G.fires={};G.marks=[];G.reaper=null;if(G.garlic)G.garlic.got=[];G.half=null;G.fold={dir:null,id:Math.random()};
+   G.traps={};G.rewards={};G.poop={};G.polis={};G.fires={};G.marks=[];G.reaper=null;G.teachers=null;if(G.garlic)G.garlic.got=[];G.half=null;G.fold={dir:null,id:Math.random()};
    addLog(G,'🔄 게임 리셋! 모든 말이 집으로 돌아갑니다.');break}
   case'reaper':G.reaper={n:'C',s};killAt(G,'C',s,{exceptSeat:s,cause:'💀 사신'});break;
   case'redbtn':DIAG.forEach(n=>killAt(G,n,s,{cause:'🔴 빨간 버튼'}));break;
@@ -348,9 +350,9 @@ function boardWins(G){if(G.phase==='over')return;
 /* ---- 잡기 ---- */
 function sendHome(G,o,k){const p=G.seats[o].pieces[k];if(p.belly&&p.belly.length){p.belly.forEach(([a,b])=>{const q=G.seats[a].pieces[b];q.lock=0;q.sw=0});p.belly=[];addLog(G,`🦤 펠리컨이 잡혀서 삼킨 말이 풀려났습니다.`)}if(p.dom>0){eliminate(G,o,'🌌 영역 전개 실패');}
  const f=G.fires[o];if(f){p.n=f;delete G.fires[o];addLog(G,`🔥 ${G.seats[o].name}의 말이 화톳불에서 되살아납니다.`)}else p.n='H';
- p.prev=null;p.lock=0;p.asn=0;p.dom=0;p.sh=0;p.crim=null;p.labor=null;delete p.ride;delete p.box}
+ p.prev=null;p.lock=0;p.asn=0;p.dom=0;p.sh=0;p.crim=null;p.labor=null;delete p.ride;delete p.box;delete p.kg;delete p.pig}
 function killStack(G,o,idx,by,cause){// o의 말 idx를 잡음. 반환: 잡힌 개수
- const ot=G.seats[o];if(!idx.length||ot.out)return 0;if(G.kantSafe&&G.kantSafe.s===o&&G.round<G.kantSafe.until&&by!==o){addLog(G,`🧐 정언명령: ${ot.name}의 말은 잡을 수 없습니다.`);return 0}if(by!=null&&by!==o&&has(G,o,'liquid')&&G.seats[by].pieces.some(q=>q.n===ot.pieces[idx[0]].n)){idx.forEach(k=>{const q=ot.pieces[k];q.ride=by;q.sh=0});addLog(G,`🫗 고양이는 액체! ${ot.name}의 말이 녹아서 ${G.seats[by].name}의 말에 스며들었습니다.`);G.ev++;return 0}const en=G.enemy&&G.enemy.o===o&&G.round<G.enemy.until;
+ const ot=G.seats[o];if(!idx.length||ot.out)return 0;if(G.kantSafe&&G.kantSafe.s===o&&G.round<G.kantSafe.until&&by!==o){addLog(G,`🧐 정언명령: ${ot.name}의 말은 잡을 수 없습니다.`);return 0}if(by!=null&&by!==o&&has(G,o,'liquid')&&G.seats[by].pieces.some(q=>q.n===ot.pieces[idx[0]].n)){idx.forEach(k=>{const q=ot.pieces[k];q.ride=by;q.sh=0});addLog(G,`🫗 고양이는 액체! ${ot.name}의 말이 녹아서 ${G.seats[by].name}의 말에 스며들었습니다.`);G.ev++;return 0}if(by!=null&&by!==o&&has(G,o,'songkg')&&idx.some(k=>(ot.pieces[k].kg||0)>=5)){const cn=ot.pieces[idx[0]].n,ag=G.seats[by].pieces.map((q,k)=>q.n===cn?k:-1).filter(k=>k>=0);if(ag.length)pushBack(G,by,ag,2);fx(G,'kill',cn,1);addLog(G,`⚖️ 튕! ${ot.name}의 무거운 말이 ${G.seats[by].name}의 말을 튕겨냈습니다!${ag.length?' (2칸 뒤로)':''}`);G.ev++;return 0}const en=G.enemy&&G.enemy.o===o&&G.round<G.enemy.until;
  if(by!=null&&by!==o&&has(G,by,'mozi')){const ms=G.seats[by];let nw=0;idx.forEach(k=>{if(ot.pieces[k].disc!==by){ot.pieces[k].disc=by;nw++}});const tot=G.seats.reduce((a,x,j)=>a+(j===by?0:x.pieces.filter(q=>q.disc===by).length),0);if(nw)addLog(G,`🤲 ${ms.name}: 겸애 교리 전파! ${ot.name}의 말 ${nw}개가 신도가 되었습니다. (신도 ${tot}/5)`);if(tot>=5)win(G,by,'🤲 겸애: 신도 5명을 모았습니다!');G.ev++;return 0}
  if(!en&&(has(G,o,'peace')||(by!=null&&by!==o&&has(G,by,'peace')))){if(has(G,o,'peace'))addLog(G,`🕊️ ${ot.name}은(는) 평화 협정으로 잡히지 않습니다.`);return 0}
  const sh=idx.filter(k=>ot.pieces[k].sh>0);if(sh.length&&!en){idx.forEach(k=>ot.pieces[k].sh=0);addLog(G,`🫧 ${ot.name}의 보호막이 막았습니다.`);return 0}
@@ -418,6 +420,9 @@ function endRound(G){
  alive(G).forEach(o=>{if(!has(G,o,'aristo'))return;G.polis=G.polis||{};const x=G.seats[o],c={};x.pieces.forEach(p=>{if(onBoard(p)&&p.n!=='o0')c[p.n]=(c[p.n]||0)+1});for(const n in c){if(c[n]<3||G.polis[n]!=null)continue;if(Object.values(G.polis).filter(v=>v===o).length>=3)break;G.polis[n]=o;addLog(G,`🏛️ ${x.name}: 국가는 자연적으로 형성됩니다! 폴리스가 세워졌습니다.`)}});
  G.seats.forEach((x,o)=>{if(x.out||x.done)return;x.pieces.forEach(p=>{if(!p.wal||G.round<p.wal.until)return;if(p.n==='H'){const w=walk(p.wal.n,3),d=w[w.length-1];p.n=d==='FIN'?'F':d;p.prev=null}p.lock=0;delete p.wal;addLog(G,`🌲 ${x.name}의 말이 월든 숲에서 돌아왔습니다.`)});if(x.pieces.every(p=>p.n==='F'))win(G,o,'🌲 월든에서 돌아와 모두 골인!')});
  if(alive(G).some(o=>has(G,o,'rawls'))){const L=alive(G),f=o=>G.seats[o].pieces.filter(p=>p.n==='F'&&!p.gone).length,mn=Math.min(...L.map(f));L.filter(o=>f(o)===mn).forEach(o=>{G.seats[o].bankRes.push(mk(has(G,o,'rawls')?'걸':'개','차등의 원칙'))});addLog(G,`📘 차등의 원칙: 가장 불리한 ${L.filter(o=>f(o)===mn).map(o=>G.seats[o].name).join(', ')}에게 다음 턴 보너스!`)}
+ if(G.teachers){const T=G.teachers;if(G.round>=T.until||G.seats[T.by].out){G.teachers=null;addLog(G,'📄 기간제 교사들의 계약이 만료되었습니다. 반란 끝!')}else{const targets=new Set();G.seats.forEach((st,o)=>{if(o===T.by||st.out||st.done)return;st.pieces.forEach(p=>{if(onBoard(p))targets.add(p.n)})});
+   T.list=T.list.map(n0=>{let cur=n0;for(let step=0;step<2&&targets.size;step++){if(targets.has(cur))break;const prev={},q=[cur];prev[cur]=null;let hit=null;while(q.length){const x=q.shift();if(targets.has(x)){hit=x;break}nbr(x).forEach(y=>{if(!(y in prev)){prev[y]=x;q.push(y)}})}if(!hit)break;let c=hit;while(prev[c]!==cur)c=prev[c];cur=c}
+    if(targets.has(cur)){const n=killAt(G,cur,T.by,{exceptSeat:T.by,cause:'👨‍🏫 기간제 교사'});if(n)addLog(G,`👨‍🏫 기간제 교사가 말 ${n}개를 잡았습니다! (반란 ${T.until-G.round}라운드 남음)`)}return cur})}}
  if(G.reaper){const R=G.reaper;// 가장 가까운 상대 말 쪽으로 한 칸
   const targets=new Set();G.seats.forEach((st,o)=>{if(o===R.s||st.out)return;st.pieces.forEach(p=>{if(onBoard(p))targets.add(p.n)})});
   if(targets.size){const prev={},q=[R.n];prev[R.n]=null;let hit=null;while(q.length){const x=q.shift();if(targets.has(x)&&x!==R.n){hit=x;break}if(targets.has(x)&&x===R.n){hit=x;break}nbr(x).forEach(y=>{if(!(y in prev)){prev[y]=x;q.push(y)}})}
@@ -483,6 +488,7 @@ function doMove(G,s,g,path,back){// 경로를 따라 이동하며 똥·자객 �
   if(!back&&!last&&G.poop[n]!=null&&G.poop[n]!==s){path=path.slice(0,i+1);addLog(G,`💩 ${st.name}의 말이 똥을 밟고 멈췄습니다.`);break}
   if(!back&&!last&&i>0&&G.polis&&G.polis[n]!=null&&G.polis[n]!==s){path=path.slice(0,i);addLog(G,`🏛️ ${st.name}의 말이 폴리스 성문 앞에서 멈췄습니다. (다음엔 지나갈 수 있어요)`);break}
   if(!back&&!last&&i>0&&G.seats.some(x=>x.pieces.some(q=>q.n===n&&q.labor!=null&&q.labor!==s&&q.lock>=G.round))){path=path.slice(0,i);addLog(G,`⛓️ ${st.name}의 말이 노역수에게 길이 막혔습니다.`);break}
+  if(!back&&!last&&g.some(k=>st.pieces[k].pig)){G.seats.forEach((x,o)=>{if(o===s||x.out||x.done)return;const vs=x.pieces.map((q,k)=>q.n===n?k:-1).filter(k=>k>=0);if(vs.length&&killStack(G,o,vs,s,'🐷 돼지가 깔아뭉갬'))addLog(G,`🐷 ${st.name}의 돼지가 지나가며 ${x.name}의 말을 깔아뭉갰습니다!`)})}
   if(!back&&!last&&g.some(k=>st.pieces[k].ch==='R')){G.seats.forEach((x,o)=>{if(o===s||x.out||x.done)return;const vs=x.pieces.map((q,k)=>q.n===n?k:-1).filter(k=>k>=0);if(vs.length&&killStack(G,o,vs,s,'♜ 룩이 쓸어 잡음'))addLog(G,`♜ ${st.name}의 룩이 지나가며 ${x.name}의 말을 쓸어 잡았습니다!`)})}
   if(!back&&!last&&G.enemy&&G.round<G.enemy.until&&G.enemy.o!==s){const vs=G.seats[G.enemy.o].pieces.map((q,k)=>q.n===n?k:-1).filter(k=>k>=0);if(vs.length)killStack(G,G.enemy.o,vs,s,'🚨 국가의 적(지나가며)')}
   if(!back&&!last){let as=null;G.seats.forEach((x,o)=>{if(o===s)return;x.pieces.forEach(q=>{if(q.n===n&&q.asn)as={o,q}})});
@@ -492,6 +498,7 @@ function doMove(G,s,g,path,back){// 경로를 따라 이동하며 똥·자객 �
  if(riders.length){const by={};riders.forEach(([o,k])=>{const q=G.seats[o].pieces[k];if(dest==='FIN'){q.n='F';q.prev=null;delete q.ride;(by[o]=by[o]||[]).push(k)}else{q.n=dest;q.prev=prevNode}});for(const o in by){addLog(G,`🫗 ${G.seats[o].name}의 말이 스며든 채로 함께 골인했습니다!`);finished(G,+o,by[o]);if(G.phase==='over')return 0}}
  if(dest==='FIN'){g.forEach(k=>{st.pieces[k].n='F';st.pieces[k].prev=null;st.pieces[k].asn=0});finished(G,s,g);return 0}
  g.forEach(k=>{st.pieces[k].n=dest;st.pieces[k].prev=back?null:prevNode});
+ if(has(G,s,'songkg')&&dest!=='FIN'){g.forEach(k=>{const q=st.pieces[k];if(q.n!==dest)return;q.kg=(q.kg||0)+1;if(q.kg>=10&&!q.pig){q.pig=1;addLog(G,`🐷 ${st.name}의 말이 10kg! 돼지로 변신했습니다! 꿀꿀`)}else if(q.kg===5)addLog(G,`⚖️ ${st.name}의 말이 5kg! 이제 잡히지 않고 튕겨냅니다.`)})}
  const lr=land(G,s,g,dest,back);return lr}
 function finished(G,s,g){const st=G.seats[s];if(has(G,s,'queen')&&st.pieces.some(p=>p.t==='queen')){st.qLife=(st.qLife||0)+g.length;addLog(G,`👑 ${st.name}: 중전마마 목숨 +${g.length} (${st.qLife})`)}g.forEach(k=>{const p=st.pieces[k];if(p.belly&&p.belly.length){const vs=[...new Set(p.belly.map(x=>x[0]))];p.belly=[];vs.forEach(o=>eliminate(G,o,`🦤 ${st.name}의 펠리컨에게 삼켜진 채로 골인했습니다.`))}});if(G.phase==='over')return;fx(G,'fin','o0',g.length);addLog(G,`🏠 ${st.name}의 말 ${g.length}개 골인!`);
  G.duels.forEach(d=>{if(!d.done&&d.o===s){d.done=true;eliminate(G,d.by,`🤺 ${st.name}이(가) 골인해서 승부에서 졌습니다.`)}});
@@ -499,6 +506,7 @@ function finished(G,s,g){const st=G.seats[s];if(has(G,s,'queen')&&st.pieces.some
  if(g.some(k=>st.pieces[k].t==='kim')&&st.st.kimTurns<=6)return win(G,s,`🛺 김첨지가 ${st.st.kimTurns}턴 만에 골인!`);
  if(st.pieces.every(p=>p.n==='F'))win(G,s,'말을 모두 골인시켰습니다.')}
 function land(G,s,g,dest,back){const st=G.seats[s];let caught=0;
+ if(G.teachers&&G.teachers.by!==s&&G.teachers.list.includes(dest)){addLog(G,`👨‍🏫 ${st.name}의 말이 기간제 교사에게 붙잡혔습니다!`);killStack(G,s,g.slice(),G.teachers.by,'👨‍🏫 기간제 교사');return 0}
  if(G.reaper&&G.reaper.n===dest&&G.reaper.s!==s){killStack(G,s,g.slice(),G.reaper.s,'💀 사신');return 0}
  if(G.fish&&G.fish.n[dest]){delete G.fish.n[dest];if(G.fish.s===s){G.fish.eat++;G.throws++;addLog(G,`🐟 냠! ${st.name}의 말이 생선을 먹었습니다. 한 번 더! (${G.fish.eat}/3)`);if(G.fish.eat>=3){win(G,s,'🐟 생선 가게: 생선 3마리를 다 먹었습니다!');return 0}}else addLog(G,`🐟 ${st.name}의 말이 생선을 훔쳐 먹었습니다!`)}
  if(G.polis&&G.polis[dest]!=null&&G.polis[dest]!==s){fx(G,'kill',dest,g.length);g.forEach(k=>sendHome(G,s,k));addLog(G,`🏛️ ${st.name}의 말이 폴리스에서 쫓겨나 집으로!`);return 0}
@@ -546,7 +554,7 @@ function foldBoard(G,s,dir){const moved=[];// 접히는 쪽 말 옮기기
  G.traps=mv(G.traps);G.rewards=mv(G.rewards);G.poop=mv(G.poop);
  for(const k in G.fires)G.fires[k]=fn(G.fires[k]);G.marks.forEach(m=>m.n=fn(m.n));
  if(G.garlic){G.garlic.nodes=G.garlic.nodes.map(fn);G.garlic.got=G.garlic.got.map(fn)}
- if(G.reaper)G.reaper.n=fn(G.reaper.n);
+ if(G.reaper)G.reaper.n=fn(G.reaper.n);if(G.teachers)G.teachers.list=G.teachers.list.map(fn);
  G.half=dir;G.fold={dir,id:Math.random()};
  G.seats.forEach(st=>st.pieces.forEach(p=>{if(onBoard(p))p.prev=null}));
  addLog(G,`📄 ${G.seats[s].name}이(가) 판을 반으로 접었습니다 (${FOLDS[dir]}). 이제 한 바퀴가 절반으로 짧아집니다! 말 ${moved.length}개가 넘어갔습니다.`);
@@ -560,6 +568,7 @@ function useAug(G,s,id,t){if(s!==G.turn||!['throw','move'].includes(G.phase)||!h
  const ownOn=pi=>st.pieces[pi]&&onBoard(st.pieces[pi]);
  switch(id){
   case'dogs':G.results.push(mk('개','개 풀기'));break;
+  case'jty':{if(G.teachers)return false;const bl=['C',...nbr('C')];let n=0;others.forEach(o=>{const x=G.seats[o];x.pieces.forEach((p,k)=>{if(onBoard(p)&&bl.includes(p.n)){sendHome(G,o,k);n++}})});bl.forEach(b=>fx(G,'kill',b,1));G.teachers={by:s,until:G.round+4,list:nbr('C').slice(0,3)};G.showN=(G.showN||0)+1;G.show={t:'boom',id:G.showN,who:st.name,n};addLog(G,`💥 ${st.name}: 호남제일고 폭파!! 상대 말 ${n}개가 날아갔습니다. 기간제 교사들의 반란이 시작됩니다! (4라운드)`);break}
   case'tft':{const PR={'빽도':1,'도':1,'개':2,'걸':3,'윷':4,'모':5},c=PR[t.k];if(!c)return false;if((st.gold||0)<c){addLog(G,`💰 ${st.name}: 골드가 부족합니다 (${st.gold||0}/${c})`);G.ev++;return false}st.gold-=c;st.tftBuy=st.tftBuy||{};st.tftBuy[t.k]=(st.tftBuy[t.k]||0)+1;if(st.tftBuy[t.k]%3===0){for(let i=0;i<3;i++)G.results.push(mk(t.k,'3성⭐'));addLog(G,`⭐⭐⭐ ${st.name}: ${t.k} 3성 완성!! ${t.k} 3개를 한 번에! (남은 골드 ${st.gold})`)}else{G.results.push(mk(t.k,'상점'));addLog(G,`🛒 ${st.name}: 상점에서 ${t.k} 구매 (${st.tftBuy[t.k]%3}/3성, 남은 골드 ${st.gold})`)}if(G.phase==='throw'&&G.throws<=0)G.phase='move';break}
   case'laser':{const ns=NODES.filter(n=>n!=='o0');const n=ns[Math.floor(rnd(G)*ns.length)];let c=0;others.forEach(o=>G.seats[o].pieces.forEach(p=>{if(onBoard(p)){p.n=n;p.prev=null;c++}}));if(!c)return false;fx(G,'kill',n,c);addLog(G,`🔦 ${st.name}: 레이저 포인터! 상대 말 ${c}개가 빨간 점을 쫓아 한 칸으로 우르르 몰려갔습니다!`);break}
   case'schrod':{if(!ownOn(t.pi))return false;const g=groupOf(G,s,t.pi);g.forEach(k=>{const q=st.pieces[k];q.n='H';q.prev=null;q.box=G.round+1;q.lock=G.round+1});addLog(G,`📦 ${st.name}: 말 ${g.length}개를 상자에 넣었습니다. 다음 라운드 끝에 열어 봅니다…`);break}
@@ -594,7 +603,7 @@ function useAug(G,s,id,t){if(s!==G.turn||!['throw','move'].includes(G.phase)||!h
   case'gift':{let n=0;for(let i=0;i<3;i++){const k=freeNode(G);if(k){G.rewards[k]=1;n++}}if(!n)return false;addLog(G,`🎁 ${st.name}: 선물 상자 ${n}개를 놓았습니다.`);break}
   case'mirror':{const h=G.half?HALF[G.half]:null;const m=n=>{if(!POS[n])return n;const[x,y]=POS[n];const k=AT[Math.round(100-x)+','+Math.round(y)]||n;return h?nearKeep(h,k):k};
    G.seats.forEach(x=>x.pieces.forEach(p=>{if(onBoard(p)){p.n=m(p.n);p.prev=null}}));
-   const mo=o=>{const r={};for(const k in o)r[m(k)]=o[k];return r};G.traps=mo(G.traps);G.rewards=mo(G.rewards);G.poop=mo(G.poop);G.fires=mo(G.fires);if(G.reaper)G.reaper.n=m(G.reaper.n);
+   const mo=o=>{const r={};for(const k in o)r[m(k)]=o[k];return r};G.traps=mo(G.traps);G.rewards=mo(G.rewards);G.poop=mo(G.poop);G.fires=mo(G.fires);if(G.reaper)G.reaper.n=m(G.reaper.n);if(G.teachers)G.teachers.list=G.teachers.list.map(m);
    addLog(G,`🪞 ${st.name}: 거울 세계! 판이 좌우로 뒤집혔습니다.`);break}
   case'timemachine':{const back=alive(G).length;const H=G.hist||[];const snap=H[H.length-1-back];if(!snap)return false;const h=G.half?HALF[G.half]:null;
    G.seats.forEach((x,o)=>{if(x.out||x.done)return;x.pieces.forEach((p,k)=>{const n=snap[o]&&snap[o][k];if(!n||p.n==='F'||n==='F')return;p.n=n==='H'?'H':(h?nearKeep(h,n):n);p.prev=null})});
@@ -659,7 +668,7 @@ function useAug(G,s,id,t){if(s!==G.turn||!['throw','move'].includes(G.phase)||!h
  return true}
 
 /* ---- 악마 AI ---- */
-const PREF=['peace','shield','fire','vanguard','dogs','dober','four','coup','treason','assassin','friend','sniper','hit','illusion','marathon','jinmori','poop','reaper','notme','halt','bystander','fix','baduk','kim','piggy','bear','party','alone','s777','echo','comeback','pawn','loan','modo','dogae','flip','lonely','redbtn','exch','fast','sacri','cat','cat_me','cat_all','catlover','backwin','nofriend','domain','duel','cannibal','score','prophet','gambler','plan','bronze','grail','lastdance','sumin','tft','songhd','chess','laser','liquid','schrod','cup','zoomies','fish','kitten','bully','catgift','hobbes','rawls','mencius','becca','locke','thoreau','mozi','renemy','kant','aristo','general','singer','bentham','laozi','redo'];
+const PREF=['peace','shield','fire','vanguard','dogs','dober','four','coup','treason','assassin','friend','sniper','hit','illusion','marathon','jinmori','poop','reaper','notme','halt','bystander','fix','baduk','kim','piggy','bear','party','alone','s777','echo','comeback','pawn','loan','modo','dogae','flip','lonely','redbtn','exch','fast','sacri','cat','cat_me','cat_all','catlover','backwin','nofriend','domain','duel','cannibal','score','prophet','gambler','plan','bronze','grail','lastdance','sumin','tft','songhd','jty','songkg','chess','laser','liquid','schrod','cup','zoomies','fish','kitten','bully','catgift','hobbes','rawls','mencius','becca','locke','thoreau','mozi','renemy','kant','aristo','general','singer','bentham','laozi','redo'];
 function aiPick(G,s){const st=G.seats[s];if(!st.offers)return null;if(catForced(G,s))return'cat';return st.offers.slice().sort((a,b)=>PREF.indexOf(a)-PREF.indexOf(b)+(rnd(G)-.5)*12)[0]}
 function aiMove(G,s){let best=null,bs=-1e9;const st=G.seats[s];
  G.results.forEach((r,ri)=>st.pieces.forEach((p,pi)=>{const pv=preview(G,s,ri,pi);if(!pv)return;let sc=0;const d=pv.dest;
@@ -682,6 +691,7 @@ function aiActive(G,s){const st=G.seats[s];if(rnd(G)>.4)return null;
    case'rawls':{const f=o=>G.seats[o].pieces.filter(p=>p.n==='F'&&!p.gone).length;if(f(s)<f(lead))return{id:'rawls'};break}
    case'renemy':return{id:a.id,t:{o:lead}};
    case'sumin':if(!G.school)return{id:'sumin'};break;
+   case'jty':if(!G.teachers&&others.some(o=>G.seats[o].pieces.some(onBoard)))return{id:'jty'};break;
    case'tft':{const g=st.gold||0;const k=g>=5&&rnd(G)<.5?'모':g>=4?'윷':g>=3?'걸':g>=2?'개':g>=1?'도':null;if(k)return{id:'tft',t:{k}};break}
    case'laser':if(others.reduce((a,o)=>a+G.seats[o].pieces.filter(onBoard).length,0)>=2)return{id:'laser'};break;
    case'schrod':if(f>=0&&rnd(G)<.5)return{id:'schrod',t:{pi:f}};break;
