@@ -387,8 +387,9 @@ function beginTurn(G){{const cs=G.seats[G.turn];if(cs&&!cs.out&&!cs.done){const 
  if(G.phase!=='over')G.phase='wait';
  for(let guard=0;guard<30&&G.phase!=='over';guard++){const s=G.turn,st=G.seats[s];
   if(st.out||st.done){advance(G);if(G.phase==='pick'||G.phase==='over')return;continue}
-  if(st.skip>0){st.skip--;st.st.turns++;addLog(G,`⏸️ ${st.name}의 턴을 건너뜁니다.`);tickDuel(G,s);advance(G);if(G.phase==='pick')return;continue}
+  if(st.skip>2)st.skip=2;if(st.skip>0&&(st.skipRun||0)>=2){st.skip=0;addLog(G,`▶️ ${st.name}: 2턴 연속 쉬어서 이번엔 꼭 합니다.`)}if(st.skip>0){st.skipRun=(st.skipRun||0)+1;st.skip--;st.st.turns++;addLog(G,`⏸️ ${st.name}의 턴을 건너뜁니다.`);tickDuel(G,s);advance(G);if(G.phase==='pick')return;continue}
   break}
+ G.seats[G.turn].skipRun=0;
  if(G.phase==='over')return;
  const s=G.turn,st=G.seats[s];G.phase='throw';G.results=st.bankRes.splice(0);G.throws=1;G.turnRes=[];G.lastThrow=null;G.turnNo++;
  // 내 턴 시작 효과
@@ -599,7 +600,7 @@ function useAug(G,s,id,t){if(s!==G.turn||!['throw','move'].includes(G.phase)||!h
    G.seats.forEach((x,o)=>{if(x.out||x.done)return;x.pieces.forEach((p,k)=>{const n=snap[o]&&snap[o][k];if(!n||p.n==='F'||n==='F')return;p.n=n==='H'?'H':(h?nearKeep(h,n):n);p.prev=null})});
    addLog(G,`⏳ ${st.name}: 타임머신! 모든 말이 한 라운드 전으로 돌아갑니다.`);break}
   case'slot':{const sy=['🍒','🔔','7️⃣'],rl=[0,1,2].map(()=>Math.floor(rnd(G)*3)),txt=rl.map(i=>sy[i]).join('');
-   const same=rl[0]===rl[1]&&rl[1]===rl[2],two=!same&&(rl[0]===rl[1]||rl[1]===rl[2]||rl[0]===rl[2]);
+   const same=rl[0]===rl[1]&&rl[1]===rl[2],two=!same&&(rl[0]===rl[1]||rl[1]===rl[2]||rl[0]===rl[2]);G.showN=(G.showN||0)+1;G.show={t:'slot',r:rl,id:G.showN,who:st.name,res:same&&rl[0]===2?'잭팟!! 즉시 골인':same?'모 2개!':two?'개 1개':'꽝…'};
    if(same&&rl[0]===2){let k=-1,d=99;st.pieces.forEach((p,i)=>{if(onBoard(p)&&distFin(p.n)<d){d=distFin(p.n);k=i}});if(k<0)k=st.pieces.findIndex(p=>p.n==='H'&&p.t!=='pawn');
     addLog(G,`🎰 ${txt} 잭팟!!`);if(k>=0)doMove(G,s,groupOf(G,s,k),['FIN'],false)}
    else if(same){G.results.push(mk('모','슬롯'),mk('모','슬롯'));addLog(G,`🎰 ${txt} 모 2개!`)}
@@ -619,7 +620,7 @@ function useAug(G,s,id,t){if(s!==G.turn||!['throw','move'].includes(G.phase)||!h
   case'bluff':{if(G.phase!=='throw'||G.throws<=0||G.bluffArm===s)return false;G.bluffArm=s;break}
   case'zombie':{if(!ownOn(t.pi)||st.pieces[t.pi].t)return false;st.pieces[t.pi].t='zomb';addLog(G,`🧟‍♂️ ${st.name}의 말이 좀비가 되었습니다.`);break}
   case'cannon':{if(!ownOn(t.pi)||st.pieces[t.pi].t)return false;st.pieces[t.pi].t='po';addLog(G,`💣 ${st.name}의 말이 포가 되었습니다.`);break}
-  case'spin':{const a=[90,180,270][Math.floor(rnd(G)*3)];const f=a===90?(x,y)=>[100-y,x]:a===180?(x,y)=>[100-x,100-y]:(x,y)=>[y,100-x];mapBoard(G,f);addLog(G,`🎡 ${st.name}: 돌림판이 ${a}° 돌았습니다!`);break}
+  case'spin':{const a=[90,180,270][Math.floor(rnd(G)*3)];G.showN=(G.showN||0)+1;G.show={t:'spin',a,id:G.showN,who:st.name};const f=a===90?(x,y)=>[100-y,x]:a===180?(x,y)=>[100-x,100-y]:(x,y)=>[y,100-x];mapBoard(G,f);addLog(G,`🎡 ${st.name}: 돌림판이 ${a}° 돌았습니다!`);break}
   case'necro':{const ot=G.seats[t.o];if(!ot||!(ot.out||ot.done)||t.o===s)return false;const wasDone=ot.done;const i=G.ranks.indexOf(t.o);if(i>=0)G.ranks[i]=null;ot.out=false;ot.done=false;ot.rank=0;ot.why='';ot.skip=0;if(wasDone)ot.pieces.forEach(p=>{if(!p.gone){p.n='H';p.prev=null;p.lock=0}});
    if(G.hp)G.hp[t.o]=3;(G.bonds=G.bonds||[]).push({a:s,b:t.o});addLog(G,`🧟 ${st.name}: ${ot.name}을(를) 부활시켰습니다!`);break}
   case'pelican':{if(!ownOn(t.pi)||st.pieces[t.pi].t)return false;st.pieces[t.pi].t='peli';addLog(G,`🦤 ${st.name}의 말이 펠리컨으로 변했습니다.`);break}
@@ -632,7 +633,7 @@ function useAug(G,s,id,t){if(s!==G.turn||!['throw','move'].includes(G.phase)||!h
   case'sniper':{if(G.phase!=='throw'||G.throws<=0||!NODES.includes(t.n))return false;G.throws--;G.marks.push({n:t.n,s});G.snTurn[s]=G.turnNo;break}
   case'assassin':if(!ownOn(t.pi))return false;st.pieces[t.pi].asn=1;break;
   case'illusion':{const o=G.seats[t.o];if(!o||t.o===s||o.out)return false;const a=o.aug.find(x=>x.id===t.aug&&!x.off&&!(AUG[x.id].use&&(o.used[x.id]||0)>=AUG[x.id].use));if(!a)return false;a.off=true;a.until=G.round+3;G.catCheck=1;break}
-  case'hit':{const o=G.seats[t.o];if(!o||t.o===s||o.out)return false;if(has(G,t.o,'thoreau'))addLog(G,`🌲 ${o.name}: 양심에 따라 윷 맞히기를 거부합니다!`);else o.skip+=2;break}
+  case'hit':{const o=G.seats[t.o];if(!o||t.o===s||o.out)return false;if(has(G,t.o,'thoreau'))addLog(G,`🌲 ${o.name}: 양심에 따라 윷 맞히기를 거부합니다!`);else{o.skip=Math.max(o.skip||0,2);addLog(G,`🥏 ${o.name}: 윷에 맞아 2턴 쉽니다.`)}break}
   case'grail':G.throws+=3;G.grail=s;break;
   case'lastdance':G.throws+=2;G.dance=s;break;
   case'marathon':{const k=st.pieces.findIndex(p=>p.n==='H'&&!p.t);if(k<0)return false;st.pieces[k].t='mara';break}
