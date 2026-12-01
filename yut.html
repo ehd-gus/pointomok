@@ -348,6 +348,13 @@ body:has(#instBar:not(.hide)) .modal:not(#mInstall){padding-bottom:96px}body:has
 #domo .dtip{margin:0;text-align:center;font-size:11px;opacity:.7}
 #peekB{position:fixed;top:calc(env(safe-area-inset-top) + 64px);left:50%;transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:10px;padding:8px 18px;border-radius:999px;background:linear-gradient(135deg,#3b1f5c,#1d1230);border:2px solid #c69bff;box-shadow:0 4px 18px #0009,0 0 18px #a46bff66;color:#fff;pointer-events:none}
 #peekB small{font-size:12px;opacity:.85}#peekB b{font-size:24px;letter-spacing:1px;color:#ffe27a}#peekB.pop{animation:pkpop .35s}@keyframes pkpop{from{transform:translateX(-50%) scale(.6);opacity:0}}
+#wco{position:fixed;inset:0;z-index:900;background:radial-gradient(circle at 50% 35%,#3a2808fd,#120b02ff);display:flex;align-items:center;justify-content:center;padding:14px;color:#fff}
+#wco .wbox{width:min(460px,100%);display:flex;flex-direction:column;gap:10px}#wco h3{margin:0;text-align:center;font-size:20px;color:#ffd36a}
+#wco .wchain{display:flex;flex-wrap:wrap;gap:4px;align-items:center;justify-content:center;font-size:14px}#wco .wchain i{opacity:.5;font-style:normal}#wco .wch{padding:3px 8px;border-radius:8px;background:#ffffff14;border-bottom:3px solid var(--c);font-weight:700}
+#wco .wnow{text-align:center;background:#ffffff10;border:2px solid #ffd36a88;border-radius:16px;padding:10px}#wco .wnow small{display:block;opacity:.7;font-size:12px}#wco .wnow b{font-size:44px;letter-spacing:2px;color:#ffe9a8}
+#wco .wturn{margin:0;text-align:center;font-weight:800;color:#ffd36a}#wco .wmsg{margin:0;text-align:center;font-size:14px}
+#wco .wps{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}#wco .wp{padding:4px 10px;border-radius:9px;border:2px solid var(--c);background:#ffffff10;font-size:13px;font-weight:700}#wco .wp.on{background:#ffd36a33}#wco .wp.ko{opacity:.4}
+#wco form{display:flex;gap:8px}#wco input{flex:1;min-width:0;font-size:20px;padding:10px 12px;border-radius:12px;border:2px solid #ffd36a;background:#0006;color:#fff}#wco .wtip{margin:0;text-align:center;font-size:11px;opacity:.7}
 .pcards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .pcard{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 8px;border:1px solid var(--line2);border-radius:12px;background:#1b1415;color:var(--ink);font:inherit;cursor:pointer;text-align:center}
 .pcard:hover{border-color:var(--gold);background:#231919}.pcard .pc-i{font-size:34px}.pcard b{font-family:var(--serif);font-size:16px}.pcard span{font-size:12px;color:var(--dim);line-height:1.45}.pcard em{font-style:normal;font-size:11px;color:var(--gold)}
@@ -529,8 +536,12 @@ const PAGE_OPEN=()=>MODE==='net'&&host&&L&&!L.started;
 
 /* ---- 방장: 진행 ---- */
 function hostChange(){if(!host)return;broadcast();render();schedule()}
-let lastDomKey='';
+let lastDomKey='',lastWcKey='',koLoading=false;
+function koEnsure(){if(window.KO_WORDS||koLoading)return;koLoading=true;const sc=document.createElement('script');sc.src='ko-words.js';sc.onload=()=>{koLoading=false;if(G)render();if(host||MODE==='ai')schedule()};sc.onerror=()=>{koLoading=false};document.head.appendChild(sc)}
 function schedule(){clearTimeout(tickT);if(!G||G.phase==='over'||G.gun)return;
+ if(G.wc){koEnsure();const cs=Y.wcTurn(G),k=G.wc.id+':'+G.wc.cur+':'+G.wc.used.length+':'+G.wc.out.length;if(k!==lastWcKey){lastWcKey=k;deadline=0}const st=G.seats[cs];
+  if(st&&st.ai){tickT=setTimeout(()=>{if(G.wc&&Y.wcTurn(G)===cs){if(Y.autoStep(G,cs))hostChange();else schedule()}},window.KO_WORDS?1300:600);return}
+  if(!deadline)deadline=Date.now()+15000;tickT=setTimeout(()=>{if(G.wc&&Y.wcTurn(G)===cs)Y.autoStep(G,cs);deadline=0;hostChange()},Math.max(0,deadline-Date.now()));return}
  if(G.dom){const cs=Y.domTurn(G),k=G.dom.id+':'+G.dom.cur+':'+G.dom.round;if(k!==lastDomKey){lastDomKey=k;deadline=0}const st=G.seats[cs];
   if(st&&st.ai){tickT=setTimeout(()=>{Y.autoStep(G,cs);hostChange()},800);return}
   if(!deadline)deadline=Date.now()+15000;tickT=setTimeout(()=>{if(G.dom&&Y.domTurn(G)===cs)Y.autoStep(G,cs);deadline=0;hostChange()},Math.max(0,deadline-Date.now()));return}
@@ -849,6 +860,11 @@ function showFx(G){if(!G)return;const sh=G.show;if(!window.__fxBoot){window.__fx
  else if(sh.t==='dwit'){popQ.push({c:'out',t:'🚨 걸렸다!',s:`${sh.who}: 뒷공부하다 선생님한테 들킴`});nextPop();return}
  else if(sh.t==='reset'){popQ.push({c:'out',t:'🔄 모두 리셋!',s:`${sh.who}: 증강·말·라운드가 처음으로`});nextPop();return}
  else if(sh.t==='catking'){popQ.push({c:'win',t:'🐕 시너지 완성!',s:`${sh.who} = 고양이의 왕 (개냥이 학살)`});nextPop();return}
+ else if(sh.t==='honey'){popQ.push({c:'win',t:'🍯 허니콤보!',s:`${sh.who}: 모두 멈춰서 끝말잇기 시작`});nextPop();return}
+ else if(sh.t==='honeyend'){popQ.push({c:'win',t:'🍯 끝말잇기 끝!',s:`1등 ${sh.win} 말 1개 골인 · 꼴등 ${sh.lose} 탈락`});nextPop();return}
+ else if(sh.t==='comboking'){popQ.push({c:'win',t:'🔥 시너지 완성!',s:`${sh.who} = 콤보의 왕 (콤보 3개) · 콤보 폭발!`});nextPop();return}
+ else if(sh.t==='hitfin'){popQ.push({c:'win',t:'🥊 3콤보 피니시!',s:`${sh.who}: 상대 말 전부 3칸 뒤로`});nextPop();return}
+ else if(sh.t==='jackpot'){popQ.push({c:'win',t:'🎰 잭팟!!!',s:`${sh.who}: ${sh.k} 3연속 · 말 1개 즉시 골인`});nextPop();return}
  else if(sh.t==='pigking'){popQ.push({c:'win',t:'🐗 돼지왕 강림!',s:`${sh.who} vs 카우보이들 — 보스전 시작`});nextPop();return}
  else if(sh.t==='pigend'){popQ.push({c:sh.win?'win':'out',t:sh.win?'🐗 돼지왕 승리!':'🤠 카우보이 승리!',s:sh.win?`${sh.who}의 말 2개 즉시 골인`:`${sh.who}의 말이 3개 늘어남`});nextPop();return}
  else if(sh.t==='sdomain'){popQ.push({c:'win',t:'🌀 영역전개!',s:`${sh.who}: 모두 동물로 변해 체스판에서 싸웁니다`});nextPop();return}
@@ -894,7 +910,17 @@ function domRender(){let el=document.getElementById('domo');const D=G&&G.dom;if(
  const tl=deadline||tlLocal?Math.max(0,Math.ceil(((deadline||tlLocal)-Date.now())/1000)):0;
  const html=`<div class="dbox"><h3>🌀 송현도 영역전개 · 동물 체스 <small>${D.round}/14라운드</small></h3><p class="dturn">${mine?'🎮 내 차례! 초록 칸으로 이동, 빨간 칸은 공격':`${Y.DANI[D.a[cs].an].i} ${esc(G.seats[cs].name)}의 차례…`}</p><div class="dg" style="grid-template-columns:repeat(${N},1fr)">${cells}</div><div class="dl">${list}</div><p class="dtip">끝까지 남은 동물이 승리 · 승자 앞선 말 5칸 전진, 나머지 앞선 말 집으로</p></div>`;
  if(el.__h!==html){el.__h=html;el.innerHTML=html}}
-function render(){setTimeout(gunSync,0);setTimeout(domRender,0);
+function wcRender(){let el=document.getElementById('wco');const W=G&&G.wc;if(G&&(host||MODE==='ai')&&(W||G.seats.some(x=>x.aug.some(a=>a.id==='honey'))))koEnsure();if(!W){if(el)el.remove();return}
+ if(!el){el=document.createElement('div');el.id='wco';el.innerHTML='<div class="wbox"><h3>🍯 허니콤보 · 끝말잇기</h3><div id="wcD"></div><form id="wcF" autocomplete="off"><input id="wcI" maxlength="8" placeholder="단어 입력"><button class="btn red">제출</button></form><p class="wtip">못 이으면 탈락 · 꼴등은 게임 탈락 · 1등은 말 1개 골인</p></div>';document.body.appendChild(el);
+  el.querySelector('#wcF').onsubmit=e=>{e.preventDefault();const v=$('wcI').value.trim();if(!v)return;act({t:'wc',w:v});$('wcI').value=''}}
+ const cs=Y.wcTurn(G),mine=cs===MY,need=Y.wcNeed(G),tl=(deadline||tlLocal)?Math.max(0,Math.ceil(((deadline||tlLocal)-Date.now())/1000)):'';
+ const chain=W.chain.slice(-8).map(([o,w])=>`<span class="wch" style="--c:${o<0?'#888':Y.COLORS[o]}">${esc(w)}</span>`).join('<i>→</i>');
+ const ps=W.ord.map(o=>`<span class="wp${o===cs?' on':''}${W.out.includes(o)?' ko':''}" style="--c:${Y.COLORS[o]}">${esc(G.seats[o].name)}${W.out.includes(o)?' 💀':''}</span>`).join('');
+ const html=`<div class="wchain">${chain}</div><div class="wnow"><small>이어야 할 글자</small><b>${need.map(esc).join(' / ')}</b></div><p class="wturn">${mine?'🎮 내 차례! 단어를 입력하세요':`⏳ ${esc(G.seats[cs].name)}의 차례…`}${tl!==''?` · ${tl}초`:''}</p>${W.msg?`<p class="wmsg">${esc(W.msg)}</p>`:''}<div class="wps">${ps}</div>${window.KO_WORDS?'':'<p class="wtip">📖 사전 불러오는 중…</p>'}`;
+ const D=el.querySelector('#wcD');if(D.__h!==html){D.__h=html;D.innerHTML=html}
+ const F=el.querySelector('#wcF');F.style.display=mine?'flex':'none';if(mine&&document.activeElement!==$('wcI')&&!el.__f){el.__f=1;setTimeout(()=>{try{$('wcI').focus()}catch(e){}},50)}if(!mine)el.__f=0}
+setInterval(()=>{if(G&&G.wc)wcRender()},1000);
+function render(){setTimeout(gunSync,0);setTimeout(domRender,0);setTimeout(wcRender,0);
  if(L&&!L.started){$('vs').innerHTML=[0,1,2,3].map(i=>{const s=L.seats[i];return s?`<div class="seat${i===MY?' me':''}"><i class="ydot big" style="background:${Y.COLORS[i]}"></i><b>${esc(s.name)}</b><small>${Y.CNAMES[i]}${s.ai?' · 악마':i===MY?' · 나':''}${i===0?' · 방장':''}</small></div>`:`<div class="seat empty"><div class="ring"></div><b>빈자리</b><small>${Y.CNAMES[i]}</small></div>`}).join('');
   $('wHost').classList.toggle('hide',!host);$('wGuest').classList.toggle('hide',host);$('bStart').disabled=L.seats.length<2;$('bAddAi').disabled=L.seats.length>=4;$('bDelAi').disabled=!L.seats.some((s,i)=>i>0&&s.ai)}
  if(!G){$('yplO').innerHTML='';$('yplMe').innerHTML='';$('yres').innerHTML='';$('yaug').innerHTML='';$('banner').textContent='마법 윷놀이';$('ymeta').textContent='';drawBoard();return}
