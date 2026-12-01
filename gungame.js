@@ -45,7 +45,7 @@ function dirOf(yaw,pitch){const c=Math.cos(pitch);return{x:-Math.sin(yaw)*c,y:Ma
 /* ---------- 시작 ---------- */
 GUN.start=function(opt){if(S)GUN.stop(true);
  const map=buildMap(opt.seed),sp=[[-24,-24],[24,24],[24,-24],[-24,24]];
- const boss=opt.mode==='boss'||opt.mode==='raid',raid=opt.mode==='raid';let ci=0;const ps=opt.ps.map((q,i)=>{const isB=boss&&q.s===opt.boss;const [x,z]=isB?[0,-20]:boss?[[-22,20],[22,20],[0,24],[-24,-6]][ci++%4]:sp[i%4];const bh=isB?(raid?Math.max(450,(opt.bossKind==='devil'?380:450)*(opt.ps.length-1)):Math.max(360,380*(opt.ps.length-1))):MAXHP;return Object.assign({},q,{boss:isB,dmg:0,rcd:3,kind:isB?(opt.bossKind||'pig'):'',r:isB?1.35:.48,hgt:isB?3.3:1.95,mhp:bh,scd:0,x,y:0,z,vy:0,yaw:Math.atan2(x,z),pitch:0,hp:bh,ammo:MAG,rel:0,cd:0,alive:true,stam:100,deadAt:0,kills:0,ground:0,
+ const boss=opt.mode==='boss'||opt.mode==='raid',raid=opt.mode==='raid';let ci=0;const ps=opt.ps.map((q,i)=>{const isB=boss&&q.s===opt.boss;const [x,z]=isB?[0,-20]:boss?[[-22,20],[22,20],[0,24],[-24,-6]][ci++%4]:sp[i%4];const bh=isB?(raid?Math.max(450,(opt.bossKind==='devil'?380:450)*(opt.ps.length-1)):260+360*(opt.ps.length-1)):MAXHP;const cw=opt.ps.length-1;return Object.assign({},q,{pw:isB&&!raid?{dmg:32+7*cw,rad:4.6+.45*cw,cd:Math.max(.7,1.15-.08*cw),spd:6.9+.25*cw}:null,boss:isB,dmg:0,rcd:3,kind:isB?(opt.bossKind||'pig'):'',r:isB?1.35:.48,hgt:isB?3.3:1.95,mhp:bh,scd:0,x,y:0,z,vy:0,yaw:Math.atan2(x,z),pitch:0,hp:bh,ammo:MAG,rel:0,cd:0,alive:true,stam:100,deadAt:0,kills:0,ground:0,
   tx:x,ty:0,tz:z,last:0,bot:{t:0,str:1,react:0,tgt:-1,stuck:0,side:0},sprint:false})});
  S={opt,map,ps,t:0,ev:[],out:[],sendT:0,inT:0,fires:[],me:ps.find(p=>p.s===opt.my),view:'fps',spec:0,ended:false,feed:[],raf:0,
   input:{mx:0,mz:0,jump:false,fire:false,sprint:false,reload:false},look:{yaw:0,pitch:0},lastF:performance.now(),hostNet:{}};
@@ -120,7 +120,7 @@ function buildDom(){const r=document.createElement('div');r.id='gun';
 <div class="g-end" id="gE"></div>`;
  document.body.appendChild(r);S.root=r;const q=id=>r.querySelector('#'+id);S.el={T:q('gT'),A:q('gA'),Z:q('gZ'),R:q('gR'),F:q('gF'),H:q('gH'),S:q('gS'),M:q('gM'),msg:q('gMsg'),E:q('gE'),x:r.querySelector('.g-x'),hit:r.querySelector('.g-hit'),dmg:r.querySelector('.g-dmg'),cv:r.querySelector('canvas')};
  if(S.opt.mode==='raid'){const bo=S.ps.find(p=>p.boss);S.el.msg.innerHTML=`⚔️ 레이드: ${esc(bo?bo.name:'')}<br><small>모두 힘을 합쳐 120초 안에 쓰러뜨리세요 · 피해량 1등은 MVP!</small>`;S.el.msg.dataset.boss=1}
- else if(S.opt.mode==='boss'){const bo=S.ps.find(p=>p.boss);S.el.msg.innerHTML=S.me&&S.me.boss?'🐗 당신은 돼지왕!<br><small>카우보이를 모두 짓밟거나 100초 버티세요 · 🔫 = 땅 찍기, 🏃 = 돌진</small>':`🐗 돼지왕 ${esc(bo?bo.name:'')} 등장!<br><small>카우보이들과 힘을 합쳐 100초 안에 쓰러뜨리세요</small>`;S.el.msg.dataset.boss=1}
+ else if(S.opt.mode==='boss'){const bo=S.ps.find(p=>p.boss);const cw=S.ps.length-1,lv=`⚡ 카우보이 ${cw}명 → 돼지왕 ${cw}단계 강화 (체력 ${bo?bo.mhp:''} · 땅 찍기 ${bo&&bo.pw?bo.pw.dmg:''})`;S.el.msg.innerHTML=S.me&&S.me.boss?`🐗 당신은 돼지왕!<br><small>${lv}<br>카우보이를 모두 짓밟거나 100초 버티세요 · 🔫 = 땅 찍기, 🏃 = 돌진</small>`:`🐗 돼지왕 ${esc(bo?bo.name:'')} 등장!<br><small>${lv}<br>카우보이들과 힘을 합쳐 100초 안에 쓰러뜨리세요</small>`;S.el.msg.dataset.boss=1}
  S.ps.forEach(p=>{const b=document.createElement('b');b.style.background=p.col;S.el.R.appendChild(b);p.dot=b});
  setTimeout(()=>{if(S&&(S.el.msg.innerHTML.includes('체스 카우보이')||S.el.msg.dataset.boss)){S.el.msg.innerHTML='';delete S.el.msg.dataset.boss}},3200)}
 
@@ -235,13 +235,13 @@ function bindInput(){const r=S.root,I=S.input,cv=S.el.cv,offs=[];const on=(el,ev
 function toggleView(){S.view=S.view==='fps'?'tps':'fps'}
 
 /* ---------- 시뮬레이션 ---------- */
-function movePlayer(p,I,dt){const sp=(p.boss?(p.kind==='dragon'?5.8:p.kind==='devil'?6.2:7.4):SPD)*(I.sprint&&p.stam>5?(p.boss?(p.kind&&p.kind!=='pig'?1.3:1.75):1.6):1);
+function movePlayer(p,I,dt){const sp=(p.boss?(p.kind==='dragon'?5.8:p.kind==='devil'?6.2:p.pw?p.pw.spd:7.4):SPD)*(I.sprint&&p.stam>5?(p.boss?(p.kind&&p.kind!=='pig'?1.3:1.75):1.6):1);
  if(I.sprint&&p.stam>0&&(I.mx||I.mz))p.stam=Math.max(0,p.stam-28*dt);else p.stam=Math.min(100,p.stam+16*dt);
  const s=Math.sin(p.yaw),c=Math.cos(p.yaw),mx=clamp(I.mx,-1,1),mz=clamp(I.mz,-1,1),L=Math.hypot(mx,mz)||1,k=Math.min(1,Math.hypot(mx,mz));
  const vx=((mx*c+mz*s)/L)*sp*k,vz=((-mx*s+mz*c)/L)*sp*k;p.x+=vx*dt;p.z+=vz*dt;
  const g=groundAt(p.x,p.z,p.y,S.map);if(I.jump&&p.y<=g+.01){p.vy=JUMP}I.jump=false;
  p.vy-=GRAV*dt;p.y+=p.vy*dt;if(p.y<=g){p.y=g;p.vy=0}collide(p,S.map);return Math.hypot(vx,vz)}
-function weapon(p,I,dt,local){p.cd=Math.max(0,p.cd-dt);p.scd=Math.max(0,(p.scd||0)-dt);if(p.boss){const f=I.fire&&p.cd<=0&&p.scd<=0;I.reload=false;if(f){p.cd=RAID()?1.5:SLAM_CD;return{yaw:p.yaw,pitch:p.pitch}}return null}
+function weapon(p,I,dt,local){p.cd=Math.max(0,p.cd-dt);p.scd=Math.max(0,(p.scd||0)-dt);if(p.boss){const f=I.fire&&p.cd<=0&&p.scd<=0;I.reload=false;if(f){p.cd=RAID()?1.5:p.pw?p.pw.cd:SLAM_CD;return{yaw:p.yaw,pitch:p.pitch}}return null}
  if(p.rel>0){p.rel-=dt;if(p.rel<=0){p.rel=0;p.ammo=MAG}return null}
  if((I.reload&&p.ammo<MAG)||p.ammo<=0){I.reload=false;p.rel=RELOAD;return null}I.reload=false;
  if(I.fire&&p.cd<=0&&p.ammo>0){p.cd=FIRE_DT;p.ammo--;return{yaw:p.yaw,pitch:p.pitch}}return null}
@@ -252,7 +252,7 @@ function assist(p,yaw,pitch){const d=dirOf(yaw,pitch),o={x:p.x,y:p.y+EYE,z:p.z};
 function bossShot(p,t){const o={x:p.x,y:p.y+(p.kind==='dragon'?3.4:2.6),z:p.z},tx=t.x+(Math.random()-.5)*1.4-o.x,ty=t.y+1.1-o.y,tz=t.z+(Math.random()-.5)*1.4-o.z,L=Math.hypot(tx,ty,tz),d={x:tx/L,y:ty/L,z:tz/L};
  const bl=rayBlock(o,d,L+2,S.map)*(L+2);let hit=null;if(bl>=L-.3){const fx=o.x+d.x*L-t.x,fz=o.z+d.z*L-t.z;if(Math.hypot(fx,fz)<.9)hit=t}const end=hit?{x:t.x,y:t.y+1.1,z:t.z}:{x:o.x+d.x*Math.min(bl,L),y:o.y+d.y*Math.min(bl,L),z:o.z+d.z*Math.min(bl,L)};
  const dm=p.kind==='devil'?11:15;const ev={k:'fire',s:p.s,a:[+o.x.toFixed(2),+o.y.toFixed(2),+o.z.toFixed(2)],b:[+end.x.toFixed(2),+end.y.toFixed(2),+end.z.toFixed(2)]};if(hit){hit.hp=Math.max(0,hit.hp-dm);ev.h=hit.s;if(hit.hp<=0)kill(hit,p,false)}pushEv(ev)}
-function slam(p){if(p.scd>0)return;p.scd=RAID()?1.5:SLAM_CD;const ev={k:'slam',s:p.s,x:+p.x.toFixed(2),z:+p.z.toFixed(2)};const hits=[];S.ps.forEach(q=>{if(!enemy(p,q)||!q.alive)return;if(Math.hypot(q.x-p.x,q.z-p.z)<=SLAM_R&&q.y<p.y+3){q.hp=Math.max(0,q.hp-(RAID()?28:SLAM_DMG));hits.push(q.s);if(q.hp<=0)kill(q,p,false)}});ev.h=hits;pushEv(ev)}
+function slam(p){if(p.scd>0)return;const PW=p.pw;p.scd=RAID()?1.5:PW?PW.cd:SLAM_CD;const SR=PW?PW.rad:SLAM_R;const ev={k:'slam',s:p.s,x:+p.x.toFixed(2),z:+p.z.toFixed(2),r:+SR.toFixed(1)};const hits=[];S.ps.forEach(q=>{if(!enemy(p,q)||!q.alive)return;if(Math.hypot(q.x-p.x,q.z-p.z)<=SR&&q.y<p.y+3){q.hp=Math.max(0,q.hp-(RAID()?28:PW?PW.dmg:SLAM_DMG));hits.push(q.s);if(q.hp<=0)kill(q,p,false)}});ev.h=hits;pushEv(ev)}
 function shoot(p,f){if(p.boss)return slam(p);const o={x:p.x,y:p.y+EYE,z:p.z};let d=dirOf(f.yaw,f.pitch);
  if(p.ctrl!=='bot'){const t=assist(p,f.yaw,f.pitch);if(t){const tx=t.x-o.x,ty=t.y+(t.boss?1.8:1.15)-o.y,tz=t.z-o.z,L=Math.hypot(tx,ty,tz);d={x:tx/L,y:ty/L,z:tz/L}}}
  const bl=rayBlock(o,d,RANGE,S.map)*RANGE;let hit=null,ht=bl;
@@ -276,7 +276,7 @@ function onEvent(e,remote){
  if(e.k==='fire'){const T=THREE,pb=S.ps.find(q=>q.s===e.s);tracer({x:e.a[0],y:e.a[1],z:e.a[2]},{x:e.b[0],y:e.b[1],z:e.b[2]},pb&&pb.kind==='devil'?'#b05aff':'#ff5a1a');const ball=new T.Mesh(new T.SphereGeometry(.45,12,10),new T.MeshBasicMaterial({color:pb&&pb.kind==='devil'?'#c08aff':'#ffae3a',transparent:true}));ball.position.set(e.b[0],e.b[1],e.b[2]);S.scene.add(ball);S.fx.push({o:ball,t:.35,T:.35,grow:1});
   if(S.me&&e.h===S.me.s){S.el.dmg.style.opacity=.8;setTimeout(()=>S&&(S.el.dmg.style.opacity=0),240)}}
  if(e.k==='tele'){feed('😈 수석 악마 순간이동!')}
- if(e.k==='slam'){const T=THREE,m=new T.Mesh(new T.RingGeometry(.6,1,40),new T.MeshBasicMaterial({color:'#ff9a5a',transparent:true,opacity:.9,side:T.DoubleSide,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.set(e.x,.08,e.z);S.scene.add(m);S.fx.push({o:m,t:.45,T:.45,ring:SLAM_R});
+ if(e.k==='slam'){const T=THREE,m=new T.Mesh(new T.RingGeometry(.6,1,40),new T.MeshBasicMaterial({color:'#ff9a5a',transparent:true,opacity:.9,side:T.DoubleSide,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.set(e.x,.08,e.z);S.scene.add(m);S.fx.push({o:m,t:.45,T:.45,ring:e.r||SLAM_R});
   const pb=S.ps.find(q=>q.s===e.s);if(pb&&pb.g)pb.g.userData.stomp=.3;if(S.me&&Math.hypot(S.me.x-e.x,S.me.z-e.z)<SLAM_R*2)S.shake=.35;
   if(S.me&&(e.h||[]).includes(S.me.s)){S.el.dmg.style.opacity=.85;setTimeout(()=>S&&(S.el.dmg.style.opacity=0),260)}
   if(pb===S.me&&(e.h||[]).length)msg(`💥 카우보이 ${(e.h||[]).length}명 짓밟음!`,900)}
@@ -289,7 +289,7 @@ function botThink(p,dt){const b=p.bot,r=Math.random;b.t-=dt;const zr=zoneR(S.t);
  const dc=Math.hypot(p.x,p.z);let wantYaw=p.yaw,move=null;
  if(dc>zr-3){move=Math.atan2(p.x,p.z)}
  if(tgt){const dx=tgt.x-p.x,dz=tgt.z-p.z,d=Math.hypot(dx,dz),see=los(p,tgt,S.map);const face=Math.atan2(-dx,-dz);
-  if(p.boss){wantYaw=face;move=face;I.sprint=d>8&&p.stam>30;if(d<SLAM_R-.6&&p.scd<=0)I.fire=true;
+  if(p.boss){wantYaw=face;move=face;I.sprint=d>8&&p.stam>30;if(d<(p.pw?p.pw.rad:SLAM_R)-.6&&p.scd<=0)I.fire=true;
    if(RAID()){p.rcd-=dt;if(p.rcd<=0&&d>SLAM_R&&see){p.rcd=p.kind==='devil'?2.1:2.8;bossShot(p,tgt)}p.tcd=(p.tcd||6)-dt;if(p.kind==='devil'&&d>20&&p.tcd<=0){p.tcd=9;const a=Math.atan2(tgt.x,tgt.z);p.x=clamp(tgt.x-Math.sin(face)*6,-ARENA+2,ARENA-2);p.z=clamp(tgt.z-Math.cos(face)*6,-ARENA+2,ARENA-2);pushEv({k:'tele',s:p.s,x:+p.x.toFixed(2),z:+p.z.toFixed(2)})}}}
   else if(see){b.react=(b.tgt===tgt.s)?b.react+dt:0;b.tgt=tgt.s;wantYaw=face;
    if(b.t<=0){b.str=r()<.5?-1:1;b.t=1+r()*2;if(r()<.15)I.jump=true}
