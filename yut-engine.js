@@ -151,6 +151,7 @@ const AUGS=[
  {id:'kitten',tag:'g',icon:'🐈',name:'냥줍 입양',d:'1회: 상대 한 명에게 길고양이 말을 입양시킵니다! 그 사람은 말이 하나 늘어나서 고양이 말까지 골인해야 이길 수 있습니다. (고양이 계열)',use:1,tg:'opp'},
  {id:'bully',tag:'g',icon:'😼',name:'냥아치',d:'1회: 상대 한 명을 집사로 삼습니다. 3라운드 동안 그 사람이 던져서 나온 도·개는 간식으로 상납되어 내 것이 됩니다(그 사람은 못 씀). (고양이 계열)',use:1,tg:'opp'},
  {id:'catgift',tag:'g',icon:'🎀',name:'고양이 대소동',d:'1회: 모든 상대에게 고양이를 한 마리씩 선물합니다! 받은 사람은 고양이 증강이 하나 생깁니다. 조심: 고양이 계열이 3개 모이면 그 사람이 이깁니다. (고양이 계열)',use:1},
+ {id:'diet',tag:'g',icon:'🍗',name:'다이어트 현도: 하겠냐',d:'"오늘부터 다이어트!" 내 턴이 시작될 때마다 다이어트에 도전합니다. 🥗 성공(20%): 판 위 내 말이 모두 3kg 빠지고 이번 턴 모든 결과 1칸 더! 🍗 실패(80%) "하겠냐?": 야식을 먹고 판 위 내 말이 모두 2kg 찝니다. (5kg 넘으면 잡혀도 튕겨내고, 10kg면 돼지로 변신해 능력을 얻습니다)'},
  {id:'songhd',tag:'g',icon:'🤕',name:'송현도: 롤체의 아픈 손가락',d:'롤체만 하면 손가락이 아파요… 💔 연패 보너스: 라운드가 끝날 때 내가 꼴찌(골인한 말이 가장 적음)면 연패 스택 +1, 내 턴이 시작될 때 스택에 따라 보상(1 도 · 2 개 · 3 걸 · 4 이상 윷)을 받습니다. 꼴찌를 벗어나면 스택 초기화. 🤕 아픈 손가락: 윷을 던질 때 15% 확률로 손가락이 미끄러져 빽도가 나옵니다. 👑 천세혁(롤체의 왕)이 판에 있으면 롤체 친구 버프로 연패 스택이 2배로 쌓입니다.'},
  {id:'jty',tag:'g',icon:'💥',name:'전태연: 호남제일고 폭파',d:'1회: 호남제일고가 폭파됩니다! 가운데 방과 그 주변 칸이 터져서 거기 있던 상대 말은 모두 집으로. 그 자리에서 기간제 교사 3명(👨‍🏫)의 반란이 시작됩니다: 라운드마다 교사들이 가장 가까운 상대 말을 향해 2칸씩 쫓아가 잡고, 교사 칸에 멈춘 상대 말도 잡힙니다. 기간제라서 4라운드 뒤 계약 만료로 사라집니다.',use:1},
  {id:'songkg',tag:'g',icon:'🐷',name:'송현도: 무거운 말',d:'내 말은 움직일 때마다 1kg씩 무거워집니다(말 위에 무게 표시). 5kg이 넘은 말은 상대가 잡으려 하면 튕겨내서, 오히려 잡으러 온 말이 2칸 뒤로 날아갑니다. 10kg이 되면 돼지 🐷로 변신! 돼지는 지나가는 칸의 상대 말을 모두 깔아뭉개 잡습니다. 잡혀서 집에 가면 무게는 0으로.'},
@@ -336,7 +337,7 @@ function nunchiEnd(G){const N=G.nunchi;N.on=false;N.done=true;const cnt={};for(c
   ks.forEach(k=>{const p=bs.pieces[k];p.n='F';p.prev=null});if(ks.length){fx(G,'fin','o0',ks.length);addLog(G,`👀 ${bs.name}: 눈치싸움 성공! 말 ${ks.length}개 골인!`)}boardWins(G)}}
 const PHILO=['kant','aristo','renemy','general','becca','bentham','hobbes','locke','mencius','laozi','mozi','thoreau','rawls','singer'];
 const SCI=['newton','tesla','curie','heis','darwin','einstein','galileo','edison','pasteur','faraday','wegener','turing','fleming','pavlov'];
-const RECENT=new Set(['words','allreset','dwit','kant','aristo','renemy','general','becca','bentham','hobbes','locke','mencius','laozi','mozi','thoreau','rawls','singer','chess','sumin','tft','songhd','jty','songkg','palm','newton','tesla','curie','heis','darwin','einstein','galileo','edison','pasteur','faraday','wegener','turing','fleming','pavlov','laser','liquid','schrod','cup','zoomies','fish','kitten','bully','catgift']);// 최근 추가 증강: 선택지에 3배 잘 나옴
+const RECENT=new Set(['diet','words','allreset','dwit','kant','aristo','renemy','general','becca','bentham','hobbes','locke','mencius','laozi','mozi','thoreau','rawls','singer','chess','sumin','tft','songhd','jty','songkg','palm','newton','tesla','curie','heis','darwin','einstein','galileo','edison','pasteur','faraday','wegener','turing','fleming','pavlov','laser','liquid','schrod','cup','zoomies','fish','kitten','bully','catgift']);// 최근 추가 증강: 선택지에 3배 잘 나옴
 function offersFor(G,s,tag){const st=G.seats[s],own=new Set(st.aug.map(a=>a.id));
  const EXC=[['dogae','modo','overflow']],bad=new Set();EXC.forEach(gp=>{if(gp.some(x=>own.has(x)))gp.forEach(x=>bad.add(x))});
  const pool=AUGS.filter(a=>(a.tag==='g'||a.tag===tag)&&!own.has(a.id)&&!bad.has(a.id)&&!(st.redoUsed&&a.id==='redo')&&!(a.id==='words'&&G.combo)&&!(a.id==='combo'&&G.words)&&!(a.id==='allreset'&&G.resetDone)&&!(a.id==='bronze'&&(G.seats.length<3||G.ranks[2]!=null))).map(a=>a.id);
@@ -475,6 +476,7 @@ function beginTurn(G){{const cs=G.seats[G.turn];if(cs&&!cs.out&&!cs.done){const 
  if(has(G,s,'catking')){G.throws++;addLog(G,`🐕 고양이의 왕 ${st.name}: 한 번 더 던집니다.`)}
  if(has(G,s,'sciking')){G.throws++;const k=frontK(G,s);if(k>=0){const ns=walk(st.pieces[k].n,4).filter(n=>n!=='FIN');let n=0;alive(G).forEach(o=>{if(o===s)return;G.seats[o].pieces.forEach((p,i)=>{if(onBoard(p)&&ns.includes(p.n)){sendHome(G,o,i);n++}})});if(n){ns.forEach(b=>fx(G,'kill',b,1));addLog(G,`🫸 과학의 왕의 자동 장풍! 상대 말 ${n}개가 날아갔습니다.`)}}}
  if(has(G,s,'kingdh')){G.throws+=2;addLog(G,`👑 윤리의 왕 ${st.name}: 두 번 더 던집니다.`)}
+ st.dietOn=false;if(has(G,s,'diet')){const on=st.pieces.filter(p=>onBoard(p));const F=['치킨','라면','피자','마라탕','떡볶이','족발','햄버거','곱창'];if(rnd(G)<.2){st.dietOn=true;on.forEach(q=>{q.kg=Math.max(0,(q.kg||0)-3)});addLog(G,`🥗 ${st.name}: 다이어트 성공!! 몸이 가벼워져 이번 턴 모든 결과 1칸 더!`)}else{on.forEach(q=>{q.kg=(q.kg||0)+2;if(q.kg>=10&&!q.pig){q.pig=1;addLog(G,`🐷 ${st.name}의 말이 10kg! 돼지로 변신했습니다! 꿀꿀`)}});addLog(G,`🍗 ${st.name}: "다이어트? 하겠냐?" ${F[Math.floor(rnd(G)*F.length)]} 먹고 말이 2kg 쪘습니다.`)}}
  if(has(G,s,'songhd')&&st.ls>0){const k=st.ls>=4?'윷':['','도','개','걸'][st.ls];G.results.push(mk(k,'연패 보너스'));addLog(G,`💔 ${st.name}: 연패 보너스 ${k}! (스택 ${st.ls})`)}
  if(has(G,s,'zoomies')&&rnd(G)<.4){const on=st.pieces.map((p,k)=>onBoard(p)&&!(p.lock>=G.round)?k:-1).filter(k=>k>=0);if(on.length){const k=on[Math.floor(rnd(G)*on.length)],v=1+Math.floor(rnd(G)*5);addLog(G,`💨 ${st.name}의 말이 갑자기 우다다! ${v}칸 달려갑니다.`);doMove(G,s,groupOf(G,s,k),walk(st.pieces[k].n,v),false);if(G.phase==='over')return}}
 
@@ -559,7 +561,7 @@ function canUse(G,s,r,pi){const st=G.seats[s],p=st.pieces[pi];if(!p||p.n==='F'||
  return!groupOf(G,s,pi).some(k=>st.pieces[k].lock>=G.round||st.pieces[k].dom>0)}
 function anyMove(G,s){return G.results.some((r,ri)=>G.seats[s].pieces.some((p,pi)=>!!preview(G,s,ri,pi))||has(G,s,'chaos')&&G.seats.some((x,o)=>o!==s&&!x.out&&!x.done&&x.pieces.some((p,pi)=>onBoard(p)&&!!preview(G,o,ri,pi))))}
 function toMove(G){G.phase='move';if(!anyMove(G,G.turn)){if(G.results.length)addLog(G,'쓸 수 있는 결과가 없어 넘어갑니다.');endTurn(G)}}
-function moveLen(G,s,r){let v=r.v;if(v<0)return v;if(has(G,s,'kingdh'))v++;if(has(G,s,'sciking'))v++;if(has(G,s,'catking'))v++;if(has(G,s,'darwin')&&(G.seats[s].evo||0)>=3)v++;if(G.seats[s].pieces.some(p=>p.t==='van'&&onBoard(p)))v++;if(G.dance===s)v*=2;return v}
+function moveLen(G,s,r){let v=r.v;if(v<0)return v;if(has(G,s,'kingdh'))v++;if(has(G,s,'sciking'))v++;if(has(G,s,'catking'))v++;if(has(G,s,'diet')&&G.seats[s].dietOn)v++;if(has(G,s,'darwin')&&(G.seats[s].evo||0)>=3)v++;if(G.seats[s].pieces.some(p=>p.t==='van'&&onBoard(p)))v++;if(G.dance===s)v*=2;return v}
 function preview(G,s,ri,pi){const r=G.results[ri];if(!r||!canUse(G,s,r,pi))return null;const p=G.seats[s].pieces[pi],g=groupOf(G,s,pi);
  let v=moveLen(G,s,r);if(p.n==='H'&&v>0&&has(G,s,'rabbit'))v++;{const cs=g.map(k=>G.seats[s].pieces[k].ch);if(v>0){if(cs.includes('K'))v=Math.min(v,2);else if(cs.includes('Q'))v++;else if(cs.includes('N')&&r.k==='도')v=3}}let path=v<0?[backOf(p)]:walk(p.n,v);
  const fi=path.indexOf('FIN');if(fi>=0&&g.some(k=>G.seats[s].pieces[k].t==='queen'))return null;
