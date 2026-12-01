@@ -849,6 +849,8 @@ function showFx(G){if(!G)return;const sh=G.show;if(!window.__fxBoot){window.__fx
  else if(sh.t==='dwit'){popQ.push({c:'out',t:'🚨 걸렸다!',s:`${sh.who}: 뒷공부하다 선생님한테 들킴`});nextPop();return}
  else if(sh.t==='reset'){popQ.push({c:'out',t:'🔄 모두 리셋!',s:`${sh.who}: 증강·말·라운드가 처음으로`});nextPop();return}
  else if(sh.t==='catking'){popQ.push({c:'win',t:'🐕 시너지 완성!',s:`${sh.who} = 고양이의 왕 (개냥이 학살)`});nextPop();return}
+ else if(sh.t==='pigking'){popQ.push({c:'win',t:'🐗 돼지왕 강림!',s:`${sh.who} vs 카우보이들 — 보스전 시작`});nextPop();return}
+ else if(sh.t==='pigend'){popQ.push({c:sh.win?'win':'out',t:sh.win?'🐗 돼지왕 승리!':'🤠 카우보이 승리!',s:sh.win?`${sh.who}의 말 2개 즉시 골인`:`${sh.who}의 말이 3개 늘어남`});nextPop();return}
  else if(sh.t==='sdomain'){popQ.push({c:'win',t:'🌀 영역전개!',s:`${sh.who}: 모두 동물로 변해 체스판에서 싸웁니다`});nextPop();return}
  else if(sh.t==='domend'){popQ.push({c:'win',t:'🌀 영역 붕괴',s:`승자 ${sh.an} ${sh.who} · 앞선 말 5칸 전진`});nextPop();return}
  else if(sh.t==='songking'){popQ.push({c:'win',t:'🐷 시너지 완성!',s:`${sh.who} = 송현도의 왕 (송현도 3개)`});nextPop();return}
@@ -878,7 +880,7 @@ let gunLoading=false;
 function gunSync(){if(!G||!window.GUN)return;const g=G.gun;
  if(g&&!(GUN.running()&&GUN.id()===g.id)){if(!window.THREE){if(gunLoading)return;gunLoading=true;const sc=document.createElement('script');sc.src='lib/three.min.js';sc.onload=()=>{gunLoading=false;gunSync()};sc.onerror=()=>{gunLoading=false;flash('3D 화면을 불러오지 못했습니다. 새로고침 해주세요.')};document.head.appendChild(sc);return}
   const isHost=MODE==='ai'||host,net=MODE==='net';
-  GUN.start({id:g.id,seed:g.seed,my:MY,isHost,ps:g.ps.map(s=>({s,name:G.seats[s].name,col:Y.COLORS[s],ctrl:s===MY?'me':!isHost?'remote':(MODE==='ai'||G.seats[s].ai)?'bot':'net'})),
+  GUN.start({id:g.id,seed:g.seed,my:MY,isHost,mode:g.mode,boss:g.boss,ps:g.ps.map(s=>({s,name:G.seats[s].name,col:Y.COLORS[s],ctrl:s===MY?'me':!isHost?'remote':(MODE==='ai'||G.seats[s].ai)?'bot':'net'})),
    send:!net?null:isHost?(o=>{const m=JSON.stringify({app:'yut',code:P.code,...o});for(const k in conns)if(conns[k].open)try{conns[k].send(m)}catch(e){}}):(o=>{if(hconn&&hconn.open)try{hconn.send(JSON.stringify({app:'yut',code:P.code,...o}))}catch(e){}}),
    onEnd:order=>{if(!G||!G.gun||!(MODE==='ai'||host))return;if(Y.gunEnd(G,order))hostChange()}})}
  else if(!g&&GUN.running())GUN.finish()}
