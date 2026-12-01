@@ -156,7 +156,7 @@ const AUGS=[
  {id:'hitcombo',tag:'g',icon:'🥊',name:'연타콤보',d:'지속: 상대 말을 잡을 때마다 콤보가 쌓입니다(잡지 못한 채 내 차례가 지나가면 0). 2콤보: 한 번 더 던지기! 3콤보: 💥콤보 피니시 — 판 위 모든 상대 말이 3칸 뒤로 날아갑니다(콤보 초기화).'},
  {id:'chain',tag:'g',icon:'⛓️',name:'체인콤보',d:'지속: 내 말을 2개 이상 업고 움직이면 체인으로 연결됩니다. 체인 말은 지나가는 칸의 상대 말까지 전부 잡고, 업은 말이 3개 이상이면 모든 결과 2칸 더 갑니다.'},
  {id:'comboking',tag:'x',icon:'🔥',name:'콤보의 왕',d:'콤보 증강 3개를 모아 콤보의 왕이 되었습니다!! 얻는 즉시 💥 콤보 폭발: 판 위 모든 상대 말 5칸 뒤로. 이후 모든 결과 1칸 더, 내 턴마다 한 번 더 던지기, 지나가는 칸의 상대 말도 전부 잡고, 아무도 나를 잡을 수 없습니다.'},
- {id:'phone',tag:'g',icon:'📱',name:'송현도: 폰 압수',use:1,tg:'opp',d:'1회: "선생님~ 쟤 폰 해요!" 고른 상대의 증강이 전부 2라운드 동안 봉인되고 그 사람은 한 턴 쉽니다. 단, 부작용: 30% 확률로 선생님이 내 폰도 같이 걷어가서 내 증강도 1라운드 봉인.'},
+ {id:'cheatday',tag:'g',icon:'🍰',name:'송현도: 치팅 데이',use:1,d:'1회: "오늘은 치팅 데이!" 지금 차례부터 내 차례 3번 동안 모든 결과가 2배로 움직입니다(빽도 제외). 단, 부작용: 치팅 데이가 끝나면 폭식 후유증 — 판 위 내 말이 전부 5kg 찌고 식곤증으로 다음 차례를 한 번 쉽니다.'},
  {id:'sleep',tag:'g',icon:'😴',name:'송현도: 수업 시간 숙면',perTurn:1,d:'지속: 윷을 던지기 전에 "잠자기"를 누르면 이번 차례를 자면서 넘기고 꿈 게이지 +1. 게이지 3이 모이면 다음 차례에 번쩍 깨어나 앞선 말 6칸 전진 + 한 번 더 던지기! 단, 잘 때마다 20% 확률로 선생님한테 걸려 게이지 0 + 앞선 말 집으로.'},
  {id:'reroll',tag:'g',icon:'🎲',name:'송현도: 롤체 리롤',use:1,d:'1회: "리롤 간다!" 모든 상대의 증강 하나씩이 무작위 증강으로 바뀌고, 나는 새 증강 1개를 공짜로 얻습니다. 단, 부작용: 25% 확률로 티어 강등 — 내 증강 하나도 무작위로 바뀝니다.'},
  {id:'pigking',tag:'g',icon:'🐗',name:'송현도: 돼지왕',use:1,d:'1회: 내 차례에 사용하면 윷놀이를 잠깐 멈추고 보스전 시작! 나는 엄청 크고 강력한 🐷 돼지왕(체력 많음·땅 찍기 범위 공격·돌진)이 되고, 나머지 모두는 🤠 카우보이가 되어 직접 조종하며 나를 물리쳐야 합니다(100초). 카우보이들이 돼지왕을 쓰러뜨리면 내 말이 3개 늘어나고, 돼지왕이 카우보이를 전멸시키거나 버티면 즉시 내 말 2개가 골인합니다.'},
@@ -417,9 +417,9 @@ function nunchiEnd(G){const N=G.nunchi;N.on=false;N.done=true;const cnt={};for(c
   ks.forEach(k=>{const p=bs.pieces[k];p.n='F';p.prev=null});if(ks.length){fx(G,'fin','o0',ks.length);addLog(G,`👀 ${bs.name}: 눈치싸움 성공! 말 ${ks.length}개 골인!`)}boardWins(G)}}
 const PHILO=['kant','aristo','renemy','general','becca','bentham','hobbes','locke','mencius','laozi','mozi','thoreau','rawls','singer'];
 const COMBOS=['combo','words','honey','slot','hitcombo','chain'];
-const SONG=['songhd','songkg','dwit','diet','peek','songdom','pigking','phone','sleep','reroll'];
+const SONG=['songhd','songkg','dwit','diet','peek','songdom','pigking','cheatday','sleep','reroll'];
 const SCI=['newton','tesla','curie','heis','darwin','einstein','galileo','edison','pasteur','faraday','wegener','turing','fleming','pavlov'];
-const RECENT=new Set(['phone','sleep','reroll','honey','slot','hitcombo','chain','pigking','songdom','peek','gungame','diet','words','allreset','dwit','kant','aristo','renemy','general','becca','bentham','hobbes','locke','mencius','laozi','mozi','thoreau','rawls','singer','chess','sumin','tft','songhd','jty','songkg','palm','newton','tesla','curie','heis','darwin','einstein','galileo','edison','pasteur','faraday','wegener','turing','fleming','pavlov','laser','liquid','schrod','cup','zoomies','fish','kitten','bully','catgift']);// 최근 추가 증강: 선택지에 3배 잘 나옴
+const RECENT=new Set(['cheatday','sleep','reroll','honey','slot','hitcombo','chain','pigking','songdom','peek','gungame','diet','words','allreset','dwit','kant','aristo','renemy','general','becca','bentham','hobbes','locke','mencius','laozi','mozi','thoreau','rawls','singer','chess','sumin','tft','songhd','jty','songkg','palm','newton','tesla','curie','heis','darwin','einstein','galileo','edison','pasteur','faraday','wegener','turing','fleming','pavlov','laser','liquid','schrod','cup','zoomies','fish','kitten','bully','catgift']);// 최근 추가 증강: 선택지에 3배 잘 나옴
 function offersFor(G,s,tag){const st=G.seats[s],own=new Set(st.aug.map(a=>a.id));
  const EXC=[['dogae','modo','overflow']],bad=new Set();EXC.forEach(gp=>{if(gp.some(x=>own.has(x)))gp.forEach(x=>bad.add(x))});
  const pool=AUGS.filter(a=>(a.tag==='g'||a.tag===tag)&&!own.has(a.id)&&!bad.has(a.id)&&!(st.redoUsed&&a.id==='redo')&&!(a.id==='gungame'&&(G.seats.length<4||alive(G).length<2||G.gun))&&!(a.id==='words'&&G.combo)&&!(a.id==='combo'&&G.words)&&!(a.id==='allreset'&&G.resetDone)&&!(a.id==='bronze'&&(G.seats.length<3||G.ranks[2]!=null))).map(a=>a.id);
@@ -561,6 +561,7 @@ function beginTurn(G){{const cs=G.seats[G.turn];if(cs&&!cs.out&&!cs.done){const 
  G.marks=G.marks.filter(m=>{if(m.s!==s)return true;const c=killAt(G,m.n,s,{cause:'🎯 명사수'});if(!c)addLog(G,`🎯 ${st.name}의 조준이 빗나갔습니다.`);return false});
  lockeCheck(G);
  if(st.rel&&G.round<=st.rel){G.throws++;addLog(G,`🌌 ${st.name}: 시간 팽창! 한 번 더 던집니다.`)}
+ if((st.cheat||0)>0){st.cheat--;if(st.cheat===0){st.pieces.forEach(q=>{if(onBoard(q)){q.kg=(q.kg||0)+5;if(q.kg>=10&&!q.pig)q.pig=1}});st.skip=Math.max(st.skip||0,1);addLog(G,`🤢 ${st.name}: 치팅 데이 끝… 폭식 후유증으로 말이 5kg 찌고 다음 차례에 식곤증으로 쉽니다.`)}else addLog(G,`🍰 ${st.name}: 치팅 데이 ${st.cheat}번 남음 (모든 결과 2배)`)}
  if(has(G,s,'sleep')&&(st.dream||0)>=3){st.dream=0;G.throws++;let k=frontK(G,s),g;if(k>=0)g=groupOf(G,s,k);else{k=st.pieces.findIndex(p=>p.n==='H');g=k>=0?[k]:[]}addLog(G,`🌅 ${st.name}: 번쩍! 꿈에서 깨어나 앞선 말 6칸 전진 + 한 번 더!`);if(g.length){const t0=G.throws,r0=G.results.slice();doMove(G,s,g,walk(st.pieces[g[0]].n,6),false);G.throws=t0;G.results=r0}}
  if(has(G,s,'comboking')){G.throws++;addLog(G,`🔥 콤보의 왕 ${st.name}: 한 번 더 던집니다.`)}
  if(has(G,s,'hitcombo')){if(!st.hcT&&st.hc){st.hc=0}st.hcT=false}
@@ -654,7 +655,8 @@ function canUse(G,s,r,pi){const st=G.seats[s],p=st.pieces[pi];if(!p||p.n==='F'||
  return!groupOf(G,s,pi).some(k=>st.pieces[k].lock>=G.round||st.pieces[k].dom>0)}
 function anyMove(G,s){return G.results.some((r,ri)=>G.seats[s].pieces.some((p,pi)=>!!preview(G,s,ri,pi))||has(G,s,'chaos')&&G.seats.some((x,o)=>o!==s&&!x.out&&!x.done&&x.pieces.some((p,pi)=>onBoard(p)&&!!preview(G,o,ri,pi))))}
 function toMove(G){G.phase='move';if(!anyMove(G,G.turn)){if(G.results.length)addLog(G,'쓸 수 있는 결과가 없어 넘어갑니다.');endTurn(G)}}
-function moveLen(G,s,r){let v=r.v;if(v<0)return v;if(has(G,s,'kingdh'))v++;if(has(G,s,'sciking'))v++;if(has(G,s,'catking'))v++;if(has(G,s,'songking'))v++;if(has(G,s,'comboking'))v++;if(has(G,s,'chain')&&G.chainN>=3)v+=2;if(has(G,s,'diet')&&G.seats[s].dietOn)v++;if(has(G,s,'darwin')&&(G.seats[s].evo||0)>=3)v++;if(G.seats[s].pieces.some(p=>p.t==='van'&&onBoard(p)))v++;if(G.dance===s)v*=2;return v}
+function moveLen(G,s,r){const v0=moveLen0(G,s,r);return v0>0&&(G.seats[s].cheat||0)>0?v0*2:v0}
+function moveLen0(G,s,r){let v=r.v;if(v<0)return v;if(has(G,s,'kingdh'))v++;if(has(G,s,'sciking'))v++;if(has(G,s,'catking'))v++;if(has(G,s,'songking'))v++;if(has(G,s,'comboking'))v++;if(has(G,s,'chain')&&G.chainN>=3)v+=2;if(has(G,s,'diet')&&G.seats[s].dietOn)v++;if(has(G,s,'darwin')&&(G.seats[s].evo||0)>=3)v++;if(G.seats[s].pieces.some(p=>p.t==='van'&&onBoard(p)))v++;if(G.dance===s)v*=2;return v}
 function preview(G,s,ri,pi){const r=G.results[ri];if(!r||!canUse(G,s,r,pi))return null;const p=G.seats[s].pieces[pi],g=groupOf(G,s,pi);
  let v=moveLen(G,s,r);if(p.n==='H'&&v>0&&has(G,s,'rabbit'))v++;{const cs=g.map(k=>G.seats[s].pieces[k].ch);if(v>0){if(cs.includes('K'))v=Math.min(v,2);else if(cs.includes('Q'))v++;else if(cs.includes('N')&&r.k==='도')v=3}}let path=v<0?[backOf(p)]:walk(p.n,v);
  const fi=path.indexOf('FIN');if(fi>=0&&g.some(k=>G.seats[s].pieces[k].t==='queen'))return null;
@@ -752,8 +754,7 @@ function useAug(G,s,id,t){if(s!==G.turn||!['throw','move'].includes(G.phase)||!h
  switch(id){
   case'dogs':G.results.push(mk('개','개 풀기'));break;
   case'newton':{let n=0;G.seats.forEach(x=>{if(x.out||x.done)return;x.pieces.forEach(p=>{if(onBoard(p)&&!p.box&&p.n!=='C'){p.n='C';p.prev=null;n++}})});if(!n)return false;fx(G,'kill','C',n);addLog(G,`🍎 ${st.name}: 만유인력! 판 위 말 ${n}개가 가운데 방으로 떨어졌습니다!`);break}
-  case'phone':{const o=G.seats[t.o];if(!o||t.o===s||o.out||o.done)return false;const n=sealAll(G,t.o,2);o.skip=Math.max(o.skip||0,1);addLog(G,`📱 ${st.name}: 선생님~ ${o.name} 폰 해요! → ${o.name}의 증강 ${n}개 2라운드 봉인 + 한 턴 쉼`);
-   if(rnd(G)<.3){const m=sealAll(G,s,1);addLog(G,`📱 앗… 선생님이 ${st.name}의 폰도 걷어갔습니다! 내 증강 ${m}개 1라운드 봉인`)}G.showN=(G.showN||0)+1;G.show={t:'phone',id:G.showN,who:st.name,to:o.name};break}
+  case'cheatday':{st.cheat=3;G.showN=(G.showN||0)+1;G.show={t:'cheatday',id:G.showN,who:st.name};addLog(G,`🍰 ${st.name}: 오늘은 치팅 데이!!! 내 차례 3번 동안 모든 결과 2배!`);break}
   case'sleep':{if(G.phase!=='throw'||G.turn!==s||G.turnRes.length)return false;if(rnd(G)<.2){st.dream=0;let k=frontK(G,s);if(k>=0)groupOf(G,s,k).forEach(i=>sendHome(G,s,i));addLog(G,`😴 ${st.name}: 자다가 선생님한테 걸렸습니다!! 꿈 게이지 0, 앞선 말 집으로.`)}else{st.dream=(st.dream||0)+1;addLog(G,`😴 ${st.name}: 쿨쿨… 수업 시간에 잡니다. 꿈 게이지 ${st.dream}/3`)}endAfter=true;break}
   case'reroll':{const ch=[];alive(G).forEach(o=>{if(o===s)return;const r=rerollOne(G,o);if(r)ch.push(`${G.seats[o].name} ${AUG[r[0]].name}→${AUG[r[1]].name}`)});const pool=AUGS.filter(a=>a.tag==='g'&&!st.aug.some(b=>b.id===a.id)&&a.id!=='reroll'&&a.id!=='gungame');const nw=pool.length?pool[Math.floor(rnd(G)*pool.length)].id:null;
    addLog(G,`🎲 ${st.name}: 리롤 간다!! ${ch.join(' · ')||'바뀐 증강 없음'}`);if(nw){addLog(G,`🎲 ${st.name}: 새 증강 「${AUG[nw].name}」 획득!`)}G.showN=(G.showN||0)+1;G.show={t:'reroll',id:G.showN,who:st.name,nw:nw?AUG[nw].name:''};
@@ -891,7 +892,7 @@ function aiActive(G,s){const st=G.seats[s];if(rnd(G)>.4)return null;
  const front=()=>{let k=-1,d=99;st.pieces.forEach((p,i)=>{if(onBoard(p)&&distFin(p.n)<d){d=distFin(p.n);k=i}});return k};
  for(const a of st.aug){if(a.off||usesLeft(G,s,a.id)<=0)continue;const f=front();
   switch(a.id){case'dogs':if(G.phase==='move')return{id:'dogs'};break;
-   case'phone':if(G.phase==='throw'){const o=others.slice().sort((a,b)=>G.seats[b].aug.length-G.seats[a].aug.length)[0];if(o!=null&&G.seats[o].aug.length>=2)return{id:'phone',t:{o}}}break;
+   case'cheatday':if(G.phase==='throw'&&!G.turnRes.length&&st.pieces.some(onBoard))return{id:'cheatday'};break;
    case'sleep':if(G.phase==='throw'&&!G.turnRes.length&&(st.dream||0)<3&&!st.pieces.some(onBoard)&&rnd(G)<.5)return{id:'sleep'};break;
    case'reroll':if(G.phase==='throw'&&G.round>=6)return{id:'reroll'};break;
    case'honey':if(G.phase==='throw'&&others.length>=1&&rnd(G)<.4)return{id:'honey'};break;
