@@ -826,7 +826,8 @@ function aiActive(G,s){const st=G.seats[s];if(rnd(G)>.4)return null;
    case'sniper':{if(G.phase!=='throw'||G.throws<1)break;let bn=null,bc=0;const cnt={};others.forEach(o=>G.seats[o].pieces.forEach(p=>{if(onBoard(p)){cnt[p.n]=(cnt[p.n]||0)+1;if(cnt[p.n]>bc){bc=cnt[p.n];bn=p.n}}}));if(bc>=2)return{id:'sniper',t:{n:bn}};break}
    case'baduk':{const mine=st.pieces.map((p,i)=>onBoard(p)?i:-1).filter(i=>i>=0);for(const i of mine)for(const j of mine){const A1=st.pieces[i].n,B1=st.pieces[j].n;if(A1===B1)continue;const l=LINES.find(x=>x.includes(A1)&&x.includes(B1));if(!l)continue;let x=l.indexOf(A1),y=l.indexOf(B1);if(x>y)[x,y]=[y,x];if(l.slice(x+1,y).some(nd=>others.some(o=>G.seats[o].pieces.some(p=>p.n===nd))))return{id:'baduk',t:{a:i,b:j}}}break}}}
  return null}
-function autoStep(G,s){if(G.gun)return false;
+function autoStep(G,s){const r=autoStep0(G,s);if(r)fixTurn(G);return r}
+function autoStep0(G,s){if(G.gun)return false;
  if(G.phase==='vote'){const V=G.vote;if(V&&V.voters.includes(s)&&V.votes[s]==null)return castVote(G,s,aiVote(G,s));return false}
  if(G.phase==='pick'){const st=G.seats[s];if(st.offers)return pickAug(G,s,aiPick(G,s));return false}
  if(G.seats[s]&&G.seats[s].ai&&godReady(G,s)&&rnd(G)<.35){const L=alive(G),f=o=>G.seats[o].pieces.filter(p=>p.n==='F'&&!p.gone).length;const lead=L.slice().sort((a,b)=>f(b)-f(a))[0],last=L.slice().sort((a,b)=>f(a)-f(b))[0];const r0=rnd(G);if(godAct(G,s,r0<.4?'gift':r0<.75?'bomb':'ice',r0<.4?last:lead))return true;G.seats[s].godR=G.round}
@@ -843,7 +844,9 @@ function godAct(G,s,k,o){if(!godReady(G,s))return false;const st=G.seats[s],ot=G
  else if(k==='bomb'){const kk=frontK(G,o);if(kk<0)return false;const to=pushBack(G,o,groupOf(G,o,kk),2);fx(G,'kill',to==='H'?'C':to,1);addLog(G,`💣 ${st.name}(${st.rank}등)의 방해: ${ot.name}의 가장 앞선 말이 2칸 뒤로!`)}
  else if(k==='ice'){if(!ot.pieces.some(onBoard))return false;ot.pieces.forEach(p=>{if(onBoard(p))p.lock=Math.max(p.lock||0,G.round+1)});addLog(G,`🧊 ${st.name}(${st.rank}등)의 얼음: ${ot.name}의 판 위 말이 다음 라운드까지 얼었습니다.`)}
  else return false;st.godR=G.round;G.ev++;return true}
-function apply(G,s,a){if(!a||G.phase==='over'||G.gun)return false;
+function apply(G,s,a){const r=apply0(G,s,a);if(r)fixTurn(G);return r}
+function fixTurn(G){for(let i=0;i<6&&G.phase!=='over'&&!G.gun&&(G.phase==='throw'||G.phase==='move');i++){const t=G.seats[G.turn];if(!t||!(t.out||t.done))break;endTurn(G)}}
+function apply0(G,s,a){if(!a||G.phase==='over'||G.gun)return false;
  if(a.t==='god')return godAct(G,s,a.k,a.o);
  if(a.t==='pick')return pickAug(G,s,a.id);
  if(a.t==='throw')return!!throwYut(G,s,a.k);
