@@ -532,7 +532,8 @@ function startGame(){const players=L.seats.map(s=>({name:s.name,ai:s.ai}));G=Y.n
 
 /* ---- 온라인 ---- */
 const PID=c=>'devilplan-yut-'+c;
-function snapshot(){return{app:'yut',code:P.code,t:'st',L:{started:L.started,seats:L.seats.map(s=>({name:s.name,ai:s.ai,dc:s.dc}))},G:G?{...G,seed:0}:null,tl:deadline?Math.max(0,deadline-Date.now()):0}}
+const tokH=t=>{let h=2166136261;for(const c of String(t))h=Math.imul(h^c.charCodeAt(0),16777619);return(h>>>0).toString(36)};
+function snapshot(){return{app:'yut',code:P.code,t:'st',L:{started:L.started,seats:L.seats.map(s=>({name:s.name,ai:s.ai,dc:s.dc,h:s.id==='host'?1:0,th:s.tok?tokH(s.tok):0}))},G:G?{...G,seed:0}:null,tl:deadline?Math.max(0,deadline-Date.now()):0}}
 function broadcast(){if(MODE!=='net'||!host)return;const base=snapshot();for(const id in conns){const c=conns[id];if(!c.open)continue;const you=L.seats.findIndex(s=>s.id===id);try{c.send(JSON.stringify({...base,you}))}catch(e){}}}
 setInterval(()=>{if(host&&MODE==='net')broadcast()},4000);
 const seen={};
@@ -546,9 +547,9 @@ function hostConn(c){c.on('open',()=>{const id=c.peer+':'+Math.random().toString
  c.on('data',d=>{let o;try{o=typeof d==='string'?JSON.parse(d):d}catch(e){return}if(!o||o.app!=='yut'||o.code!==P.code||conns[id]!==c)return;seen[id]=Date.now();
   let s=L.seats.findIndex(x=>x.id===id);
   if(o.t==='hi'){const tok=typeof o.tok==='string'?o.tok.slice(0,40):'',nm=typeof o.name==='string'&&o.name.trim().slice(0,12)||'참가자';
-   if(s<0){const back=tok?L.seats.findIndex(x=>x.tok===tok&&x.id!=='host'):-1;
+   if(s<0){const back=tok?L.seats.findIndex(x=>(x.tok===tok||x.th&&x.th===tokH(tok))&&x.id!=='host'):-1;
     if(back>=0){const old=L.seats[back].id;if(old&&old!==id&&conns[old]){try{conns[old].close()}catch(e){}delete conns[old]}L.seats[back].id=id;
-     if(L.seats[back].dc){L.seats[back].dc=false;L.seats[back].ai=false;if(G&&G.seats[back]){G.seats[back].ai=false;G.log.push(`${G.seats[back].name}이(가) 다시 들어왔습니다.`)}}s=back}
+     L.seats[back].tok=tok;if(L.seats[back].dc){L.seats[back].dc=false;L.seats[back].ai=false;if(G&&G.seats[back]){G.seats[back].ai=false;G.log.push(`${G.seats[back].name}이(가) 다시 들어왔습니다.`)}}s=back}
     else if(!L.started&&L.seats.length<4){L.seats.push({name:nm,ai:false,id,tok});s=L.seats.length-1}
     else return reject()}
    L.seats[s].name=nm;if(G&&G.seats[s])G.seats[s].name=nm;hostChange();return}
@@ -557,7 +558,7 @@ function hostConn(c){c.on('open',()=>{const id=c.peer+':'+Math.random().toString
   else if(o.t==='gi'&&G&&G.gun&&window.GUN)GUN.recv(s,o);
   else if(o.t==='say'&&typeof o.m==='string'){showSay(s,o.m.slice(0,60));for(const k in conns)if(k!==id&&conns[k].open)try{conns[k].send(JSON.stringify({app:'yut',code:P.code,t:'say',s,m:o.m.slice(0,60)}))}catch(e){}}});
  c.on('close',()=>{if(conns[id]!==c)return;dropSeat(id)})})}
-function guestData(o){if(!o||o.app!=='yut')return;
+function guestData(o){if(!o||o.app!=='yut')return;if(o.code===P.code)lastHostSeen=Date.now();
  if(o.full){killNet();MY=-1;$('mWait').classList.remove('on');$('mLobby').classList.add('on');$('lobbyMsg').textContent=o.started?'이미 게임이 진행 중인 방입니다.':'방이 가득 찼습니다. (4명)';return}
  if(o.code!==P.code)return;
  if(o.t==='say'){showSay(o.s,o.m);return}
@@ -584,9 +585,9 @@ function needName(){if($('nick').value.trim())return true;$('lobbyMsg').textCont
 const noNet=()=>typeof Peer==='undefined',NONET='온라인 연결 도구를 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.';
 $('bCreate').onclick=()=>{if(!needName())return;if(noNet()){$('lobbyMsg').textContent=NONET;return}saveName();logVisit('윷놀이 방 만들기',$('nick').value.trim());killNet();
  const code=String(Math.floor(1000+Math.random()*9000));$('lobbyMsg').textContent='방을 여는 중…';host=true;MODE='net';P={code,name:myName()};
- L={started:false,seats:[{name:P.name,ai:false,id:'host'}]};MY=0;G=null;
+ L={started:false,seats:[{name:P.name,ai:false,id:'host',tok:MYTOK}]};MY=0;G=null;
  peer=new Peer(PID(code));peer.on('open',()=>{$('lobbyMsg').textContent='';goWait(code)});peer.on('connection',hostConn);
- peer.on('error',e=>{if(e.type==='unavailable-id'){killNet();$('bCreate').onclick()}else $('lobbyMsg').textContent='연결 오류: '+e.type})};
+ peer.on('error',e=>{if(e.type==='unavailable-id'){if(L&&L.started&&G){joinRoom(P.code,true);return}killNet();$('bCreate').onclick()}else $('lobbyMsg').textContent='연결 오류: '+e.type})};
 $('bJoin').onclick=()=>{if(!needName())return;if(noNet()){$('lobbyMsg').textContent=NONET;return}
  const code=$('codeIn').value.trim();if(!/^\d{4}$/.test(code)){$('lobbyMsg').textContent='방 코드 4자리를 넣어 주세요.';return}
  saveName();logVisit('윷놀이 방 참가',$('nick').value.trim());joinRoom(code,false)};
@@ -605,6 +606,25 @@ function joinRoom(code,quiet){clearTimeout(joinT);killNet();MODE='net';host=fals
  peer.on('error',e=>{if(e.type==='peer-unavailable'){if(quiet){scheduleRejoin();return}say('그 코드의 방이 없습니다. 코드를 다시 확인해 주세요.');clearTimeout(joinT);if(MY<0)killNet();return}
   if(['network','server-error','socket-error','socket-closed'].includes(e.type)){say('인터넷 연결이 불안정합니다. 다시 시도합니다…');if(G)scheduleRejoin();return}
   say('연결 오류: '+e.type)})}
+/* ---- 방장이 나가면 남은 사람 중 한 명이 새 방장이 되어 게임을 이어감 ---- */
+let lastHostSeen=Date.now(),migrating=false;
+function hostCands(){if(!L||!L.seats)return[];return L.seats.map((x,i)=>i).filter(i=>{const x=L.seats[i];return x&&!x.ai&&!x.dc&&!x.h})}
+setInterval(()=>{if(MODE!=='net'||host||migrating||!P.code||!G||!L||!L.started||G.phase==='over'||MY<0)return;if(hconn&&hconn.open&&Date.now()-lastHostSeen<9000)return;
+ const c=hostCands(),r=c.indexOf(MY);if(r<0)return;if(Date.now()-lastHostSeen>9000+r*8000)becomeHost(r)},1000);
+function becomeHost(rank){migrating=true;clearTimeout(joinT);clearTimeout(rejoinT);try{hconn&&hconn.close()}catch(e){}hconn=null;try{peer&&peer.destroy()}catch(e){}peer=null;
+ let tries=0;const go=()=>{if(MODE!=='net'||host){migrating=false;return}tries++;$('yhint').textContent='방장이 나갔습니다. 내가 새 방장이 되어 게임을 이어갑니다…';
+  const pr=new Peer(PID(P.code));
+  let opened=false;pr.on('open',()=>{if(opened)return;opened=true;peer=pr;host=true;migrating=false;conns={};
+   const old=L.seats.findIndex(x=>x.h);if(old>=0&&old!==MY){L.seats[old].id=null;L.seats[old].dc=true;L.seats[old].ai=true;if(G.seats[old]){G.seats[old].ai=true;G.log.push(`👑 방장 ${G.seats[old].name}이(가) 나가서 악마가 대신 둡니다.`)}}
+   L.seats.forEach((x,i)=>{x.id=null;x.h=0});L.seats[MY].id='host';L.seats[MY].tok=MYTOK;G.seed=Math.floor(Math.random()*1e9);
+   G.log.push(`👑 ${G.seats[MY].name}이(가) 새 방장이 되었습니다. 게임을 이어갑니다!`);G.ev=(G.ev||0)+1;
+   if(window.GUN&&GUN.running())GUN.stop(true);
+   pr.on('connection',hostConn);pr.on('error',e=>{if(e.type==='unavailable-id'&&G&&L&&L.started){host=false;joinRoom(P.code,true)}});
+   deadline=0;$('yhint').textContent='👑 새 방장이 되었습니다. 다른 사람들이 다시 들어오는 중…';hostChange()});
+  pr.on('error',e=>{try{pr.destroy()}catch(x){}
+   if(e.type==='unavailable-id'){if(rank===0&&tries<30){setTimeout(go,2000);return}migrating=false;lastHostSeen=Date.now();joinRoom(P.code,true);return}
+   if(tries<30)setTimeout(go,2500);else{migrating=false;lastHostSeen=Date.now();joinRoom(P.code,true)}})};
+ go()}
 function scheduleRejoin(){clearTimeout(rejoinT);if(MODE!=='net'||host||!P.code)return;$('yhint').textContent='방장과 연결이 끊겼습니다. 다시 연결을 시도합니다…';if(!G)$('wGuest').textContent='연결이 끊겨 다시 연결하는 중…';rejoinT=setTimeout(()=>{if(hconn&&hconn.open)return;joinRoom(P.code,true)},2000)}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;if(!host&&hconn&&hconn.open)try{hconn.send(JSON.stringify({app:'yut',code:P.code,t:'ping'}))}catch(e){}if(MODE==='net'&&!host&&P.code&&MY>=0&&(!G||G.phase!=='over')&&!(hconn&&hconn.open))joinRoom(P.code,true)});
 document.querySelectorAll('.solo [data-ai]').forEach(b=>b.onclick=()=>{if(!needName())return;saveName();logVisit('윷놀이 혼자 연습',$('nick').value.trim());killNet();
