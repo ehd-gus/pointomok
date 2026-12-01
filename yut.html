@@ -477,7 +477,7 @@ body:has(#instBar:not(.hide)) .modal:not(#mInstall){padding-bottom:96px}body:has
  <li><b>순위제</b>: 한 명이 이겨도 판이 끝나지 않고, 남은 사람끼리 계속해서 2위·3위를 가립니다. 탈락하면 남은 가장 낮은 순위가 됩니다. 40라운드가 지나면 골인한 말 수로 정합니다.</li>
  <li><b>증강</b>은 한 판에 <b>3개</b>까지 얻습니다. <b>1라운드·6라운드·10라운드</b>가 시작될 때 3개 중 1개를 고릅니다. (라운드 = 모두가 한 번씩 턴을 도는 것)</li>
  <li><b>범용</b> 증강은 언제든 나올 수 있고, <b>시작 전용</b>은 1라운드, <b>중간 전용</b>은 6라운드, <b>마무리 전용</b>은 10라운드에만 나옵니다.</li>
- <li>🐷 <b>송현도 시너지</b>: 송현도 증강(롤체의 아픈 손가락·무거운 말·뒷공부의 신·다이어트 현도·훔쳐보기) <b>3개</b>를 모으면 <b>송현도의 왕</b>이 됩니다. 말이 전부 10kg 돼지로 변신하고 매 턴 윷을 직접 정하며 한 번 더 던집니다.</li>
+ <li>🐷 <b>송현도 시너지</b>: 송현도 증강(아픈 손가락·무거운 말·뒷공부의 신·다이어트 현도·훔쳐보기·영역전개·돼지왕·폰 압수·수업 시간 숙면·롤체 리롤) <b>3개</b>를 모으면 <b>송현도의 왕</b>이 됩니다. 말이 전부 10kg 돼지로 변신하고 매 턴 윷을 직접 정하며 한 번 더 던집니다.</li>
  <li>🐾 <b>고양이 시너지</b>: 고양이 계열 증강 <b>3개</b>를 모으면 <b>🐕 고양이의 왕</b>이 됩니다. 내 말이 모두 개냥이로 변해 상대 말을 학살합니다(즉시 판 위 상대 말 전멸·지나가는 칸도 잡아먹기·1칸 더·안 잡힘·턴마다 추가 던지기).</li>
  <li>'사용' 표시가 있는 증강은 내 턴에 버튼을 눌러 씁니다. 나머지는 자동으로 적용됩니다. 특별한 승리 조건이나 탈락이 있는 증강도 있습니다.</li>
  <li>내 턴은 40초, 증강 고르기는 25초입니다. 시간이 지나면 자동으로 진행됩니다.</li>
@@ -860,6 +860,8 @@ function showFx(G){if(!G)return;const sh=G.show;if(!window.__fxBoot){window.__fx
  else if(sh.t==='dwit'){popQ.push({c:'out',t:'🚨 걸렸다!',s:`${sh.who}: 뒷공부하다 선생님한테 들킴`});nextPop();return}
  else if(sh.t==='reset'){popQ.push({c:'out',t:'🔄 모두 리셋!',s:`${sh.who}: 증강·말·라운드가 처음으로`});nextPop();return}
  else if(sh.t==='catking'){popQ.push({c:'win',t:'🐕 시너지 완성!',s:`${sh.who} = 고양이의 왕 (개냥이 학살)`});nextPop();return}
+ else if(sh.t==='phone'){popQ.push({c:'out',t:'📱 폰 압수!',s:`${sh.who} → ${sh.to}: 증강 2라운드 봉인 + 한 턴 쉼`});nextPop();return}
+ else if(sh.t==='reroll'){popQ.push({c:'win',t:'🎲 리롤!',s:`${sh.who}: 모두의 증강 하나씩 바뀜${sh.nw?` · 새 증강 「${sh.nw}」`:''}`});nextPop();return}
  else if(sh.t==='honey'){popQ.push({c:'win',t:'🍯 허니콤보!',s:`${sh.who}: 모두 멈춰서 끝말잇기 시작`});nextPop();return}
  else if(sh.t==='honeyend'){popQ.push({c:'win',t:'🍯 끝말잇기 끝!',s:`1등 ${sh.win} 말 1개 골인 · 꼴등 ${sh.lose} 탈락`});nextPop();return}
  else if(sh.t==='comboking'){popQ.push({c:'win',t:'🔥 시너지 완성!',s:`${sh.who} = 콤보의 왕 (콤보 3개) · 콤보 폭발!`});nextPop();return}
