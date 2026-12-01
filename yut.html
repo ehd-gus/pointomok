@@ -496,6 +496,7 @@ body:has(#instBar:not(.hide)) .modal:not(#mInstall){padding-bottom:96px}body:has
 <script src="rooms.js"></script>
 <script src="yut-words.js"></script>
 <script src="yut-engine.js"></script>
+<script src="gungame.js"></script>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script src="net.js"></script>
 <script>
@@ -514,7 +515,7 @@ const PAGE_OPEN=()=>MODE==='net'&&host&&L&&!L.started;
 
 /* ---- 방장: 진행 ---- */
 function hostChange(){if(!host)return;broadcast();render();schedule()}
-function schedule(){clearTimeout(tickT);if(!G||G.phase==='over')return;
+function schedule(){clearTimeout(tickT);if(!G||G.phase==='over'||G.gun)return;
  if(G.phase==='pick'){const ai=G.seats.findIndex(s=>s.ai&&s.offers);if(ai>=0){tickT=setTimeout(()=>{Y.autoStep(G,ai);if(G.phase!=='pick')deadline=0;hostChange()},500);return}
   if(!deadline)deadline=Date.now()+PICK_MS;tickT=setTimeout(()=>{G.seats.forEach((s,i)=>{if(s.offers)Y.autoStep(G,i)});deadline=0;hostChange()},Math.max(0,deadline-Date.now()));return}
  if(G.phase==='vote'&&G.vote){const ai=G.vote.voters.find(o=>G.seats[o].ai&&G.vote.votes[o]==null);if(ai!=null){tickT=setTimeout(()=>{Y.autoStep(G,ai);hostChange()},700);return}
@@ -553,12 +554,14 @@ function hostConn(c){c.on('open',()=>{const id=c.peer+':'+Math.random().toString
    L.seats[s].name=nm;if(G&&G.seats[s])G.seats[s].name=nm;hostChange();return}
   if(s<0||o.t==='ping')return;
   if(o.t==='act'&&G)hostAct(s,o.a);
+  else if(o.t==='gi'&&G&&G.gun&&window.GUN)GUN.recv(s,o);
   else if(o.t==='say'&&typeof o.m==='string'){showSay(s,o.m.slice(0,60));for(const k in conns)if(k!==id&&conns[k].open)try{conns[k].send(JSON.stringify({app:'yut',code:P.code,t:'say',s,m:o.m.slice(0,60)}))}catch(e){}}});
  c.on('close',()=>{if(conns[id]!==c)return;dropSeat(id)})})}
 function guestData(o){if(!o||o.app!=='yut')return;
  if(o.full){killNet();MY=-1;$('mWait').classList.remove('on');$('mLobby').classList.add('on');$('lobbyMsg').textContent=o.started?'이미 게임이 진행 중인 방입니다.':'방이 가득 찼습니다. (4명)';return}
  if(o.code!==P.code)return;
  if(o.t==='say'){showSay(o.s,o.m);return}
+ if(o.t==='gs'){window.GUN&&GUN.recv(-1,o);return}
  if(o.t!=='st')return;if(isInt(o.you,0,3))MY=o.you;L=o.L;G=o.G;
  if(o.tl){deadline=0;tlLocal=Date.now()+o.tl}else tlLocal=0;
  if(G){['mWait','mLobby'].forEach(m=>$(m).classList.remove('on'));if(G.phase!=='over')$('mEnd').classList.remove('on')}else{$('mLobby').classList.remove('on');$('mWait').classList.add('on')}
@@ -826,7 +829,15 @@ function rankPops(G){if(!G)return;const syn=G.seats.map(x=>x.aug.filter(a=>Y.isC
  const cur=G.seats.map(x=>x.done?'d'+x.rank:x.out?'o':'');if(!rankSeen||rankSeen.length!==cur.length){rankSeen=cur;nextPop();return}
  G.seats.forEach((x,i)=>{if(cur[i]&&cur[i]!==rankSeen[i]){if(x.done)popQ.push({c:'win',t:`${['🥇','🥈','🥉','🏅'][Math.min(3,(x.rank||1)-1)]} ${x.rank}등: ${x.name}`,s:''});else popQ.push({c:'out',t:`💀 탈락: ${x.name}`,s:x.why||''})}});rankSeen=cur;nextPop()}
 function nextPop(){if(popOn||!popQ.length)return;popOn=true;const p=popQ.shift(),d=document.createElement('div');d.className='rankpop '+p.c;d.innerHTML=`${esc(p.t)}${p.s?`<small>${esc(p.s)}</small>`:''}`;document.body.appendChild(d);try{navigator.vibrate&&navigator.vibrate(p.c==='win'?[60,40,60]:120)}catch(e){}setTimeout(()=>{d.remove();popOn=false;nextPop()},2650)}
-function render(){
+let gunLoading=false;
+function gunSync(){if(!G||!window.GUN)return;const g=G.gun;
+ if(g&&!(GUN.running()&&GUN.id()===g.id)){if(!window.THREE){if(gunLoading)return;gunLoading=true;const sc=document.createElement('script');sc.src='lib/three.min.js';sc.onload=()=>{gunLoading=false;gunSync()};sc.onerror=()=>{gunLoading=false;flash('3D 화면을 불러오지 못했습니다. 새로고침 해주세요.')};document.head.appendChild(sc);return}
+  const isHost=MODE==='ai'||host,net=MODE==='net';
+  GUN.start({id:g.id,seed:g.seed,my:MY,isHost,ps:g.ps.map(s=>({s,name:G.seats[s].name,col:Y.COLORS[s],ctrl:s===MY?'me':!isHost?'remote':(MODE==='ai'||G.seats[s].ai)?'bot':'net'})),
+   send:!net?null:isHost?(o=>{const m=JSON.stringify({app:'yut',code:P.code,...o});for(const k in conns)if(conns[k].open)try{conns[k].send(m)}catch(e){}}):(o=>{if(hconn&&hconn.open)try{hconn.send(JSON.stringify({app:'yut',code:P.code,...o}))}catch(e){}}),
+   onEnd:order=>{if(!G||!G.gun||!(MODE==='ai'||host))return;if(Y.gunEnd(G,order))hostChange()}})}
+ else if(!g&&GUN.running())GUN.finish()}
+function render(){setTimeout(gunSync,0);
  if(L&&!L.started){$('vs').innerHTML=[0,1,2,3].map(i=>{const s=L.seats[i];return s?`<div class="seat${i===MY?' me':''}"><i class="ydot big" style="background:${Y.COLORS[i]}"></i><b>${esc(s.name)}</b><small>${Y.CNAMES[i]}${s.ai?' · 악마':i===MY?' · 나':''}${i===0?' · 방장':''}</small></div>`:`<div class="seat empty"><div class="ring"></div><b>빈자리</b><small>${Y.CNAMES[i]}</small></div>`}).join('');
   $('wHost').classList.toggle('hide',!host);$('wGuest').classList.toggle('hide',host);$('bStart').disabled=L.seats.length<2;$('bAddAi').disabled=L.seats.length>=4;$('bDelAi').disabled=!L.seats.some((s,i)=>i>0&&s.ai)}
  if(!G){$('yplO').innerHTML='';$('yplMe').innerHTML='';$('yres').innerHTML='';$('yaug').innerHTML='';$('banner').textContent='마법 윷놀이';$('ymeta').textContent='';drawBoard();return}
