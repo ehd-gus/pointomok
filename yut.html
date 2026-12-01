@@ -335,6 +335,17 @@ body:has(#instBar:not(.hide)) .modal:not(#mInstall){padding-bottom:96px}body:has
 .wbo-log{min-height:48px;text-align:center;font-size:15px;line-height:1.5;max-width:560px}.wbo-x{font-size:11px;opacity:.5}
 .wmean{margin:6px 0;padding:8px 10px;border-radius:10px;background:#ffffff10;font-size:14px;line-height:1.4}.wmean small{display:block;opacity:.75;font-size:12px}
 @media(prefers-reduced-motion:reduce){.wbo-p,.shk,.lunR,.lunL{animation:none!important;transform:none!important}}
+#domo{position:fixed;inset:0;z-index:900;background:radial-gradient(circle at 50% 40%,#2a1838fd,#0b0610ff);display:flex;align-items:center;justify-content:center;padding:10px;color:#fff}
+#domo .dbox{width:min(480px,100%);display:flex;flex-direction:column;gap:8px}#domo h3{margin:0;text-align:center;font-size:18px}#domo h3 small{opacity:.7;font-size:12px}
+#domo .dturn{margin:0;text-align:center;font-weight:800;color:#ffd36a;min-height:1.4em}
+#domo .dg{display:grid;gap:3px;aspect-ratio:1;background:#3a2a4a;padding:4px;border-radius:12px;box-shadow:0 0 40px #8a4bff55}
+#domo .dc{position:relative;background:#e9dcc2;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:clamp(18px,6.5vw,30px);aspect-ratio:1}
+#domo .dc.dk{background:#8b6a4c}#domo .dc.mv{box-shadow:inset 0 0 0 3px #3fe07a;cursor:pointer}#domo .dc.mv:after{content:'';width:22%;height:22%;border-radius:50%;background:#3fe07acc}
+#domo .dc.atk{box-shadow:inset 0 0 0 3px #ff4a4a;cursor:pointer;animation:datk .8s infinite}@keyframes datk{50%{box-shadow:inset 0 0 0 5px #ff4a4a}}
+#domo .dc.cur{outline:3px solid #ffd36a;outline-offset:-2px}#domo .dc.hit{animation:dhit .5s}@keyframes dhit{30%{transform:scale(1.15) rotate(6deg)}}
+#domo .da{filter:drop-shadow(0 0 4px var(--c)) drop-shadow(0 0 2px var(--c))}#domo .dh{position:absolute;bottom:0;left:0;right:0;font-size:9px;font-style:normal;text-align:center;color:#ff4a6a;line-height:1}
+#domo .dl{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}#domo .dp{padding:4px 9px;border-radius:9px;background:#ffffff14;border:2px solid var(--c);font-size:13px;font-weight:700}#domo .dp.on{background:#ffd36a33}#domo .dp.ko{opacity:.4}
+#domo .dtip{margin:0;text-align:center;font-size:11px;opacity:.7}
 .pcards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .pcard{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 8px;border:1px solid var(--line2);border-radius:12px;background:#1b1415;color:var(--ink);font:inherit;cursor:pointer;text-align:center}
 .pcard:hover{border-color:var(--gold);background:#231919}.pcard .pc-i{font-size:34px}.pcard b{font-family:var(--serif);font-size:16px}.pcard span{font-size:12px;color:var(--dim);line-height:1.45}.pcard em{font-style:normal;font-size:11px;color:var(--gold)}
@@ -516,7 +527,11 @@ const PAGE_OPEN=()=>MODE==='net'&&host&&L&&!L.started;
 
 /* ---- 방장: 진행 ---- */
 function hostChange(){if(!host)return;broadcast();render();schedule()}
+let lastDomKey='';
 function schedule(){clearTimeout(tickT);if(!G||G.phase==='over'||G.gun)return;
+ if(G.dom){const cs=Y.domTurn(G),k=G.dom.id+':'+G.dom.cur+':'+G.dom.round;if(k!==lastDomKey){lastDomKey=k;deadline=0}const st=G.seats[cs];
+  if(st&&st.ai){tickT=setTimeout(()=>{Y.autoStep(G,cs);hostChange()},800);return}
+  if(!deadline)deadline=Date.now()+15000;tickT=setTimeout(()=>{if(G.dom&&Y.domTurn(G)===cs)Y.autoStep(G,cs);deadline=0;hostChange()},Math.max(0,deadline-Date.now()));return}
  if(G.phase==='pick'){const ai=G.seats.findIndex(s=>s.ai&&s.offers);if(ai>=0){tickT=setTimeout(()=>{Y.autoStep(G,ai);if(G.phase!=='pick')deadline=0;hostChange()},500);return}
   if(!deadline)deadline=Date.now()+PICK_MS;tickT=setTimeout(()=>{G.seats.forEach((s,i)=>{if(s.offers)Y.autoStep(G,i)});deadline=0;hostChange()},Math.max(0,deadline-Date.now()));return}
  if(G.phase==='vote'&&G.vote){const ai=G.vote.voters.find(o=>G.seats[o].ai&&G.vote.votes[o]==null);if(ai!=null){tickT=setTimeout(()=>{Y.autoStep(G,ai);hostChange()},700);return}
@@ -832,6 +847,8 @@ function showFx(G){if(!G)return;const sh=G.show;if(!window.__fxBoot){window.__fx
  else if(sh.t==='dwit'){popQ.push({c:'out',t:'🚨 걸렸다!',s:`${sh.who}: 뒷공부하다 선생님한테 들킴`});nextPop();return}
  else if(sh.t==='reset'){popQ.push({c:'out',t:'🔄 모두 리셋!',s:`${sh.who}: 증강·말·라운드가 처음으로`});nextPop();return}
  else if(sh.t==='catking'){popQ.push({c:'win',t:'🐕 시너지 완성!',s:`${sh.who} = 고양이의 왕 (개냥이 학살)`});nextPop();return}
+ else if(sh.t==='sdomain'){popQ.push({c:'win',t:'🌀 영역전개!',s:`${sh.who}: 모두 동물로 변해 체스판에서 싸웁니다`});nextPop();return}
+ else if(sh.t==='domend'){popQ.push({c:'win',t:'🌀 영역 붕괴',s:`승자 ${sh.an} ${sh.who} · 앞선 말 5칸 전진`});nextPop();return}
  else if(sh.t==='songking'){popQ.push({c:'win',t:'🐷 시너지 완성!',s:`${sh.who} = 송현도의 왕 (송현도 3개)`});nextPop();return}
  else if(sh.t==='sciking'){popQ.push({c:'win',t:'🫸 시너지 완성!',s:`${sh.who} = 과학의 왕 장풍 (과학자 3명)`});nextPop();return}
  else if(sh.t==='king'){popQ.push({c:'win',t:'👑 시너지 완성!',s:`${sh.who} = 윤리의 왕 김동현 (사상가 3명)`});nextPop();return}
@@ -863,7 +880,17 @@ function gunSync(){if(!G||!window.GUN)return;const g=G.gun;
    send:!net?null:isHost?(o=>{const m=JSON.stringify({app:'yut',code:P.code,...o});for(const k in conns)if(conns[k].open)try{conns[k].send(m)}catch(e){}}):(o=>{if(hconn&&hconn.open)try{hconn.send(JSON.stringify({app:'yut',code:P.code,...o}))}catch(e){}}),
    onEnd:order=>{if(!G||!G.gun||!(MODE==='ai'||host))return;if(Y.gunEnd(G,order))hostChange()}})}
  else if(!g&&GUN.running())GUN.finish()}
-function render(){setTimeout(gunSync,0);
+function domRender(){let el=document.getElementById('domo');const D=G&&G.dom;if(!D){if(el)el.remove();return}
+ if(!el){el=document.createElement('div');el.id='domo';document.body.appendChild(el);el.addEventListener('click',e=>{const c=e.target.closest('[data-dx]');if(!c||!G||!G.dom)return;act({t:'dom',x:+c.dataset.dx,y:+c.dataset.dy})})}
+ const cs=Y.domTurn(G),mine=cs===MY,ms=mine?Y.domMoves(G,MY):[],N=Y.DOMN;let cells='';
+ for(let y=0;y<N;y++)for(let x=0;x<N;x++){const rock=D.rocks.some(r=>r[0]===x&&r[1]===y);let who=null;for(const k in D.a){const a=D.a[k];if(a.hp>0&&a.x===x&&a.y===y)who=+k}
+  const m=ms.find(v=>v[0]===x&&v[1]===y),a=who!=null?D.a[who]:null,last=D.last&&D.last.x===x&&D.last.y===y;
+  cells+=`<div class="dc${(x+y)%2?' dk':''}${m?(m[2]?' atk':' mv'):''}${who===cs?' cur':''}${last&&D.last.hit?' hit':''}" ${m?`data-dx="${x}" data-dy="${y}"`:''}>${rock?'🪨':a?`<span class="da" style="--c:${Y.COLORS[who]}">${Y.DANI[a.an].i}</span><i class="dh">${'❤'.repeat(a.hp)}</i>`:''}</div>`}
+ const list=D.ord.map(o=>{const a=D.a[o];return`<span class="dp${o===cs?' on':''}${a.hp<=0?' ko':''}" style="--c:${Y.COLORS[o]}">${Y.DANI[a.an].i} ${esc(G.seats[o].name)} ${a.hp>0?'❤'.repeat(a.hp):'💀'}</span>`}).join('');
+ const tl=deadline||tlLocal?Math.max(0,Math.ceil(((deadline||tlLocal)-Date.now())/1000)):0;
+ const html=`<div class="dbox"><h3>🌀 송현도 영역전개 · 동물 체스 <small>${D.round}/14라운드</small></h3><p class="dturn">${mine?'🎮 내 차례! 초록 칸으로 이동, 빨간 칸은 공격':`${Y.DANI[D.a[cs].an].i} ${esc(G.seats[cs].name)}의 차례…`}</p><div class="dg" style="grid-template-columns:repeat(${N},1fr)">${cells}</div><div class="dl">${list}</div><p class="dtip">끝까지 남은 동물이 승리 · 승자 앞선 말 5칸 전진, 나머지 앞선 말 집으로</p></div>`;
+ if(el.__h!==html){el.__h=html;el.innerHTML=html}}
+function render(){setTimeout(gunSync,0);setTimeout(domRender,0);
  if(L&&!L.started){$('vs').innerHTML=[0,1,2,3].map(i=>{const s=L.seats[i];return s?`<div class="seat${i===MY?' me':''}"><i class="ydot big" style="background:${Y.COLORS[i]}"></i><b>${esc(s.name)}</b><small>${Y.CNAMES[i]}${s.ai?' · 악마':i===MY?' · 나':''}${i===0?' · 방장':''}</small></div>`:`<div class="seat empty"><div class="ring"></div><b>빈자리</b><small>${Y.CNAMES[i]}</small></div>`}).join('');
   $('wHost').classList.toggle('hide',!host);$('wGuest').classList.toggle('hide',host);$('bStart').disabled=L.seats.length<2;$('bAddAi').disabled=L.seats.length>=4;$('bDelAi').disabled=!L.seats.some((s,i)=>i>0&&s.ai)}
  if(!G){$('yplO').innerHTML='';$('yplMe').innerHTML='';$('yres').innerHTML='';$('yaug').innerHTML='';$('banner').textContent='마법 윷놀이';$('ymeta').textContent='';drawBoard();return}
