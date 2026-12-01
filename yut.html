@@ -827,6 +827,7 @@ function showFx(G){if(!G)return;const sh=G.show;if(!window.__fxBoot){window.__fx
   sh.r.forEach((v,i)=>setTimeout(()=>{const el=ov.querySelector('#rl'+i);if(!el)return;el.classList.remove('spinning');el.querySelector('.strip').innerHTML=`<span>${SY[v]}</span>`;try{navigator.vibrate&&navigator.vibrate(25)}catch(e){}},700+i*450));
   setTimeout(()=>{const r=ov.querySelector('#fxres');if(!r)return;r.textContent=sh.res;r.classList.add('on');if(!/꽝/.test(sh.res))ov.querySelector('.slotm').classList.add('win')},700+3*450+150);setTimeout(close,3600)}
  else if(sh.t==='wbattle'){wordBattleFx(sh);return}
+ else if(sh.t==='deathnote'){popQ.push({c:'out',t:'📓 데스노트!',s:`${sh.who}: 훔쳐보다 걸려 판 가운데에 1턴 동안 갇힘`});nextPop();return}
  else if(sh.t==='dwit'){popQ.push({c:'out',t:'🚨 걸렸다!',s:`${sh.who}: 뒷공부하다 선생님한테 들킴`});nextPop();return}
  else if(sh.t==='reset'){popQ.push({c:'out',t:'🔄 모두 리셋!',s:`${sh.who}: 증강·말·라운드가 처음으로`});nextPop();return}
  else if(sh.t==='catking'){popQ.push({c:'win',t:'🐕 시너지 완성!',s:`${sh.who} = 고양이의 왕 (개냥이 학살)`});nextPop();return}
@@ -886,6 +887,7 @@ function render(){setTimeout(gunSync,0);
    const state=a.off?`🐈 착각으로 고양이 (${a.until}라운드에 돌아옴)`:A.perTurn?'턴마다 사용':A.use?`남은 횟수 ${left}/${A.use}`:'자동 적용';
    return`<div class="yab sm${a.off?' off':''}${Y.isCat(a)?' catf':''}"><span class="yab-i">${a.off?'🐈':A.icon}</span><div class="yab-b"><b>${esc(A.name)}</b><p>${esc(A.d)}</p><small>${state}</small></div></div>`}).join(''):'<p class="yab-none">아직 능력이 없습니다.</p>'}</details>`}).join(''))}
  if(!target)$('yhint').textContent=p!=='over'&&me&&(me.done||me.out)?(me.out?'탈락했습니다. 남은 사람의 순위가 정해질 때까지 지켜보세요.':`${me.rank}위 확정! 남은 사람의 순위가 정해질 때까지 지켜보세요.`):p==='pick'?'':mine?(p==='throw'?(G.results.length?'한 번 더 던질 수 있어요!':'윷 던지기를 누르세요.'):'결과를 고르고 움직일 말(판 위 말이나 새 말 내기)을 누르세요. 점선 원이 도착할 곳이에요.'):p==='over'?(G.winWhy||''):`${cur.name}의 차례를 기다리는 중…`;
+ if(!target&&me&&G.phase==='throw'&&G.turn===MY&&me.peek&&me.aug.some(a=>a.id==='peek'))$('yhint').textContent='👀 훔쳐보기: 다음 윷은 「'+me.peek[0]+'」 · '+$('yhint').textContent;
  $('log').innerHTML=G.log.slice().reverse().map(t=>`<li>${esc(t)}</li>`).join('');
  if(G.lastThrow&&G.lastThrow.id!==lastThrowId){lastThrowId=G.lastThrow.id;const t=G.lastThrow,e=$('ythrow');e.innerHTML=`<div class="yt-sticks">${sticks(t.k,t.sticks||4,t.fl)}</div><b>${t.k}</b>${t.extra?'<small>한 번 더!</small>':''}`;e.classList.remove('on');void e.offsetWidth;e.classList.add('on')}
  const st=me;if(p==='pick'&&st&&st.offers){const forced=Y.catForced(G,MY);$('pickT').textContent=`${G.pickRound}라운드 증강을 고르세요`;$('pickS').textContent=`3개 중 1개 · ${G.pickRound===1?'시작':G.pickRound===6?'중간':'마무리'} 전용 증강도 나옵니다${forced?' · 🐈 고양이를 꼭 골라야 합니다!':''}`;
