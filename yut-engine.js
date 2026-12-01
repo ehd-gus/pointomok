@@ -151,6 +151,7 @@ const AUGS=[
  {id:'kitten',tag:'g',icon:'🐈',name:'냥줍 입양',d:'1회: 상대 한 명에게 길고양이 말을 입양시킵니다! 그 사람은 말이 하나 늘어나서 고양이 말까지 골인해야 이길 수 있습니다. (고양이 계열)',use:1,tg:'opp'},
  {id:'bully',tag:'g',icon:'😼',name:'냥아치',d:'1회: 상대 한 명을 집사로 삼습니다. 3라운드 동안 그 사람이 던져서 나온 도·개는 간식으로 상납되어 내 것이 됩니다(그 사람은 못 씀). (고양이 계열)',use:1,tg:'opp'},
  {id:'catgift',tag:'g',icon:'🎀',name:'고양이 대소동',d:'1회: 모든 상대에게 고양이를 한 마리씩 선물합니다! 받은 사람은 고양이 증강이 하나 생깁니다. 조심: 고양이 계열이 3개 모이면 그 사람이 이깁니다. (고양이 계열)',use:1},
+ {id:'gungame',tag:'g',icon:'🔫',name:'총게임',d:'4인 게임 전용! 얻는 즉시 윷놀이를 멈추고 아직 게임 중인 모든 플레이어가 🤠 체스 카우보이가 되어 직접 조작하는 총싸움(FPS)을 시작합니다. 마지막까지 살아남은 순서대로 최종 순위가 결정되고 게임이 끝납니다.'},
  {id:'diet',tag:'g',icon:'🍗',name:'다이어트 현도: 하겠냐',d:'"오늘부터 다이어트!" 내 턴이 시작될 때마다 다이어트에 도전합니다. 🥗 성공(20%): 판 위 내 말이 모두 3kg 빠지고 이번 턴 모든 결과 1칸 더! 🍗 실패(80%) "하겠냐?": 야식을 먹고 판 위 내 말이 모두 2kg 찝니다. (5kg 넘으면 잡혀도 튕겨내고, 10kg면 돼지로 변신해 능력을 얻습니다)'},
  {id:'songhd',tag:'g',icon:'🤕',name:'송현도: 롤체의 아픈 손가락',d:'롤체만 하면 손가락이 아파요… 💔 연패 보너스: 라운드가 끝날 때 내가 꼴찌(골인한 말이 가장 적음)면 연패 스택 +1, 내 턴이 시작될 때 스택에 따라 보상(1 도 · 2 개 · 3 걸 · 4 이상 윷)을 받습니다. 꼴찌를 벗어나면 스택 초기화. 🤕 아픈 손가락: 윷을 던질 때 15% 확률로 손가락이 미끄러져 빽도가 나옵니다. 👑 천세혁(롤체의 왕)이 판에 있으면 롤체 친구 버프로 연패 스택이 2배로 쌓입니다.'},
  {id:'jty',tag:'g',icon:'💥',name:'전태연: 호남제일고 폭파',d:'1회: 호남제일고가 폭파됩니다! 가운데 방과 그 주변 칸이 터져서 거기 있던 상대 말은 모두 집으로. 그 자리에서 기간제 교사 3명(👨‍🏫)의 반란이 시작됩니다: 라운드마다 교사들이 가장 가까운 상대 말을 향해 2칸씩 쫓아가 잡고, 교사 칸에 멈춘 상대 말도 잡힙니다. 기간제라서 4라운드 뒤 계약 만료로 사라집니다.',use:1},
@@ -283,6 +284,8 @@ function wordSubmit(G,s,seq){const st=G.seats[s];if(!G.words||st.out||st.done||G
  addLog(G,`⚔️ 단어 배틀! ${bt.A.name}「${bt.A.w}」${W1.ws.length>1?`(걸어둔 ${W1.ws.length}개 중 최강)`:''} vs ${bt.B.name}「${bt.B.w}」 — 🤖 AI 심판: ${bt.line}`);
  const ls=G.seats[bt.L.s];ls.letters=[];addLog(G,`🔤 ${ls.name}: 패배… 카드를 모두 잃고 다시 모읍니다.`);
  win(G,bt.W.s,`🔤 단어콤보: 「${bt.W.w.toUpperCase()}」로 단어 배틀 승리!`);if(G.phase!=='over'&&G.turn===s&&(st.done||st.out))endTurn(G);G.ev++;return true}
+function gunEnd(G,order){if(!G.gun||!Array.isArray(order))return false;const ps=G.gun.ps;const seen=new Set();const ord=order.filter(s=>ps.includes(s)&&!seen.has(s)&&seen.add(s));ps.forEach(s=>{if(!seen.has(s))ord.push(s)});G.gun=null;
+ ord.forEach((s,i)=>{if(G.phase!=='over')win(G,s,`🔫 총게임 ${i+1}위`)});addLog(G,`🔫 총게임 결과: ${ord.map((s,i)=>`${i+1}위 ${G.seats[s].name}`).join(', ')}`);G.ev++;return true}
 function wordCancel(G,s,i){const st=G.seats[s],wt=G.words&&G.words.wait;if(!wt||wt.s!==s||G.phase==='over'||!Number.isInteger(i)||!wt.ws[i])return false;const w=wt.ws.splice(i,1)[0];st.letters=(st.letters||[]).concat([...w]);if(!wt.ws.length)G.words.wait=null;addLog(G,`🔤 ${st.name}: 제출 취소 — 알파벳 ${w.length}장을 돌려받았습니다.`);G.ev++;return true}
 const AIW=new Map();
 function aiWord(L){const key=L.slice().sort().join('');if(AIW.has(key))return AIW.get(key);const W=wordSet();let best=null,bp=0;if(W){const cnt={};for(const c of L)cnt[c]=(cnt[c]||0)+1;
@@ -337,10 +340,10 @@ function nunchiEnd(G){const N=G.nunchi;N.on=false;N.done=true;const cnt={};for(c
   ks.forEach(k=>{const p=bs.pieces[k];p.n='F';p.prev=null});if(ks.length){fx(G,'fin','o0',ks.length);addLog(G,`👀 ${bs.name}: 눈치싸움 성공! 말 ${ks.length}개 골인!`)}boardWins(G)}}
 const PHILO=['kant','aristo','renemy','general','becca','bentham','hobbes','locke','mencius','laozi','mozi','thoreau','rawls','singer'];
 const SCI=['newton','tesla','curie','heis','darwin','einstein','galileo','edison','pasteur','faraday','wegener','turing','fleming','pavlov'];
-const RECENT=new Set(['diet','words','allreset','dwit','kant','aristo','renemy','general','becca','bentham','hobbes','locke','mencius','laozi','mozi','thoreau','rawls','singer','chess','sumin','tft','songhd','jty','songkg','palm','newton','tesla','curie','heis','darwin','einstein','galileo','edison','pasteur','faraday','wegener','turing','fleming','pavlov','laser','liquid','schrod','cup','zoomies','fish','kitten','bully','catgift']);// 최근 추가 증강: 선택지에 3배 잘 나옴
+const RECENT=new Set(['gungame','diet','words','allreset','dwit','kant','aristo','renemy','general','becca','bentham','hobbes','locke','mencius','laozi','mozi','thoreau','rawls','singer','chess','sumin','tft','songhd','jty','songkg','palm','newton','tesla','curie','heis','darwin','einstein','galileo','edison','pasteur','faraday','wegener','turing','fleming','pavlov','laser','liquid','schrod','cup','zoomies','fish','kitten','bully','catgift']);// 최근 추가 증강: 선택지에 3배 잘 나옴
 function offersFor(G,s,tag){const st=G.seats[s],own=new Set(st.aug.map(a=>a.id));
  const EXC=[['dogae','modo','overflow']],bad=new Set();EXC.forEach(gp=>{if(gp.some(x=>own.has(x)))gp.forEach(x=>bad.add(x))});
- const pool=AUGS.filter(a=>(a.tag==='g'||a.tag===tag)&&!own.has(a.id)&&!bad.has(a.id)&&!(st.redoUsed&&a.id==='redo')&&!(a.id==='words'&&G.combo)&&!(a.id==='combo'&&G.words)&&!(a.id==='allreset'&&G.resetDone)&&!(a.id==='bronze'&&(G.seats.length<3||G.ranks[2]!=null))).map(a=>a.id);
+ const pool=AUGS.filter(a=>(a.tag==='g'||a.tag===tag)&&!own.has(a.id)&&!bad.has(a.id)&&!(st.redoUsed&&a.id==='redo')&&!(a.id==='gungame'&&(G.seats.length<4||alive(G).length<2||G.gun))&&!(a.id==='words'&&G.combo)&&!(a.id==='combo'&&G.words)&&!(a.id==='allreset'&&G.resetDone)&&!(a.id==='bronze'&&(G.seats.length<3||G.ranks[2]!=null))).map(a=>a.id);
  const W=id=>RECENT.has(id)?3:1;const off=[];while(off.length<3&&pool.length){let tot=pool.reduce((a,id)=>a+W(id),0),pk=rnd(G)*tot,ix=0;for(;ix<pool.length-1;ix++){pk-=W(pool[ix]);if(pk<0)break}const x=pool.splice(ix,1)[0];off.push(x);const gp=EXC.find(g=>g.includes(x));if(gp)for(let i=pool.length-1;i>=0;i--)if(gp.includes(pool[i]))pool.splice(i,1)}return off}
 function catForced(G,s){const st=G.seats[s];return!!(st.offers&&st.offers.includes('cat')&&(has(G,s,'cat_me')||G.seats.some((x,i)=>has(G,i,'cat_all'))))}
 function pickAug(G,s,id){const st=G.seats[s];if(G.phase!=='pick'||!st.offers||!st.offers.includes(id))return false;
@@ -354,6 +357,7 @@ function gain(G,s,id){const st=G.seats[s],A=AUG[id];st.aug.push({id});addLog(G,`
  switch(id){
   case'poop':{const k=freeNode(G);if(k)G.poop[k]=s;break}
   case'overflow':st.sticks=6;break;
+  case'gungame':{if(!G.gun&&alive(G).length>=2){G.gunN=(G.gunN||0)+1;G.gun={id:G.gunN,ps:alive(G),by:s,seed:Math.floor(rnd(G)*1e9)};G.seats.forEach(x=>{x.offers=null});G.showN=(G.showN||0)+1;G.show={t:'gun',id:G.showN,who:st.name};addLog(G,`🔫 ${st.name}: 총게임 시작!!! 윷놀이를 멈추고 체스 카우보이 총싸움으로 최종 순위를 정합니다.`)}break}
   case'words':{if(!G.words){const cells={};NODES.forEach(n=>{if(n!=='o0')cells[n]=letterCard(G)});G.words={cells,wait:null};G.seats.forEach(x=>{x.letters=x.letters||[]});addLog(G,'🔤 단어콤보! 모든 칸에 알파벳 카드가 생겼습니다. 단어를 만들어 제출하세요!')}break}
   case'combo':{if(!G.combo){const cells={};NODES.forEach(n=>{if(n!=='o0')cells[n]=comboCard(G)});G.combo={target:12+Math.floor(rnd(G)*37),cells};comboEq(G);G.seats.forEach(x=>{x.cards=x.cards||[]});addLog(G,`🧮 위치콤보! 모든 칸에 카드가 생겼습니다. 목표 숫자: ${G.combo.target}`)}
    break}
@@ -822,7 +826,7 @@ function aiActive(G,s){const st=G.seats[s];if(rnd(G)>.4)return null;
    case'sniper':{if(G.phase!=='throw'||G.throws<1)break;let bn=null,bc=0;const cnt={};others.forEach(o=>G.seats[o].pieces.forEach(p=>{if(onBoard(p)){cnt[p.n]=(cnt[p.n]||0)+1;if(cnt[p.n]>bc){bc=cnt[p.n];bn=p.n}}}));if(bc>=2)return{id:'sniper',t:{n:bn}};break}
    case'baduk':{const mine=st.pieces.map((p,i)=>onBoard(p)?i:-1).filter(i=>i>=0);for(const i of mine)for(const j of mine){const A1=st.pieces[i].n,B1=st.pieces[j].n;if(A1===B1)continue;const l=LINES.find(x=>x.includes(A1)&&x.includes(B1));if(!l)continue;let x=l.indexOf(A1),y=l.indexOf(B1);if(x>y)[x,y]=[y,x];if(l.slice(x+1,y).some(nd=>others.some(o=>G.seats[o].pieces.some(p=>p.n===nd))))return{id:'baduk',t:{a:i,b:j}}}break}}}
  return null}
-function autoStep(G,s){
+function autoStep(G,s){if(G.gun)return false;
  if(G.phase==='vote'){const V=G.vote;if(V&&V.voters.includes(s)&&V.votes[s]==null)return castVote(G,s,aiVote(G,s));return false}
  if(G.phase==='pick'){const st=G.seats[s];if(st.offers)return pickAug(G,s,aiPick(G,s));return false}
  if(G.seats[s]&&G.seats[s].ai&&godReady(G,s)&&rnd(G)<.35){const L=alive(G),f=o=>G.seats[o].pieces.filter(p=>p.n==='F'&&!p.gone).length;const lead=L.slice().sort((a,b)=>f(b)-f(a))[0],last=L.slice().sort((a,b)=>f(a)-f(b))[0];const r0=rnd(G);if(godAct(G,s,r0<.4?'gift':r0<.75?'bomb':'ice',r0<.4?last:lead))return true;G.seats[s].godR=G.round}
@@ -839,7 +843,7 @@ function godAct(G,s,k,o){if(!godReady(G,s))return false;const st=G.seats[s],ot=G
  else if(k==='bomb'){const kk=frontK(G,o);if(kk<0)return false;const to=pushBack(G,o,groupOf(G,o,kk),2);fx(G,'kill',to==='H'?'C':to,1);addLog(G,`💣 ${st.name}(${st.rank}등)의 방해: ${ot.name}의 가장 앞선 말이 2칸 뒤로!`)}
  else if(k==='ice'){if(!ot.pieces.some(onBoard))return false;ot.pieces.forEach(p=>{if(onBoard(p))p.lock=Math.max(p.lock||0,G.round+1)});addLog(G,`🧊 ${st.name}(${st.rank}등)의 얼음: ${ot.name}의 판 위 말이 다음 라운드까지 얼었습니다.`)}
  else return false;st.godR=G.round;G.ev++;return true}
-function apply(G,s,a){if(!a||G.phase==='over')return false;
+function apply(G,s,a){if(!a||G.phase==='over'||G.gun)return false;
  if(a.t==='god')return godAct(G,s,a.k,a.o);
  if(a.t==='pick')return pickAug(G,s,a.id);
  if(a.t==='throw')return!!throwYut(G,s,a.k);
@@ -851,7 +855,7 @@ function apply(G,s,a){if(!a||G.phase==='over')return false;
  if(a.t==='wcancel')return wordCancel(G,s,a.i);
  if(a.t==='po')return poMove(G,s,a.pi,a.n);
  return false}
-const API0={HALF,FOLDS,foldNode,CATS,isCat,PIECES,PICK_ROUNDS,COLORS,CNAMES,POS,NODES,LINES,AUGS,AUG,TYPEICON,KINDS,FLATS,BYFLATS,step,walk,backOf,distFin,newGame,pickAug,poTargets,comboEval,isWord,wordType,WTN,throwYut,movePiece,useAug,usesLeft,preview,canUse,groupOf,apply,autoStep,endTurn,godReady,has,catForced,onBoard};
+const API0={HALF,FOLDS,foldNode,CATS,isCat,PIECES,PICK_ROUNDS,COLORS,CNAMES,POS,NODES,LINES,AUGS,AUG,TYPEICON,KINDS,FLATS,BYFLATS,step,walk,backOf,distFin,newGame,pickAug,poTargets,comboEval,gunEnd,isWord,wordType,WTN,throwYut,movePiece,useAug,usesLeft,preview,canUse,groupOf,apply,autoStep,endTurn,godReady,has,catForced,onBoard};
 const API={};for(const k in API0){const f=API0[k];API[k]=typeof f==='function'?function(G){if(G&&G.seats)FG=G;return f.apply(null,arguments)}:f}
 API.setGame=G=>{FG=G};
 if(typeof module!=='undefined')module.exports=API;else root.YUT=API;
