@@ -595,21 +595,21 @@ let joinT=null,rejoinT=null;
 function joinRoom(code,quiet){clearTimeout(joinT);killNet();MODE='net';host=false;P={code,name:myName()};if(!quiet){G=null;L=null;MY=-1}
  const say=t=>{if(quiet)$('yhint').textContent=t;else $('lobbyMsg').textContent=t};say(quiet?'방장에게 다시 연결하는 중…':'방에 연결하는 중…');
  let attempt=0,opened=false;peer=new Peer();
- const tryConnect=()=>{attempt++;if(attempt>1)say(`연결이 늦어 다시 시도합니다 (${attempt}/4)…`);
+ const tryConnect=()=>{attempt++;if(attempt>1)say(`연결이 늦어 다시 시도합니다 (${attempt}/6)…`);
   const c=peer.connect(PID(code),{reliable:true});hconn=c;
   c.on('open',()=>{if(hconn!==c)return;opened=true;clearTimeout(joinT);if(!quiet)$('lobbyMsg').textContent='';if(!G)goWait(code);else $('yhint').textContent='다시 연결되었습니다.';
    try{c.send(JSON.stringify({app:'yut',code,t:'hi',name:P.name,tok:MYTOK}))}catch(e){}try{localStorage.setItem('yut-last',JSON.stringify({code,at:Date.now()}))}catch(e){}});
   c.on('data',d=>{if(hconn!==c)return;let o;try{o=typeof d==='string'?JSON.parse(d):d}catch(e){return}guestData(o)});
   c.on('close',()=>{if(hconn!==c)return;hconn=null;if(!G||G.phase!=='over')scheduleRejoin()});
-  clearTimeout(joinT);joinT=setTimeout(()=>{if(opened||hconn!==c)return;try{c.close()}catch(e){}if(attempt<4)tryConnect();else{say('연결이 안 됩니다. 방장 화면이 켜져 있는지, 인터넷(와이파이/데이터)을 확인하고 다시 참가를 눌러 주세요.');if(!quiet&&MY<0)killNet();else scheduleRejoin()}},7000)};
- peer.on('open',tryConnect);
+  clearTimeout(joinT);joinT=setTimeout(()=>{if(opened||hconn!==c)return;try{c.close()}catch(e){}if(attempt<6)tryConnect();else{say('연결이 안 됩니다. 방장 화면이 켜져 있는지, 인터넷(와이파이/데이터)을 확인하고 다시 참가를 눌러 주세요.');if(!quiet&&MY<0)killNet();else scheduleRejoin()}},attempt<3?9000:12000)};
+ peer.on('open',()=>(window.NET_READY||Promise.resolve()).then(()=>{if(hconn&&hconn.open)return;tryConnect()}));
  peer.on('error',e=>{if(e.type==='peer-unavailable'){if(quiet){scheduleRejoin();return}say('그 코드의 방이 없습니다. 코드를 다시 확인해 주세요.');clearTimeout(joinT);if(MY<0)killNet();return}
   if(['network','server-error','socket-error','socket-closed'].includes(e.type)){say('인터넷 연결이 불안정합니다. 다시 시도합니다…');if(G)scheduleRejoin();return}
   say('연결 오류: '+e.type)})}
 /* ---- 방장이 나가면 남은 사람 중 한 명이 새 방장이 되어 게임을 이어감 ---- */
 let lastHostSeen=Date.now(),migrating=false;
 function hostCands(){if(!L||!L.seats)return[];return L.seats.map((x,i)=>i).filter(i=>{const x=L.seats[i];return x&&!x.ai&&!x.dc&&!x.h})}
-setInterval(()=>{if(MODE!=='net'||host||migrating||!P.code||!G||!L||!L.started||G.phase==='over'||MY<0)return;if(hconn&&hconn.open&&Date.now()-lastHostSeen<9000)return;
+setInterval(()=>{if(MODE!=='net'||host||migrating||!P.code||!G||!L||!L.started||G.phase==='over'||MY<0)return;if(hconn&&hconn.open)return;
  const c=hostCands(),r=c.indexOf(MY);if(r<0)return;if(Date.now()-lastHostSeen>9000+r*8000)becomeHost(r)},1000);
 function becomeHost(rank){migrating=true;clearTimeout(joinT);clearTimeout(rejoinT);try{hconn&&hconn.close()}catch(e){}hconn=null;try{peer&&peer.destroy()}catch(e){}peer=null;
  let tries=0;const go=()=>{if(MODE!=='net'||host){migrating=false;return}tries++;$('yhint').textContent='방장이 나갔습니다. 내가 새 방장이 되어 게임을 이어갑니다…';
@@ -622,9 +622,10 @@ function becomeHost(rank){migrating=true;clearTimeout(joinT);clearTimeout(rejoin
    pr.on('connection',hostConn);pr.on('error',e=>{if(e.type==='unavailable-id'&&G&&L&&L.started){host=false;joinRoom(P.code,true)}});
    deadline=0;$('yhint').textContent='👑 새 방장이 되었습니다. 다른 사람들이 다시 들어오는 중…';hostChange()});
   pr.on('error',e=>{try{pr.destroy()}catch(x){}
-   if(e.type==='unavailable-id'){if(rank===0&&tries<30){setTimeout(go,2000);return}migrating=false;lastHostSeen=Date.now();joinRoom(P.code,true);return}
+   if(e.type==='unavailable-id'){migrating=false;lastHostSeen=Date.now()-4000;joinRoom(P.code,true);return}
    if(tries<30)setTimeout(go,2500);else{migrating=false;lastHostSeen=Date.now();joinRoom(P.code,true)}})};
  go()}
+setInterval(()=>{if(MODE==='net'&&!host&&P.code&&hconn&&hconn.open&&G&&G.phase!=='over'&&Date.now()-lastHostSeen>13000){const c=hconn;hconn=null;try{c.close()}catch(e){}scheduleRejoin()}},2000);
 function scheduleRejoin(){clearTimeout(rejoinT);if(MODE!=='net'||host||!P.code)return;$('yhint').textContent='방장과 연결이 끊겼습니다. 다시 연결을 시도합니다…';if(!G)$('wGuest').textContent='연결이 끊겨 다시 연결하는 중…';rejoinT=setTimeout(()=>{if(hconn&&hconn.open)return;joinRoom(P.code,true)},2000)}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;if(!host&&hconn&&hconn.open)try{hconn.send(JSON.stringify({app:'yut',code:P.code,t:'ping'}))}catch(e){}if(MODE==='net'&&!host&&P.code&&MY>=0&&(!G||G.phase!=='over')&&!(hconn&&hconn.open))joinRoom(P.code,true)});
 document.querySelectorAll('.solo [data-ai]').forEach(b=>b.onclick=()=>{if(!needName())return;saveName();logVisit('윷놀이 혼자 연습',$('nick').value.trim());killNet();
