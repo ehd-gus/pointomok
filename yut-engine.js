@@ -151,6 +151,8 @@ const AUGS=[
  {id:'kitten',tag:'g',icon:'🐈',name:'냥줍 입양',d:'1회: 상대 한 명에게 길고양이 말을 입양시킵니다! 그 사람은 말이 하나 늘어나서 고양이 말까지 골인해야 이길 수 있습니다. (고양이 계열)',use:1,tg:'opp'},
  {id:'bully',tag:'g',icon:'😼',name:'냥아치',d:'1회: 상대 한 명을 집사로 삼습니다. 3라운드 동안 그 사람이 던져서 나온 도·개는 간식으로 상납되어 내 것이 됩니다(그 사람은 못 씀). (고양이 계열)',use:1,tg:'opp'},
  {id:'catgift',tag:'g',icon:'🎀',name:'고양이 대소동',d:'1회: 모든 상대에게 고양이를 한 마리씩 선물합니다! 받은 사람은 고양이 증강이 하나 생깁니다. 조심: 고양이 계열이 3개 모이면 그 사람이 이깁니다. (고양이 계열)',use:1},
+ {id:'raiddragon',tag:'g',icon:'🐉',name:'레이드: 드래곤',use:1,d:'1회: 하늘에서 🐉 드래곤이 내려옵니다! 윷놀이를 멈추고 아직 게임 중인 모두가 🤠 카우보이가 되어 힘을 합쳐 싸우는 3D 레이드(120초). 드래곤은 체력이 엄청 많고 불덩이를 뿜고 땅을 찍습니다. 성공하면 모두 앞선 말 3칸 전진 + 피해량 1등(MVP) 말 1개 즉시 골인, 실패하면 모두 앞선 말이 집으로.'},
+ {id:'raiddevil',tag:'g',icon:'😈',name:'레이드: 수석 악마',use:1,d:'1회: 데블데블의 진짜 보스 😈 수석 악마 강림! 모두 🤠 카우보이가 되어 힘을 합쳐 싸우는 3D 레이드(120초). 수석 악마는 보라색 마탄을 빠르게 쏘고 멀리 있으면 순간이동해서 다가옵니다. 성공하면 모두 앞선 말 3칸 전진 + MVP 말 1개 즉시 골인, 실패하면 모두 앞선 말이 집으로.'},
  {id:'hotbomb',tag:'g',icon:'🧨',name:'폭탄 돌리기',use:1,tg:'opp',d:'1회: 고른 상대에게 💣 폭탄을 넘기며 폭탄 돌리기 시작! 폭탄은 누구의 차례든 차례가 시작될 때마다 심지가 줄어들고(남은 길이는 아무도 모름, 4~9), 터지는 순간 들고 있던 사람의 판 위 말이 전부 집으로 가고 한 턴 쉽니다. 폭탄을 든 사람은 자기 차례에 한 번 다른 사람에게 넘길 수 있습니다. 차례가 먼 사람에게 넘기는 게 전략!'},
  {id:'honey',tag:'g',icon:'🍯',name:'허니콤보',use:1,d:'1회: 내 차례에 사용하면 모두 그 자리에 멈춰서 끝말잇기를 합니다! 차례마다 15초 안에 앞 단어의 끝 글자로 시작하는 2글자 이상 명사를 입력(두음법칙 가능·같은 단어 금지). 못 이으면 탈락, 마지막 1명까지. 꼴등(가장 먼저 탈락)은 게임에서 탈락, 1등은 말 1개가 즉시 골인합니다.'},
  {id:'slot',tag:'g',icon:'🎰',name:'슬롯콤보',d:'지속: 내 윷 결과가 슬롯머신 릴처럼 3칸씩 쌓입니다. 같은 결과 3연속이면 💰잭팟: 앞선 말 즉시 골인! 도→개→걸 / 개→걸→윷 / 걸→윷→모 순서로 나오면 🎰스트레이트: 한 번 더 던지기. 콤보가 터지면 릴이 비워집니다.'},
@@ -363,6 +365,13 @@ function bombTick(G){const B=G.bomb;if(!B)return;let h=B.h;if(G.seats[h].out||G.
  B.fuse--;if(B.fuse>0)return;const st=G.seats[h];let n=0;st.pieces.forEach((p,k)=>{if(onBoard(p)){fx(G,'kill',p.n,1);sendHome(G,h,k);n++}});st.skip=Math.max(st.skip||0,1);G.bomb=null;
  G.showN=(G.showN||0)+1;G.show={t:'bombboom',id:G.showN,who:st.name,n};addLog(G,`💥💣 쾅!!! 폭탄이 ${st.name}의 손에서 터졌습니다! 판 위 말 ${n}개 집으로 + 한 턴 쉼`)}
 function gunEnd(G,order){if(!G.gun||!Array.isArray(order))return false;
+ if(G.gun.mode==='raid'){const ps=G.gun.ps,nm=G.gun.bossName;G.gun=null;G.showN=(G.showN||0)+1;const fail=order[0]===99;
+  const mv=fail?-1:order.find(o=>ps.includes(o));
+  if(fail){ps.forEach(o=>{if(G.seats[o].out||G.seats[o].done)return;const k=frontK(G,o);if(k>=0)groupOf(G,o,k).forEach(i=>sendHome(G,o,i))});G.show={t:'raidend',id:G.showN,ok:0,boss:nm};addLog(G,`💀 레이드 실패… ${nm}이(가) 살아남았습니다. 모두 앞선 말이 집으로!`)}
+  else{G.show={t:'raidend',id:G.showN,ok:1,boss:nm,mvp:G.seats[mv].name};addLog(G,`🏆 레이드 성공!!! ${nm} 격파! 모두 앞선 말 3칸 전진, MVP ${G.seats[mv].name} 말 1개 골인!`);
+   ps.forEach(o=>{const x=G.seats[o];if(x.out||x.done||G.phase==='over')return;const k=frontK(G,o);if(k>=0){const g=groupOf(G,o,k),t0=G.throws,r0=G.results.slice();doMove(G,o,g,walk(x.pieces[g[0]].n,3),false);G.throws=t0;G.results=r0}});
+   const x=G.seats[mv];if(G.phase!=='over'&&!x.done&&!x.out){let k=frontK(G,mv);if(k<0)k=x.pieces.findIndex(p=>p.n==='H');if(k>=0){const p=x.pieces[k];p.n='F';p.prev=null;delete p.lock;finished(G,mv,[k])}}}
+  G.ev++;return true}
  if(G.gun.mode==='boss'){const b=G.gun.boss,st=G.seats[b],bw=order[0]===b;G.gun=null;G.showN=(G.showN||0)+1;
   if(bw){const ks=st.pieces.map((p,k)=>k).filter(k=>st.pieces[k].n!=='F').sort((x,y)=>(onBoard(st.pieces[y])?1:0)-(onBoard(st.pieces[x])?1:0)||distFin(st.pieces[x].n)-distFin(st.pieces[y].n)).slice(0,2);
    G.show={t:'pigend',id:G.showN,win:1,who:st.name};addLog(G,`🐗 돼지왕 ${st.name} 승리!!! 말 ${ks.length}개가 즉시 골인합니다.`);ks.forEach(k=>{const p=st.pieces[k];p.n='F';p.prev=null;delete p.lock});if(ks.length)finished(G,b,ks)}
@@ -425,7 +434,7 @@ const PHILO=['kant','aristo','renemy','general','becca','bentham','hobbes','lock
 const COMBOS=['combo','words','honey','slot','hitcombo','chain'];
 const SONG=['songhd','songkg','dwit','diet','peek','songdom','pigking','cheatday','sleep','reroll'];
 const SCI=['newton','tesla','curie','heis','darwin','einstein','galileo','edison','pasteur','faraday','wegener','turing','fleming','pavlov'];
-const RECENT=new Set(['hotbomb','cheatday','sleep','reroll','honey','slot','hitcombo','chain','pigking','songdom','peek','gungame','diet','words','allreset','dwit','kant','aristo','renemy','general','becca','bentham','hobbes','locke','mencius','laozi','mozi','thoreau','rawls','singer','chess','sumin','tft','songhd','jty','songkg','palm','newton','tesla','curie','heis','darwin','einstein','galileo','edison','pasteur','faraday','wegener','turing','fleming','pavlov','laser','liquid','schrod','cup','zoomies','fish','kitten','bully','catgift']);// 최근 추가 증강: 선택지에 3배 잘 나옴
+const RECENT=new Set(['raiddragon','raiddevil','hotbomb','cheatday','sleep','reroll','honey','slot','hitcombo','chain','pigking','songdom','peek','gungame','diet','words','allreset','dwit','kant','aristo','renemy','general','becca','bentham','hobbes','locke','mencius','laozi','mozi','thoreau','rawls','singer','chess','sumin','tft','songhd','jty','songkg','palm','newton','tesla','curie','heis','darwin','einstein','galileo','edison','pasteur','faraday','wegener','turing','fleming','pavlov','laser','liquid','schrod','cup','zoomies','fish','kitten','bully','catgift']);// 최근 추가 증강: 선택지에 3배 잘 나옴
 function offersFor(G,s,tag){const st=G.seats[s],own=new Set(st.aug.map(a=>a.id));
  const EXC=[['dogae','modo','overflow']],bad=new Set();EXC.forEach(gp=>{if(gp.some(x=>own.has(x)))gp.forEach(x=>bad.add(x))});
  const pool=AUGS.filter(a=>(a.tag==='g'||a.tag===tag)&&!own.has(a.id)&&!bad.has(a.id)&&!(st.redoUsed&&a.id==='redo')&&!(a.id==='gungame'&&(G.seats.length<4||alive(G).length<2||G.gun))&&!(a.id==='words'&&G.combo)&&!(a.id==='combo'&&G.words)&&!(a.id==='allreset'&&G.resetDone)&&!(a.id==='bronze'&&(G.seats.length<3||G.ranks[2]!=null))).map(a=>a.id);
@@ -765,6 +774,7 @@ function useAug(G,s,id,t){if(s!==G.turn||!['throw','move'].includes(G.phase)||!h
   case'reroll':{const ch=[];alive(G).forEach(o=>{if(o===s)return;const r=rerollOne(G,o);if(r)ch.push(`${G.seats[o].name} ${AUG[r[0]].name}→${AUG[r[1]].name}`)});const pool=AUGS.filter(a=>a.tag==='g'&&!st.aug.some(b=>b.id===a.id)&&a.id!=='reroll'&&a.id!=='gungame');const nw=pool.length?pool[Math.floor(rnd(G)*pool.length)].id:null;
    addLog(G,`🎲 ${st.name}: 리롤 간다!! ${ch.join(' · ')||'바뀐 증강 없음'}`);if(nw){addLog(G,`🎲 ${st.name}: 새 증강 「${AUG[nw].name}」 획득!`)}G.showN=(G.showN||0)+1;G.show={t:'reroll',id:G.showN,who:st.name,nw:nw?AUG[nw].name:''};
    if(rnd(G)<.25){const r=rerollOne(G,s);if(r)addLog(G,`📉 ${st.name}: 티어 강등… 내 「${AUG[r[0]].name}」이(가) 「${AUG[r[1]].name}」(으)로 바뀌었습니다.`)}if(nw)gain(G,s,nw);break}
+  case'raiddragon':case'raiddevil':{if(G.dom||G.gun||G.wc||G.phase!=='throw'||G.turn!==s)return false;const ps=alive(G);const dv=id==='raiddevil';G.gunN=(G.gunN||0)+1;G.gun={id:G.gunN,ps,by:s,seed:Math.floor(rnd(G)*1e9),mode:'raid',boss:99,bossKind:dv?'devil':'dragon',bossName:dv?'수석 악마':'드래곤'};G.showN=(G.showN||0)+1;G.show={t:'raid',id:G.showN,who:st.name,boss:G.gun.bossName,ic:dv?'😈':'🐉'};addLog(G,`${dv?'😈':'🐉'} ${st.name}: 레이드 시작!!! ${G.gun.bossName}을(를) 모두 힘을 합쳐 쓰러뜨리세요!`);break}
   case'hotbomb':{const o=G.seats[t.o];if(G.bomb||!o||t.o===s||o.out||o.done)return false;G.bomb={h:t.o,fuse:4+Math.floor(rnd(G)*6),by:s,pk:''};G.showN=(G.showN||0)+1;G.show={t:'bomb',id:G.showN,who:st.name,to:o.name};addLog(G,`🧨 ${st.name}: 폭탄 돌리기 시작!!! 💣 폭탄이 ${o.name}에게 갔습니다. 심지는 아무도 모릅니다…`);break}
   case'honey':{if(G.dom||G.gun||G.wc||G.phase!=='throw'||G.turn!==s)return false;if(!honeyStart(G,s))return false;break}
   case'pigking':{if(G.dom||G.gun||G.phase!=='throw'||G.turn!==s)return false;const ps=alive(G);if(ps.length<2)return false;G.gunN=(G.gunN||0)+1;G.gun={id:G.gunN,ps,by:s,seed:Math.floor(rnd(G)*1e9),mode:'boss',boss:s};G.showN=(G.showN||0)+1;G.show={t:'pigking',id:G.showN,who:st.name};addLog(G,`🐗 ${st.name}: 돼지왕 강림!!! 나머지는 카우보이가 되어 돼지왕을 물리쳐야 합니다!`);break}
@@ -902,6 +912,7 @@ function aiActive(G,s){const st=G.seats[s];if(rnd(G)>.4)return null;
    case'cheatday':if(G.phase==='throw'&&!G.turnRes.length&&st.pieces.some(onBoard))return{id:'cheatday'};break;
    case'sleep':if(G.phase==='throw'&&!G.turnRes.length&&(st.dream||0)<3&&!st.pieces.some(onBoard)&&rnd(G)<.5)return{id:'sleep'};break;
    case'reroll':if(G.phase==='throw'&&G.round>=6)return{id:'reroll'};break;
+   case'raiddragon':case'raiddevil':if(G.phase==='throw'&&!G.gun&&rnd(G)<.25)return{id:a.id};break;
    case'hotbomb':if(G.phase==='throw'&&!G.bomb&&others.length){const o=others[Math.floor(rnd(G)*others.length)];return{id:'hotbomb',t:{o}}}break;
    case'honey':if(G.phase==='throw'&&others.length>=1&&rnd(G)<.4)return{id:'honey'};break;
    case'pigking':if(G.phase==='throw'&&others.length>=1&&rnd(G)<.3)return{id:'pigking'};break;
