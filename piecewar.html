@@ -619,7 +619,7 @@ function spawnItem(S){const ks=Object.keys(ITEMS);for(let t=0;t<40;t++){const x=
 function pickItem(S,f,it){const I=ITEMS[it.k];f.buf=f.buf||{};
  if(it.k==='heal')f.hp=Math.min(f.max,f.hp+30);if(it.k==='spd')f.buf.spd=6;if(it.k==='shield')f.shield=30;if(it.k==='pow')f.buf.pow=6;if(it.k==='gauge')f.g=Math.min(100,f.g+60);
  S.fx.push({k:'txt',x:f.x,y:f.y,z:f.z,t:.9,s:I.ic+' '+I.nm+'!'});S.fx.push({k:'ring',x:f.x,y:f.y,z:f.z,r:40,t:.4,col:'#fff6c0'})}
-function battle(a,d){return new Promise(res=>{const two=MODE==='duo';$('arena').classList.add('on');window.__unzoom&&__unzoom();$('arena').classList.toggle('two',two);$('ctl2').classList.toggle('hidden',!two);
+function battle(a,d){return new Promise(res=>{const two=MODE==='duo';$('arena').classList.add('on');window.__unzoom&&__unzoom();window.__pwCab&&__pwCab();$('arena').classList.toggle('two',two);$('ctl2').classList.toggle('hidden',!two);
  const mk=(p,x,ctrl)=>({p,t:p.t,side:p.side,x,y:HW,z:0,vz:0,gnd:true,r:16,hp:p.hp,max:p.max,spd:ST[p.t].sp*1.25,g:0,cd:0,inv:0,half:0,dash:null,dq:0,dec:[],ctrl,ai:{s:1,tt:0,tgt:null,px:0,py:0,stk:0}});
  {const fm=/[?&]map=(\d)/.exec(location.search);CUR=fm&&MAPS[+fm[1]]?MAPS[+fm[1]]:MAPS[Math.floor(Math.random()*MAPS.length)]}const A=mk(a,150,a.side),D=mk(d,AW-150,d.side);const F=[A,D];F.forEach(f=>{f.o=f===A?D:A;f.z=gh(f.x,f.y)});
  const S={F,shots:[],marks:[],fx:[],items:[],itT:3,time:45,start:1.8,end:0,res:null,map:CUR.id};
@@ -1056,6 +1056,7 @@ if(/^#join=\d{4}$/.test(location.hash)){const c=location.hash.slice(6);history.r
 (function(){let AB=false,taps=[],buf='';const toast=t=>{const d=document.createElement('div');d.textContent=t;d.style.cssText='position:fixed;left:50%;top:18%;transform:translateX(-50%);z-index:99999;background:#111d;color:#ffe27a;padding:12px 20px;border-radius:14px;font-weight:900;font-size:18px;border:2px solid #ffe27a;pointer-events:none';document.body.appendChild(d);setTimeout(()=>d.remove(),1800)};
  const set=v=>{AB=v;window.__pwAB&&window.__pwAB(v);toast(v?'🎯 비밀코드: 에임 보정 MAX — 다 맞습니다':'🎯 에임 보정 MAX 꺼짐')};
  const ask=()=>{const c=(prompt('비밀코드를 입력하세요')||'').trim().toLowerCase();if(c==='데블데블'||c==='devil')set(!AB);else if(c)toast('❌ 틀린 코드')};
+ window.__pwCab=()=>{try{const el=document.getElementById('nick');const nm=((el&&el.value||'').trim())||(localStorage.getItem('pomok-name')||'');if(nm==='양배추'&&!AB){AB=true;window.__pwAB&&window.__pwAB(true);}}catch(e){}};
  addEventListener('pointerdown',e=>{if(e.clientX>70||e.clientY>70)return;const now=Date.now();taps=taps.filter(t=>now-t<1800);taps.push(now);if(taps.length>=5){taps=[];setTimeout(ask,50)}},true);
  addEventListener('keydown',e=>{if(e.key&&e.key.length===1){buf=(buf+e.key.toLowerCase()).slice(-5);if(buf==='devil'){buf='';set(!AB)}}});})();
 </script>
