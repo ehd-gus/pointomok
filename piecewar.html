@@ -690,7 +690,7 @@ function aiCtl(S,f,dt){const o=f.o;const A=f.ai;A.tt-=dt;if(A.tt<=0){A.tt=.8+Mat
 function hackHit(S,o,by,code){if(!o||o.hp<=0||S.res)return;
  if(code==='frz'){o.hstun=Math.max(o.hstun||0,.75);o.dash=null;}
  else if(code==='slow'){o.hslow=Math.max(o.hslow||0,4.5);}
- else if(code==='dis'){o.hdis=Math.max(o.hdis||0,3.2);if(o.am!=null&&o.am>0)o.am=Math.max(0,o.am-2);}
+ else if(code==='dis'){o.hdis=Math.max(o.hdis||0,1);if(o.am!=null&&o.am>0)o.am=Math.max(0,o.am-2);}
  else if(code==='rev'){o.hdrift=Math.max(o.hdrift||0,4.5);}
  else if(code==='drain'){o.hslip=1;}
 }
