@@ -67,6 +67,8 @@ a.back{color:var(--dim);text-decoration:none;font-size:22px;padding:2px 6px}
 .tile.card{background:#153a33;border-color:#2fd1a0}
 .tile.warp{background:#3a2a4a;border-color:#b98cff}
 .tile.aug{background:#4a3f16;border-color:#e9c46a}
+.tile.gold{background:#1e4a2e;border-color:#4be37a}
+.tile.shop{background:#15324a;border-color:#5fe3d1}
 .tile.hot{animation:hot .5s ease}
 @keyframes hot{0%{box-shadow:0 0 0 0 #fff8}100%{box-shadow:0 0 0 10px #fff0}}
 .tok{position:absolute;width:38%;height:38%;border-radius:50%;border:2px solid #0008;transition:transform .14s;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:900;color:#0009}
@@ -124,6 +126,7 @@ a.back{color:var(--dim);text-decoration:none;font-size:22px;padding:2px 6px}
  <div class="players" id="players"></div>
  <div id="boardWrap"><div id="board"></div></div>
  <div class="ctrl">
+  <div id="itembar" style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-bottom:6px"></div>
   <div id="hint">먼저 증강을 고르세요</div>
   <div id="die">🎲</div>
   <button class="btn g" id="rollBtn" style="font-size:17px;padding:12px 30px">주사위 굴리기</button>
@@ -192,7 +195,7 @@ $('startBtn').onclick=()=>{
  const players=rows.map((r,i)=>({
   name:(r.querySelector('input[type=text]')||r.querySelector('input')).value.trim()||('플레이어 '+(i+1)),
   ai:r.querySelector('input[type=checkbox]').checked,
-  col:COLORS[i],pos:0,aug:[],skip:0,ins:0,extra:0,done:0,rank:0,gamerUse:0
+  col:COLORS[i],pos:0,aug:[],skip:0,ins:0,extra:0,done:0,rank:0,gamerUse:0,gold:0,items:{slow:0,dbl:0,bomb:0,boost:0},_dbl:0
  }));
  startGame(players);
 };
@@ -204,7 +207,9 @@ function genBoard(len){
  const plan=[];
  const add=(type,count,extra)=>{for(let i=0;i<count;i++)plan.push(Object.assign({type},extra&&extra()))};
  add('mini',Math.round(len*0.22));
- add('card',Math.round(len*0.14));
+ add('card',Math.round(len*0.10));
+ add('gold',Math.round(len*0.13));
+ add('shop',Math.max(2,Math.round(len*0.08)));
  add('bust',Math.round(len*0.10));
  add('back',Math.round(len*0.10),()=>({n:1+rnd(3)}));
  add('fwd',Math.round(len*0.10),()=>({n:1+rnd(3)}));
@@ -255,7 +260,7 @@ function renderBoard(){
  }
  drawTokens();
 }
-function tileIcon(t){return {start:'🚩',goal:'🏁',empty:'',back:'⬇️',fwd:'⬆️',bust:'💥',mini:'🎮',card:'🃏',warp:'🌀',aug:'✨'}[t.type]||'';}
+function tileIcon(t){return {start:'🚩',goal:'🏁',empty:'',back:'⬇️',fwd:'⬆️',bust:'💥',mini:'🎮',card:'🃏',warp:'🌀',aug:'✨',gold:'🟢',shop:'🛒'}[t.type]||'';}
 function tileLabel(t){
  if(t.type==='back')return `<span style="font-size:9px">뒤로${t.n}</span>`;
  if(t.type==='fwd')return `<span style="font-size:9px">앞으로${t.n}</span>`;
@@ -264,10 +269,13 @@ function tileLabel(t){
  if(t.type==='card')return `<span style="font-size:9px">카드</span>`;
  if(t.type==='warp')return `<span style="font-size:9px">워프</span>`;
  if(t.type==='aug')return `<span style="font-size:9px">증강</span>`;
+ if(t.type==='gold')return `<span style="font-size:9px">G</span>`;
+ if(t.type==='shop')return `<span style="font-size:9px">상점</span>`;
  return '';
 }
 function drawTokens(){
- document.querySelectorAll('.tok').forEach(e=>e.remove());
+ document.querySelectorAll('.tok,.bombm').forEach(e=>e.remove());
+ if(G.bombs)G.bombs.forEach(b=>{const el=G.cellEls[b.tile];if(el){const m=document.createElement('div');m.className='bombm';m.textContent='💣';m.style.cssText='position:absolute;right:2px;bottom:1px;font-size:11px;z-index:3';el.appendChild(m);}});
  const byTile={};
  G.players.forEach((p,i)=>{(byTile[p.pos]=byTile[p.pos]||[]).push(i)});
  Object.keys(byTile).forEach(pos=>{
@@ -291,10 +299,12 @@ function drawPlayers(){
   const el=document.createElement('div');
   el.className='pchip'+(i===G.turn&&G.phase!=='over'?' turn':'')+(p.done?' done':'');
   const augs=p.aug.map(a=>a.ic).join('')||'';
-  el.innerHTML=`<span class="pc" style="background:${p.col}"></span><b>${esc(p.name)}${p.ai?' 🤖':''}</b><small>${p.done?('🏁 '+p.rank+'등'):(p.pos+'칸')}${p.ins?' · 🛡️'+p.ins:''}${p.skip?' · 💤':''}</small><div class="augs">${augs}</div>`;
+  const items=itemIcons(p);el.innerHTML=`<span class="pc" style="background:${p.col}"></span><b>${esc(p.name)}${p.ai?' 🤖':''}</b><small>${p.done?('🏁 '+p.rank+'등'):(p.pos+'칸')} · 💰${p.gold}${p.ins?' · 🛡️'+p.ins:''}${p.skip?' · 💤':''}</small><div class="augs">${augs}${items?' '+items:''}</div>`;
   box.appendChild(el);
  });
 }
+function itemIcons(p){const m={slow:'🎲',dbl:'✌️',bomb:'💣',boost:'🚀'};return Object.keys(p.items).filter(k=>p.items[k]>0).map(k=>m[k]+(p.items[k]>1?p.items[k]:'')).join(' ');}
+function addGold(p,n){p.gold=Math.max(0,p.gold+n);}
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function log(t){const l=$('log');const d=document.createElement('div');d.textContent=t;l.prepend(d);while(l.children.length>6)l.lastChild.remove();}
 function hint(t){$('hint').textContent=t;}
@@ -335,20 +345,54 @@ function closeOv(){$('ov').classList.add('hide')}
 function startTurn(){
  if(G.phase==='over')return;
  const p=G.players[G.turn];
- drawPlayers();
+ p._dbl=0;renderItems();drawPlayers();
  if(p.done){nextTurn();return;}
  if(p.skip){p.skip=0;log(`💤 ${p.name}: 이번 턴 쉽니다.`);drawPlayers();return setTimeout(nextTurn,700);}
+ addGold(p,100);drawPlayers();
  hint(`${p.name}님 차례`);
- if(p.ai){$('rollBtn').disabled=true;setTimeout(()=>doRoll(),600);}
+ if(p.ai){$('rollBtn').disabled=true;setTimeout(()=>aiTurn(),650);}
  else {$('rollBtn').disabled=false;}
 }
-$('rollBtn').onclick=()=>{if(!G||G.busy||G.phase!=='play')return;const p=G.players[G.turn];if(p.ai)return;doRoll();};
+function renderItems(){
+ const bar=$('itembar');if(!bar)return;const p=G.players[G.turn];
+ if(G.phase!=='play'||!p||p.ai||p.done){bar.innerHTML='';return;}
+ const defs=[['slow','🎲 슬로우'],['dbl','✌️ 더블'],['bomb','💣 폭탄'],['boost','🚀 부스터']];
+ bar.innerHTML=defs.filter(([k])=>p.items[k]>0).map(([k,t])=>`<button class="btn" data-it="${k}" style="padding:7px 11px;font-size:13px">${t}${p.items[k]>1?' ×'+p.items[k]:''}${k==='dbl'&&p._dbl?' ✓':''}</button>`).join('');
+ bar.querySelectorAll('[data-it]').forEach(b=>b.onclick=()=>useItem(p,b.dataset.it));
+}
+async function useItem(p,k){
+ if(G.busy)return;
+ if(k==='dbl'){if(p._dbl){return;}p.items.dbl--;p._dbl=1;log(`✌️ ${p.name}: 더블다이스! 이번 주사위 ×2`);renderItems();drawPlayers();return;}
+ if(k==='boost'){p.items.boost--;pop('🚀 부스터! 3칸');log(`${p.name}: 부스터 3칸`);renderItems();drawPlayers();G.busy=true;await step(p,3);G.busy=false;if(!p.done&&G.phase!=='over'){if(p.pos<G.len-1)return;}if(G.phase!=='over')nextTurn();return;}
+ if(k==='bomb'){p.items.bomb--;placeBomb(p);renderItems();drawPlayers();return;}
+ if(k==='slow'){
+  const v=await new Promise(res=>{const m=$('mbox');m.innerHTML='<h3>🎲 슬로우다이스</h3><p class="d">원하는 숫자를 고르세요</p><div style="display:flex;gap:10px;justify-content:center">'+[1,2,3].map(n=>`<button class="btn g" data-n="${n}" style="font-size:22px;padding:14px 22px">${n}</button>`).join('')+'</div>';m.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{closeOv();res(+b.dataset.n)});openOv();});
+  p.items.slow--;log(`🎲 ${p.name}: 슬로우다이스로 ${v} 선택`);renderItems();drawPlayers();takeTurn(v);return;
+ }
+}
+function placeBomb(p){
+ const ahead=[];for(let i=p.pos+2;i<G.len-1&&i<=p.pos+7;i++)ahead.push(i);
+ if(!ahead.length){log('💣 설치할 칸이 없습니다');p.items.bomb++;return;}
+ const tile=pick(ahead);G.bombs=G.bombs||[];G.bombs.push({tile,owner:p});
+ pop('💣 폭탄 설치!');log(`💣 ${p.name}: ${tile}칸에 폭탄 설치`);drawTokens();
+}
+$('rollBtn').onclick=()=>{if(!G||G.busy||G.phase!=='play')return;const p=G.players[G.turn];if(p.ai)return;takeTurn();};
 
-async function doRoll(){
+async function aiTurn(){
+ const p=G.players[G.turn];
+ // AI uses items simply
+ if(p.items.boost>0&&p.pos<G.len-6){await useItem(p,'boost');return;}
+ if(p.items.dbl>0&&Math.random()<0.5)p._dbl=1,p.items.dbl--,log(`✌️ ${p.name}: 더블다이스!`);
+ if(p.items.bomb>0&&Math.random()<0.6){p.items.bomb--;placeBomb(p);}
+ if(p.items.slow>0&&Math.random()<0.4){p.items.slow--;const v=3;log(`🎲 ${p.name}: 슬로우다이스 ${v}`);return takeTurn(v);}
+ takeTurn();
+}
+
+async function takeTurn(forced){
  if(G.busy)return;G.busy=true;$('rollBtn').disabled=true;
  const p=G.players[G.turn];
- let v=await rollDie();
- if(p.aug.some(a=>a.id==='bigdie'))v=Math.min(6,v+1);
+ let v=forced!=null?forced:await rollDie();
+ if(forced==null){if(p.aug.some(a=>a.id==='bigdie'))v=Math.min(6,v+1);if(p._dbl){v=v*2;p._dbl=0;}}
  // reroll option
  if(!p.ai && p.aug.some(a=>a.id==='reroll')){
   const again=await confirmBox(`🎲 ${v}가 나왔어요`,'한 번 다시 굴릴까요? (무르기, 턴당 1회)','다시 굴리기','이대로');
@@ -387,6 +431,7 @@ async function step(p,n){
   await sleep(140);
  }
  if(p.pos>=G.len-1){await finish(p);return;}
+ if(await bombCheck(p))return;
  await resolveTile(p);
 }
 
@@ -397,6 +442,48 @@ function move(p,n){
  if(p.pos>=G.len-1 && !p.done){p._reachedByCard=true;}
 }
 
+/* ---------- 폭탄 / 상점 ---------- */
+async function bombCheck(p){
+ if(!G.bombs||!G.bombs.length)return false;
+ const i=G.bombs.findIndex(b=>b.tile===p.pos&&b.owner!==p);
+ if(i<0)return false;
+ const b=G.bombs.splice(i,1)[0];drawTokens();
+ pop('💥 폭탄!');log(`💥 ${p.name}: ${b.owner.name}의 폭탄을 밟았습니다! 2칸 후퇴 + 쉼`);
+ await sleep(500);
+ if(await penaltyBlocked(p))return true;
+ move(p,-2);p.skip=1;drawPlayers();await sleep(300);return true;
+}
+async function openShop(p){
+ const items=[
+  {k:'slow',t:'슬로우다이스',price:1000,d:'원하는 숫자(1~3)로 굴리기'},
+  {k:'dbl',t:'더블다이스',price:1500,d:'다음 주사위 결과 ×2'},
+  {k:'bomb',t:'폭탄 트랩',price:1500,d:'앞쪽 칸에 폭탄 설치 (밟으면 후퇴+쉼)'},
+  {k:'boost',t:'부스터',price:800,d:'바로 3칸 전진'},
+  {k:'shield',t:'보험',price:1000,d:'벌칙 1회 막기'}
+ ];
+ if(p.ai){
+  // AI buys the cheapest affordable, maybe
+  const aff=items.filter(it=>p.gold>=it.price);
+  if(aff.length&&Math.random()<0.7){const it=pick(aff);buyItem(p,it);log(`🤖 ${p.name}: 「${it.t}」 구매`);pop('🛒 '+it.t);drawPlayers();}
+  await sleep(700);return;
+ }
+ await new Promise(res=>{
+  const render=()=>{
+   const m=$('mbox');
+   m.innerHTML=`<h3>🛒 상점</h3><p class="d">보유 💰${p.gold} — 사고 싶은 걸 고르세요</p><div class="offer">`+
+    items.map((it,i)=>`<button data-i="${i}" ${p.gold<it.price?'disabled':''}><b>${it.t} — 💰${it.price}</b><small>${it.d}</small></button>`).join('')+
+    `</div><button class="btn wide" id="shopDone" style="margin-top:10px">나가기</button>`;
+   m.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const it=items[+b.dataset.i];if(p.gold>=it.price){buyItem(p,it);pop('🛒 '+it.t);log(`${p.name}: 「${it.t}」 구매`);drawPlayers();render();}});
+   $('shopDone').onclick=()=>{closeOv();res();};
+   openOv();
+  };render();
+ });
+}
+function buyItem(p,it){
+ if(p.gold<it.price)return;addGold(p,-it.price);
+ if(it.k==='shield')p.ins=(p.ins||0)+1;else p.items[it.k]=(p.items[it.k]||0)+1;
+ renderItems();
+}
 /* ---------- 칸 효과 ---------- */
 async function resolveTile(p){
  const t=G.board[p.pos];
@@ -426,6 +513,8 @@ async function resolveTile(p){
   await new Promise(res=>{showOffer('✨ 증강 칸!',p.name+'님, 증강을 하나 더 고르세요',o3,a=>{grantAug(p,a);drawPlayers();closeOv();res();});});
   return;
  }
+ if(t.type==='gold'){const g=400+rnd(5)*100;addGold(p,g);pop('🟢 +💰'+g);log(`${p.name}: 골드 +${g}`);drawPlayers();await sleep(600);return;}
+ if(t.type==='shop'){await openShop(p);return;}
  if(t.type==='mini'){
   await runMiniGame(p);return;
  }
@@ -513,7 +602,7 @@ async function runMiniGame(p){
  });
  await showMiniResult(win);
  if(win){
-  log(`🎮 ${p.name}: ${game.name} 성공! 3칸 전진`);
+  addGold(p,400);log(`🎮 ${p.name}: ${game.name} 성공! 3칸 전진 + 💰400`);
   if(p.aug.some(a=>a.id==='sabo')){const L=leader();if(L&&L!==p){move(L,-1);log(`😈 ${p.name}: 훼방꾼! ${L.name} 1칸 끌어내림`);}}
   await sleep(300);await step(p,3);
  }else{
