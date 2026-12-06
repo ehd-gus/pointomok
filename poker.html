@@ -150,7 +150,7 @@ const pick=a=>a[rnd(a.length)];
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const COLORS=['#ff6b6b','#5fb3ff','#4be37a','#ffd45e'];
-const START_CHIPS=20, ANTE=1, MAXCARD=10;
+const START_CHIPS=20, ANTE=1, MAXCARD=10, SWAP_COST=3, LOWBALL_CHANCE=0.28;
 
 function myName(){return ($('nick').value||'').trim().slice(0,6)||'이름없음';}
 try{const sv=localStorage.getItem('pomok-name');if(sv)$('nick').value=sv;}catch(e){}
@@ -167,7 +167,7 @@ function bcastView(){ // 각자 자기 카드 가린 스냅샷 전송
  render(viewFor(MY));
 }
 
-function newPlayer(idx,name,ai){return {idx,name:name||('악마'+idx),col:COLORS[idx],ai:!!ai,chips:START_CHIPS,card:0,folded:false,allin:false,bet:0,out:false,acted:false,dc:0};}
+function newPlayer(idx,name,ai){return {idx,name:name||('악마'+idx),col:COLORS[idx],ai:!!ai,chips:START_CHIPS,card:0,folded:false,allin:false,bet:0,out:false,acted:false,swapped:false,dc:0};}
 
 $('bCreate').onclick=()=>{if(MODE)return;if(!($('nick').value||'').trim()){lob('먼저 내 이름을 입력하세요');$('nick').focus();return;}
  try{localStorage.setItem('pomok-name',myName())}catch(e){}
@@ -241,9 +241,9 @@ function popAll(t){if(MODE==='host'){for(const k in conns){const c=conns[k];if(c
 function viewFor(idx){
  const reveal=G.phase==='reveal';
  return {
-  me:idx,phase:G.phase,pot:G.pot,curBet:G.curBet,turn:G.turn,hand:G.hand,
+  me:idx,phase:G.phase,pot:G.pot,curBet:G.curBet,turn:G.turn,hand:G.hand,lowball:!!G.lowball,
   logs:G.logs.slice(),
-  players:G.players.map(p=>({idx:p.idx,name:p.name,col:p.col,ai:p.ai,chips:p.chips,folded:p.folded,allin:p.allin,bet:p.bet,out:p.out,dc:p.dc,
+  players:G.players.map(p=>({idx:p.idx,name:p.name,col:p.col,ai:p.ai,chips:p.chips,folded:p.folded,allin:p.allin,bet:p.bet,out:p.out,swapped:p.swapped,dc:p.dc,
    card:(p.idx===idx&&!reveal)?0:p.card }))
  };
 }
@@ -254,7 +254,8 @@ function startHand(first){
  const alive=alivePlayers();
  if(alive.length<=1){return endGame();}
  G.hand++;G.phase='play';G.pot=0;G.curBet=0;G.winners=[];
- G.players.forEach(p=>{p.folded=p.out;p.allin=false;p.bet=0;p.acted=false;p.card=0;});
+ G.lowball=Math.random()<LOWBALL_CHANCE;
+ G.players.forEach(p=>{p.folded=p.out;p.allin=false;p.bet=0;p.acted=false;p.swapped=false;p.card=0;});
  // 참가비 + 카드 분배
  alive.forEach(p=>{
   if(p.chips<=0){p.out=true;p.folded=true;return;}
@@ -265,6 +266,8 @@ function startHand(first){
  // 딜러 다음부터
  if(!first){do{G.dealer=(G.dealer+1)%G.players.length;}while(G.players[G.dealer].out);}
  log('── '+G.hand+'판 시작 (참가비 '+ANTE+') ──');
+ if(G.lowball)log('🔄 역전판! 이번엔 최저 카드가 승리');
+ popAll(G.lowball?'🔄 역전판! 최저 카드가 이깁니다':'🃏 '+G.hand+'판 시작');
  startBetting();
 }
 function activeBettors(){return G.players.filter(p=>!p.folded&&!p.out);}
@@ -296,6 +299,17 @@ function hostAct(idx,a){
 function doAction(idx,a){
  const p=G.players[idx];if(!p||p.folded||p.out||p.allin)return;
  const toCall=G.curBet-p.bet;
+ if(a.type==='swap'){
+  const t=G.players[a.target];
+  if(!t||t===p||t.folded||t.out||p.swapped||p.chips<SWAP_COST){bcastView();promptTurn();return;}
+  const cost=Math.min(SWAP_COST,p.chips);p.chips-=cost;G.pot+=cost;
+  const tmp=p.card;p.card=t.card;t.card=tmp;p.swapped=true;
+  log(p.name+' 🔄 '+t.name+' 카드 교환 (-'+cost+')');
+  bcastView();
+  // 교환은 턴 소비 안 함 — 같은 사람이 이어서 베팅
+  if(p.ai){setTimeout(()=>aiAct(idx),700);}
+  return;
+ }
  if(a.type==='fold'){
   p.folded=true;p.acted=true;log(p.name+' 폴드');
   const left=activeBettors();
@@ -331,26 +345,23 @@ function aiAct(idx){
  const omax=seen.length?Math.max(...seen):0;
  const omin=seen.length?Math.min(...seen):0;
  const toCall=G.curBet-p.bet;
- // 내 카드 추정: 남들이 낮으면 내가 상대적으로 높을 확률↑
- // strength: 낮을수록 내 카드가 유리
- let act={type:'call'};
  const r=Math.random();
- const bluff=r<0.12; // 가끔 뻥카
- if(omax<=3){ // 남들 다 낮음 → 내가 이길 확률 높음
-  if(r<0.6&&p.chips>2)act={type:'raise',n:1+rnd(3)};else act={type:'call'};
- }else if(omax<=5){
-  if(r<0.3&&p.chips>1)act={type:'raise',n:1+rnd(2)};else act={type:'call'};
- }else if(omax<=7){
-  if(toCall<=2)act={type:'call'};
-  else if(bluff)act={type:'raise',n:1};
-  else act=(r<0.45)?{type:'fold'}:{type:'call'};
- }else{ // 남들 높음 → 불리
-  if(toCall<=0)act={type:'call'}; // 체크 가능하면 체크
-  else if(bluff&&p.chips>3)act={type:'raise',n:2};
-  else act=(r<0.72)?{type:'fold'}:{type:'call'};
+ // 역전판이면 좋은 패 기준이 뒤집힘(최저 승). s: 1에 가까울수록 내가 이길 확률 높음
+ const foe=G.lowball?omin:omax; // 날 위협하는 상대의 대표 카드
+ const s=G.lowball?((foe-1)/(MAXCARD-1)):((MAXCARD-foe)/(MAXCARD-1));
+ // 카드 교환: 상황 불리(s 낮음)하고 아직 안 바꿨고 돈 있으면, 보이는 좋은 카드와 교환 시도
+ if(!p.swapped&&p.chips>=SWAP_COST+1&&s<0.33&&r<0.5&&opp.length){
+  const sorted=opp.slice().sort((a,b)=>G.lowball?(a.card-b.card):(b.card-a.card));
+  const tgt=sorted[0];const good=G.lowball?tgt.card<=3:tgt.card>=8;
+  if(good){doAction(idx,{type:'swap',target:tgt.idx});return;}
  }
- // 콜 비용이 칩의 절반 넘으면 약할 때 폴드 경향
- if(act.type==='call'&&toCall>0&&toCall>=p.chips*0.6&&omax>=6&&!bluff)act={type:'fold'};
+ const bluff=r<0.12;
+ let act;
+ if(s>=0.72){ if(r<0.6&&p.chips>2)act={type:'raise',n:1+rnd(3)};else act={type:'call'}; }
+ else if(s>=0.5){ if(r<0.3&&p.chips>1)act={type:'raise',n:1+rnd(2)};else act={type:'call'}; }
+ else if(s>=0.3){ if(toCall<=2)act={type:'call'}; else if(bluff)act={type:'raise',n:1}; else act=(r<0.45)?{type:'fold'}:{type:'call'}; }
+ else { if(toCall<=0)act={type:'call'}; else if(bluff&&p.chips>3)act={type:'raise',n:2}; else act=(r<0.72)?{type:'fold'}:{type:'call'}; }
+ if(act.type==='call'&&toCall>0&&toCall>=p.chips*0.6&&s<0.45&&!bluff)act={type:'fold'};
  doAction(idx,act);
 }
 /* 한 명만 남음 */
@@ -363,15 +374,16 @@ function soleWinner(p){
 function showdown(){
  const left=activeBettors();
  if(left.length===1)return soleWinner(left[0]);
- const top=Math.max(...left.map(p=>p.card));
- const wins=left.filter(p=>p.card===top);
+ const best=G.lowball?Math.min(...left.map(p=>p.card)):Math.max(...left.map(p=>p.card));
+ const wins=left.filter(p=>p.card===best);
  const share=Math.floor(G.pot/wins.length);let rem=G.pot-share*wins.length;
  wins.forEach((p,i)=>{p.chips+=share+(i<rem?1:0);});
  G.winners=wins.map(p=>p.idx);
  const won=G.pot;G.pot=0;
  const nm=wins.map(p=>p.name).join(', ');
- log('쇼다운! '+nm+' 승리 (카드 '+top+')');
- revealPhase((wins.length>1?'무승부 분배':('🏆 '+nm+' 승리!'))+' (카드 '+top+')',won);
+ const tag=(G.lowball?'🔄최저 ':'카드 ')+best;
+ log('쇼다운! '+nm+' 승리 ('+tag+')');
+ revealPhase((wins.length>1?'무승부 분배':('🏆 '+nm+' 승리!'))+' ('+tag+')',won);
 }
 /* 결과 공개 */
 function revealPhase(headline,won){
@@ -421,7 +433,8 @@ function render(v){
  if(!v||v.lobby)return;
  $('handNo').textContent=v.hand+'판';
  $('pot').innerHTML=`<span class="chip gold pot">${v.pot}</span>`;
- $('curbet').innerHTML=v.curBet>0?('콜 <span class="chip bet">'+v.curBet+'</span>'):'';
+ $('curbet').innerHTML=(v.lowball?'<span style="color:#ff9ad2;font-weight:900">🔄 역전판(최저 승)</span> ':'')+(v.curBet>0?('콜 <span class="chip bet">'+v.curBet+'</span>'):'');
+ document.querySelector('#table .felt').style.boxShadow=v.lowball?'inset 0 0 70px #00000088,inset 0 0 0 6px #b73a7e':'inset 0 0 70px #00000088,inset 0 0 0 6px #0b2a20';
  const me=v.players.find(p=>p.idx===v.me);
  // 상대들
  const opp=v.players.filter(p=>p.idx!==v.me);
@@ -458,12 +471,22 @@ function renderActs(v,me){
  box.innerHTML='';
  const bFold=mk('폴드','r',()=>act({type:'fold'}));
  const bCall=mk(callLbl,'',()=>act({type:'call'}));
- const bRaise=mk('레이즈 ▲','g',()=>{rb.classList.toggle('on');});
+ const bRaise=mk('레이즈 ▲','g',()=>{rb.dataset.mode='raise';fillRaise(v,me);rb.classList.add('on');});
  box.append(bFold,bCall,bRaise);
- // 레이즈 옵션
+ // 카드 교환 버튼 (아직 안 썼고 칩 충분하고 교환 가능한 상대 있을 때)
+ const targets=v.players.filter(p=>p.idx!==v.me&&!p.folded&&!p.out);
+ if(!me.swapped&&me.chips>=SWAP_COST&&targets.length){
+  box.append(mk('🔄 교환('+SWAP_COST+')','',()=>{rb.dataset.mode='swap';fillSwap(v,targets);rb.classList.add('on');}));
+ }
  rb.innerHTML='';
+}
+function fillRaise(v,me){const rb=$('raisebox');const toCall=v.curBet-me.bet;rb.innerHTML='';
  [1,2,5].forEach(n=>{if(toCall+n<me.chips+1)rb.append(mk('+'+n,'',()=>act({type:'raise',n})));});
  if(me.chips>toCall)rb.append(mk('올인','r',()=>act({type:'raise',n:me.chips})));
+}
+function fillSwap(v,targets){const rb=$('raisebox');rb.innerHTML='';
+ rb.append(Object.assign(document.createElement('span'),{textContent:'누구와?',style:'align-self:center;color:var(--dim);font-size:13px'}));
+ targets.forEach(t=>{const b=mk(t.name+' (카드 '+t.card+')','',()=>act({type:'swap',target:t.idx}));b.style.borderColor=t.col;rb.append(b);});
 }
 function mk(t,cls,fn){const b=document.createElement('button');b.className='btn'+(cls?' '+cls:'');b.textContent=t;b.onclick=fn;return b;}
 function act(a){
