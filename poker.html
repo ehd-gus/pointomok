@@ -1,0 +1,457 @@
+<!doctype html><html lang="ko"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>인디언 포커 · 데블데블</title>
+<style>
+:root{--ink:#eaf6ff;--dim:#9fc4d8;--gold:#ffd45e}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{color:var(--ink);font:16px/1.45 Pretendard,system-ui,sans-serif;overflow:hidden;
+ background:radial-gradient(ellipse at 50% 20%,#16324a,#0a1f30 55%,#050f18)}
+button{font:inherit;cursor:pointer;color:inherit}
+.btn{background:#123247cc;border:1px solid #3f82a8;border-radius:12px;padding:11px 16px;font-weight:700;color:var(--ink)}
+.btn:active{transform:scale(.95)}
+.btn.g{background:linear-gradient(135deg,#ffd45e,#d79a1f);border-color:#ffe08a;color:#2a1c00}
+.btn.r{background:linear-gradient(135deg,#ff6b6b,#b52f2f);border-color:#ff9a9a;color:#fff}
+.btn.wide{display:block;width:100%}
+.btn[disabled]{opacity:.4}
+#app{height:100%;display:flex;flex-direction:column}
+/* 로비 */
+#lobby{flex:1;overflow:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;text-align:center}
+#lobby h1{font-size:25px;margin:0;text-shadow:0 2px 0 #0007}
+#lobby .sub{color:var(--dim);font-size:14px;margin:-4px 0 4px}
+.card{background:#0e3147cc;border:1px solid #3f82a8;border-radius:18px;padding:18px;width:min(440px,94vw);display:flex;flex-direction:column;gap:10px}
+input{background:#0a2435;border:1px solid #3f82a8;border-radius:10px;padding:11px 13px;color:var(--ink);font:inherit;text-align:center}
+.row{display:flex;gap:8px}.row>*{flex:1}
+#waitBox{display:none}
+.plist{display:flex;flex-direction:column;gap:6px;margin:6px 0}
+.plist .pp{display:flex;align-items:center;gap:8px;background:#0a2435;border-radius:10px;padding:8px 12px;font-weight:700}
+.plist .pp .d{width:16px;height:16px;border-radius:50%}
+.msg{color:var(--gold);font-size:14px;min-height:18px}
+.lmsg{color:var(--gold);font-size:13px;min-height:16px}
+.code{font-size:34px;font-weight:900;letter-spacing:6px;color:var(--gold)}
+a.back{color:var(--dim);font-size:13px;text-decoration:none}
+/* 게임 */
+#game{display:none;flex:1;flex-direction:column;overflow:hidden;padding:8px;gap:8px}
+#potbar{display:flex;align-items:center;justify-content:center;gap:14px;font-weight:800}
+#potbar .pot{font-size:20px;color:var(--gold)}
+#potbar .hd{color:var(--dim);font-size:13px}
+#opps{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.seat{background:#0e3147cc;border:2px solid #2f6a8c;border-radius:14px;padding:8px;min-width:96px;text-align:center;position:relative;transition:border-color .2s}
+.seat.turn{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}
+.seat.folded{opacity:.42}
+.seat.win{border-color:#4be37a;box-shadow:0 0 0 3px #4be37a}
+.seat .nm{font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:120px}
+.seat .ch{color:var(--gold);font-size:12px}
+.seat .st{font-size:11px;color:var(--dim);min-height:14px}
+.cardface{width:58px;height:80px;margin:4px auto;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:900;
+ background:linear-gradient(160deg,#fff,#dfe9f2);color:#12324a;box-shadow:0 3px 0 #0006,inset 0 0 0 2px #ffffff}
+.cardface.small{width:46px;height:64px;font-size:24px}
+.cardface.hidden{background:repeating-linear-gradient(45deg,#1d4668,#1d4668 7px,#15344f 7px,#15344f 14px);color:#9fc4d8;font-size:30px}
+.cardface.lo{color:#b5321f}.cardface.hi{color:#1457a8}
+#center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:0}
+#me{display:flex;flex-direction:column;align-items:center;gap:2px}
+#me .nm{font-weight:800}#me .ch{color:var(--gold);font-size:14px}
+#bigmsg{font-weight:800;color:var(--gold);min-height:22px;text-align:center}
+#acts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;min-height:48px;align-items:center}
+#acts.hide{visibility:hidden}
+#raisebox{display:none;gap:6px;justify-content:center;flex-wrap:wrap;align-items:center;margin-top:4px}
+#raisebox.on{display:flex}
+#log{height:46px;overflow:auto;font-size:12px;color:var(--dim);text-align:center;line-height:1.5}
+/* 오버레이 */
+.ov{position:fixed;inset:0;background:#05101acc;display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.ov.on{display:flex}
+.ovbox{background:#0e2638;border:1px solid #3f82a8;border-radius:18px;padding:22px;width:min(440px,92vw);text-align:center;display:flex;flex-direction:column;gap:12px}
+.ovbox h2{margin:0;font-size:24px}
+.standings{display:flex;flex-direction:column;gap:6px}
+.standings .sr{display:flex;justify-content:space-between;background:#0a2435;border-radius:10px;padding:8px 12px;font-weight:700}
+</style></head><body>
+<div id="app">
+ <!-- 로비 -->
+ <div id="lobby">
+  <h1>🃏 인디언 포커</h1>
+  <p class="sub">내 카드만 안 보여요. 남의 카드·표정 읽고 베팅하세요.</p>
+  <div class="card">
+   <input id="nick" maxlength="6" placeholder="내 이름 (최대 6자)">
+   <div class="row">
+    <button class="btn g" id="bCreate">방 만들기 (방장)</button>
+    <button class="btn" id="bJoin">입장</button>
+   </div>
+   <input id="codeIn" maxlength="4" inputmode="numeric" placeholder="입장용 방 코드 4자리">
+   <p class="lmsg" id="lmsg"></p>
+  </div>
+  <div class="card" id="waitBox">
+   <p style="margin:0;color:var(--dim)">방 코드</p>
+   <div class="code" id="codeShow">----</div>
+   <div class="plist" id="plist"></div>
+   <div class="row">
+    <button class="btn" id="bAddAI">AI 추가</button>
+    <button class="btn g" id="bStart">게임 시작</button>
+   </div>
+   <p class="msg" id="wmsg">친구들이 들어오면 시작하세요. 2~4명.</p>
+  </div>
+  <a class="back" href="index.html">← 메인으로</a>
+ </div>
+ <!-- 게임 -->
+ <div id="game">
+  <div id="potbar"><span class="hd" id="handNo">1판</span><span class="pot" id="pot">💰 0</span><span class="hd" id="curbet"></span></div>
+  <div id="opps"></div>
+  <div id="center">
+   <div id="bigmsg"></div>
+   <div id="me">
+    <div class="cardface hidden" id="mycard">?</div>
+    <div class="nm" id="menm"></div><div class="ch" id="mech"></div>
+   </div>
+  </div>
+  <div id="acts"></div>
+  <div id="raisebox"></div>
+  <div id="log"></div>
+ </div>
+</div>
+
+<!-- 라운드 결과 -->
+<div class="ov" id="ovReveal"><div class="ovbox"><h2 id="revT">결과</h2><div id="revCards" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"></div><p id="revMsg" style="margin:0;color:var(--gold);font-weight:700"></p></div></div>
+<!-- 게임 종료 -->
+<div class="ov" id="ovEnd"><div class="ovbox"><h2 id="endT">게임 종료</h2><div class="standings" id="endStand"></div><p id="endRank" style="margin:0;color:var(--dim);font-size:13px"></p><button class="btn g wide" onclick="location.reload()">다시 하기</button><a class="back" href="index.html">메인으로</a></div></div>
+
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="config.js"></script>
+<script src="rooms.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const rnd=n=>Math.floor(Math.random()*n);
+const pick=a=>a[rnd(a.length)];
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const COLORS=['#ff6b6b','#5fb3ff','#4be37a','#ffd45e'];
+const START_CHIPS=20, ANTE=1, MAXCARD=10;
+
+function myName(){return ($('nick').value||'').trim().slice(0,6)||'이름없음';}
+try{const sv=localStorage.getItem('pomok-name');if(sv)$('nick').value=sv;}catch(e){}
+
+/* ===== 네트워크 ===== */
+const PID=c=>'devilplan-poker-'+c;
+let MODE=null,peer=null,conns={},hconn=null,MY=0,CODE='';
+let G=null;  // 방장 상태
+let V=null;  // 게스트/내 화면용 스냅샷
+function lob(t){$('lmsg').textContent=t||''}
+function send(m){try{if(hconn&&hconn.open)hconn.send(JSON.stringify(m))}catch(e){}}
+function bcastView(){ // 각자 자기 카드 가린 스냅샷 전송
+ for(const k in conns){const c=conns[k];if(c&&c.open)try{c.send(JSON.stringify({t:'state',v:viewFor(+k)}))}catch(e){}}
+ render(viewFor(MY));
+}
+
+function newPlayer(idx,name,ai){return {idx,name:name||('악마'+idx),col:COLORS[idx],ai:!!ai,chips:START_CHIPS,card:0,folded:false,allin:false,bet:0,out:false,acted:false,dc:0};}
+
+$('bCreate').onclick=()=>{if(MODE)return;if(!($('nick').value||'').trim()){lob('먼저 내 이름을 입력하세요');$('nick').focus();return;}
+ try{localStorage.setItem('pomok-name',myName())}catch(e){}
+ CODE=String(1000+rnd(9000));MODE='host';MY=0;
+ G={started:false,phase:'lobby',players:[newPlayer(0,myName(),false)],pot:0,curBet:0,turn:0,dealer:0,hand:0,winners:[],logs:[]};
+ (window.NET_READY||Promise.resolve()).then(()=>{
+  peer=new Peer(PID(CODE));
+  peer.on('open',()=>{showWait();annRoom('open');});
+  peer.on('connection',hostConn);
+  peer.on('error',e=>lob('연결 오류: '+e.type));
+ });
+};
+$('bJoin').onclick=()=>{if(MODE)return;if(!($('nick').value||'').trim()){lob('먼저 내 이름을 입력하세요');$('nick').focus();return;}
+ const code=($('codeIn').value||'').trim();if(!/^\d{4}$/.test(code)){lob('방 코드 4자리를 입력하세요');return}
+ try{localStorage.setItem('pomok-name',myName())}catch(e){}
+ MODE='guest';CODE=code;lob('접속 중…');
+ (window.NET_READY||Promise.resolve()).then(()=>{
+  peer=new Peer();
+  peer.on('open',()=>{const c=peer.connect(PID(code),{reliable:true});hconn=c;
+   c.on('open',()=>{c.send(JSON.stringify({t:'join',name:myName()}))});
+   c.on('data',d=>{let o;try{o=JSON.parse(d)}catch(e){return}onGuest(o)});
+   c.on('close',()=>lob('연결이 끊겼습니다'));
+  });
+  peer.on('error',e=>lob('연결 실패: '+e.type));
+ });
+};
+function hostConn(c){
+ c.on('open',()=>{if(G.started||G.players.length>=4){try{c.send(JSON.stringify({t:'full'}))}catch(e){}return;}});
+ c.on('data',d=>{let o;try{o=JSON.parse(d)}catch(e){return}hostMsg(c,o)});
+ c.on('close',()=>{for(const k in conns)if(conns[k]===c){const p=G.players[k];if(p)p.dc=1;delete conns[k];if(G.started)bcastView();else showWait();}});
+}
+function hostMsg(c,o){
+ if(o.t==='join'){
+  if(G.started||G.players.length>=4){try{c.send(JSON.stringify({t:'full'}))}catch(e){}return;}
+  const idx=G.players.length;const p=newPlayer(idx,String(o.name||'').slice(0,6),false);G.players.push(p);c._idx=idx;conns[idx]=c;
+  try{c.send(JSON.stringify({t:'welcome',idx,code:CODE}))}catch(e){}
+  log(p.name+' 입장');showWait();bcastLobby();annRoom('open');return;
+ }
+ if(o.t==='act'){hostAct(c._idx,o.a);return;}
+}
+function bcastLobby(){const pl=G.players.map(p=>({name:p.name,col:p.col,ai:p.ai}));for(const k in conns){const c=conns[k];if(c&&c.open)try{c.send(JSON.stringify({t:'lobby',players:pl,code:CODE}))}catch(e){}}}
+function onGuest(o){
+ if(o.t==='full'){lob('방이 꽉 찼거나 이미 시작했습니다');MODE=null;try{peer.destroy()}catch(e){}return;}
+ if(o.t==='welcome'){MY=o.idx;CODE=o.code;lob('입장 완료! 방장이 시작하길 기다리세요.');return;}
+ if(o.t==='lobby'){V={lobby:true,players:o.players};$('codeIn').blur();renderLobbyGuest(o);return;}
+ if(o.t==='state'){V=o.v;enterGame();render(V);return;}
+ if(o.t==='reveal'){enterGame();showReveal(o);return;}
+ if(o.t==='end'){enterGame();showEnd(o);return;}
+ if(o.t==='pop'){bigmsg(o.text);return;}
+}
+function renderLobbyGuest(o){$('waitBox').style.display='flex';$('codeShow').textContent=o.code||CODE;
+ $('plist').innerHTML=o.players.map(p=>`<div class="pp"><span class="d" style="background:${p.col}"></span>${esc(p.name)}${p.ai?' 🤖':''}</div>`).join('');
+ $('bAddAI').style.display='none';$('bStart').style.display='none';$('wmsg').textContent='방장이 게임을 시작하길 기다리는 중…';
+ $('bCreate').disabled=$('bJoin').disabled=true;$('nick').disabled=true;}
+
+$('bAddAI').onclick=()=>{if(MODE!=='host'||G.started)return;if(G.players.length>=4)return;const idx=G.players.length;G.players.push(newPlayer(idx,'악마'+idx,true));showWait();bcastLobby();};
+$('bStart').onclick=()=>{if(MODE!=='host'||G.started)return;if(G.players.length<2){$('wmsg').textContent='2명 이상이어야 시작할 수 있어요';return;}
+ G.started=true;annRoom('close');enterGame();startHand(true);};
+
+function showWait(){$('waitBox').style.display='flex';$('codeShow').textContent=CODE;
+ $('plist').innerHTML=G.players.map(p=>`<div class="pp"><span class="d" style="background:${p.col}"></span>${esc(p.name)}${p.ai?' 🤖':''}${p.idx===MY?' (나)':''}</div>`).join('');
+ $('bStart').disabled=G.players.length<2;}
+function enterGame(){$('lobby').style.display='none';$('game').style.display='flex';}
+
+/* ===== 로그 ===== */
+function log(t){if(MODE!=='host')return;G.logs.push(t);if(G.logs.length>4)G.logs.shift();}
+function bigmsg(t){$('bigmsg').textContent=t||'';}
+function popAll(t){if(MODE==='host'){for(const k in conns){const c=conns[k];if(c&&c.open)try{c.send(JSON.stringify({t:'pop',text:t}))}catch(e){}}bigmsg(t);}}
+
+/* ===== 스냅샷 (받는 사람 카드 숨김) ===== */
+function viewFor(idx){
+ const reveal=G.phase==='reveal';
+ return {
+  me:idx,phase:G.phase,pot:G.pot,curBet:G.curBet,turn:G.turn,hand:G.hand,
+  logs:G.logs.slice(),
+  players:G.players.map(p=>({idx:p.idx,name:p.name,col:p.col,ai:p.ai,chips:p.chips,folded:p.folded,allin:p.allin,bet:p.bet,out:p.out,dc:p.dc,
+   card:(p.idx===idx&&!reveal)?0:p.card }))
+ };
+}
+
+/* ===== 한 판 시작 ===== */
+function alivePlayers(){return G.players.filter(p=>!p.out);}
+function startHand(first){
+ const alive=alivePlayers();
+ if(alive.length<=1){return endGame();}
+ G.hand++;G.phase='play';G.pot=0;G.curBet=0;G.winners=[];
+ G.players.forEach(p=>{p.folded=p.out;p.allin=false;p.bet=0;p.acted=false;p.card=0;});
+ // 참가비 + 카드 분배
+ alive.forEach(p=>{
+  if(p.chips<=0){p.out=true;p.folded=true;return;}
+  const a=Math.min(ANTE,p.chips);p.chips-=a;G.pot+=a;
+  p.card=1+rnd(MAXCARD);
+  if(p.chips<=0)p.allin=true;
+ });
+ // 딜러 다음부터
+ if(!first){do{G.dealer=(G.dealer+1)%G.players.length;}while(G.players[G.dealer].out);}
+ log('── '+G.hand+'판 시작 (참가비 '+ANTE+') ──');
+ startBetting();
+}
+function activeBettors(){return G.players.filter(p=>!p.folded&&!p.out);}
+function startBetting(){
+ G.players.forEach(p=>{if(!p.folded&&!p.out&&!p.allin)p.acted=false;});
+ // 딜러 다음부터 첫 행동
+ G.turn=nextActor(G.dealer);
+ if(G.turn==null){return showdown();}
+ bcastView();promptTurn();
+}
+function nextActor(from){
+ for(let i=1;i<=G.players.length;i++){
+  const idx=(from+i)%G.players.length;const p=G.players[idx];
+  if(!p.folded&&!p.out&&!p.allin&&!p.acted)return idx;
+ }
+ return null;
+}
+function promptTurn(){
+ const p=G.players[G.turn];
+ if(!p){return afterAction();}
+ if(p.ai){setTimeout(()=>aiAct(G.turn),800+rnd(700));return;}
+ // 사람 차례: 스냅샷 이미 보냄. 호스트면 자기 UI 갱신됨.
+}
+/* 사람/게스트 행동 수신 */
+function hostAct(idx,a){
+ if(G.phase!=='play'||idx!==G.turn)return;
+ doAction(idx,a);
+}
+function doAction(idx,a){
+ const p=G.players[idx];if(!p||p.folded||p.out||p.allin)return;
+ const toCall=G.curBet-p.bet;
+ if(a.type==='fold'){
+  p.folded=true;p.acted=true;log(p.name+' 폴드');
+  const left=activeBettors();
+  if(left.length===1){G.pot=G.pot;return soleWinner(left[0]);}
+ }else if(a.type==='call'){
+  const pay=Math.min(Math.max(0,toCall),p.chips);p.chips-=pay;p.bet+=pay;G.pot+=pay;p.acted=true;
+  if(p.chips<=0)p.allin=true;
+  log(p.name+(toCall<=0?' 체크':' 콜('+pay+')')+(p.allin?' 올인':''));
+ }else if(a.type==='raise'){
+  let r=Math.max(1,a.n|0);
+  const target=G.curBet+r;let need=target-p.bet;
+  if(need>=p.chips){need=p.chips;p.allin=true;} // 올인
+  p.chips-=need;p.bet+=need;G.pot+=need;G.curBet=Math.max(G.curBet,p.bet);
+  // 레이즈 → 다른 사람 다시 행동
+  G.players.forEach(q=>{if(q!==p&&!q.folded&&!q.out&&!q.allin)q.acted=false;});
+  p.acted=true;log(p.name+' 레이즈 → '+G.curBet+(p.allin?' 올인':''));
+ }
+ afterAction();
+}
+function afterAction(){
+ const left=activeBettors();
+ if(left.length===1){return soleWinner(left[0]);}
+ const nx=nextActor(G.turn);
+ if(nx==null){return showdown();}
+ G.turn=nx;bcastView();promptTurn();
+}
+/* AI */
+function aiAct(idx){
+ if(G.phase!=='play'||idx!==G.turn)return;
+ const p=G.players[idx];if(!p||p.folded||p.allin){afterAction();return;}
+ const opp=G.players.filter(q=>q!==p&&!q.folded&&!q.out);
+ const seen=opp.map(q=>q.card);
+ const omax=seen.length?Math.max(...seen):0;
+ const omin=seen.length?Math.min(...seen):0;
+ const toCall=G.curBet-p.bet;
+ // 내 카드 추정: 남들이 낮으면 내가 상대적으로 높을 확률↑
+ // strength: 낮을수록 내 카드가 유리
+ let act={type:'call'};
+ const r=Math.random();
+ const bluff=r<0.12; // 가끔 뻥카
+ if(omax<=3){ // 남들 다 낮음 → 내가 이길 확률 높음
+  if(r<0.6&&p.chips>2)act={type:'raise',n:1+rnd(3)};else act={type:'call'};
+ }else if(omax<=5){
+  if(r<0.3&&p.chips>1)act={type:'raise',n:1+rnd(2)};else act={type:'call'};
+ }else if(omax<=7){
+  if(toCall<=2)act={type:'call'};
+  else if(bluff)act={type:'raise',n:1};
+  else act=(r<0.45)?{type:'fold'}:{type:'call'};
+ }else{ // 남들 높음 → 불리
+  if(toCall<=0)act={type:'call'}; // 체크 가능하면 체크
+  else if(bluff&&p.chips>3)act={type:'raise',n:2};
+  else act=(r<0.72)?{type:'fold'}:{type:'call'};
+ }
+ // 콜 비용이 칩의 절반 넘으면 약할 때 폴드 경향
+ if(act.type==='call'&&toCall>0&&toCall>=p.chips*0.6&&omax>=6&&!bluff)act={type:'fold'};
+ doAction(idx,act);
+}
+/* 한 명만 남음 */
+function soleWinner(p){
+ p.chips+=G.pot;G.winners=[p.idx];log(p.name+' 단독 승리 (+'+G.pot+')');
+ const won=G.pot;G.pot=0;
+ revealPhase('🏆 '+p.name+' 승리! (다들 폴드)',won);
+}
+/* 쇼다운 */
+function showdown(){
+ const left=activeBettors();
+ if(left.length===1)return soleWinner(left[0]);
+ const top=Math.max(...left.map(p=>p.card));
+ const wins=left.filter(p=>p.card===top);
+ const share=Math.floor(G.pot/wins.length);let rem=G.pot-share*wins.length;
+ wins.forEach((p,i)=>{p.chips+=share+(i<rem?1:0);});
+ G.winners=wins.map(p=>p.idx);
+ const won=G.pot;G.pot=0;
+ const nm=wins.map(p=>p.name).join(', ');
+ log('쇼다운! '+nm+' 승리 (카드 '+top+')');
+ revealPhase((wins.length>1?'무승부 분배':('🏆 '+nm+' 승리!'))+' (카드 '+top+')',won);
+}
+/* 결과 공개 */
+function revealPhase(headline,won){
+ G.phase='reveal';
+ // 전원에게 카드 공개된 스냅샷 + 결과
+ const cards=G.players.filter(p=>!p.out||G.winners.includes(p.idx)).map(p=>({name:p.name,card:p.card,folded:p.folded,win:G.winners.includes(p.idx),col:p.col}));
+ const payload={t:'reveal',headline,won,cards,winners:G.winners,
+  players:G.players.map(p=>({idx:p.idx,name:p.name,col:p.col,chips:p.chips,out:p.out}))};
+ for(const k in conns){const c=conns[k];if(c&&c.open)try{c.send(JSON.stringify(payload))}catch(e){}}
+ showReveal(payload);
+ setTimeout(()=>{
+  // 탈락 처리
+  G.players.forEach(p=>{if(p.chips<=0)p.out=true;});
+  $('ovReveal').classList.remove('on');
+  if(alivePlayers().length<=1)return endGame();
+  startHand(false);
+ },3600);
+}
+function showReveal(o){
+ $('revT').textContent='결과';
+ $('revCards').innerHTML=o.cards.map(c=>{
+  const cls=c.card<=4?'lo':c.card>=8?'hi':'';
+  return `<div style="text-align:center"><div class="cardface small ${cls} ${c.win?'':''}" style="${c.win?'box-shadow:0 0 0 3px #4be37a,0 3px 0 #0006':c.folded?'opacity:.4':''}">${c.card}</div><div style="font-size:11px;color:${c.col};font-weight:700;max-width:52px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(c.name)}</div></div>`;
+ }).join('');
+ $('revMsg').textContent=o.headline+(o.won?('  💰+'+o.won):'');
+ $('ovReveal').classList.add('on');
+}
+/* 게임 종료 */
+function endGame(){
+ G.phase='over';
+ const rank=G.players.slice().sort((a,b)=>b.chips-a.chips);
+ const payload={t:'end',winner:rank[0].idx,stand:rank.map(p=>({name:p.name,chips:p.chips,col:p.col,idx:p.idx}))};
+ for(const k in conns){const c=conns[k];if(c&&c.open)try{c.send(JSON.stringify(payload))}catch(e){}}
+ showEnd(payload);
+}
+function showEnd(o){
+ $('ovReveal').classList.remove('on');
+ const win=o.winner===MY;
+ $('endT').textContent=win?'🏆 우승!':'게임 종료';
+ $('endStand').innerHTML=o.stand.map((s,i)=>`<div class="sr"><span>${['🥇','🥈','🥉','4위'][i]||''} ${esc(s.name)}${s.idx===MY?' (나)':''}</span><span style="color:var(--gold)">💰${s.chips}</span></div>`).join('');
+ $('ovEnd').classList.add('on');
+ if(win&&MODE&&Object.keys(conns).length+ (MODE==='guest'?1:0) >=1) reportWin('ip');
+}
+
+/* ===== 렌더 ===== */
+function render(v){
+ if(!v||v.lobby)return;
+ $('handNo').textContent=v.hand+'판';
+ $('pot').textContent='💰 '+v.pot;
+ $('curbet').textContent=v.curBet>0?('콜 '+v.curBet):'';
+ const me=v.players.find(p=>p.idx===v.me);
+ // 상대들
+ const opp=v.players.filter(p=>p.idx!==v.me);
+ $('opps').innerHTML=opp.map(p=>{
+  const cls=p.card<=4?'lo':p.card>=8?'hi':'';
+  const face=p.out?`<div class="cardface small" style="opacity:.3">–</div>`:(p.folded?`<div class="cardface small hidden">✕</div>`:`<div class="cardface small ${cls}">${p.card||'?'}</div>`);
+  let st=p.out?'탈락':p.folded?'폴드':p.allin?'올인':(p.idx===v.turn&&v.phase==='play'?'고민 중…':'');
+  if(p.dc)st='⚠️나감';
+  return `<div class="seat ${p.idx===v.turn&&v.phase==='play'?'turn':''} ${p.folded||p.out?'folded':''}">
+   <div class="nm" style="color:${p.col}">${esc(p.name)}${p.ai?' 🤖':''}</div>
+   ${face}
+   <div class="ch">💰${p.chips}${p.bet?(' · 베팅'+p.bet):''}</div>
+   <div class="st">${st}</div></div>`;
+ }).join('');
+ // 나
+ if(me){
+  const mc=$('mycard');
+  if(v.phase==='reveal'&&me.card){mc.className='cardface'+(me.card<=4?' lo':me.card>=8?' hi':'');mc.textContent=me.card;}
+  else{mc.className='cardface hidden';mc.textContent='?';}
+  $('menm').textContent=me.name+' (나)'+(me.folded?' · 폴드':me.allin?' · 올인':'');
+  $('mech').textContent='💰'+me.chips+(me.bet?(' · 베팅'+me.bet):'');
+ }
+ $('log').innerHTML=(v.logs||[]).map(esc).join('<br>');
+ // 액션 버튼
+ renderActs(v,me);
+}
+function renderActs(v,me){
+ const box=$('acts'),rb=$('raisebox');rb.classList.remove('on');
+ const myTurn=v.phase==='play'&&v.turn===v.me&&me&&!me.folded&&!me.out&&!me.allin;
+ if(!myTurn){box.className='acts hide';box.innerHTML='';return;}
+ box.className='acts';
+ const toCall=v.curBet-me.bet;
+ const callLbl=toCall<=0?'체크':('콜 '+Math.min(toCall,me.chips));
+ box.innerHTML='';
+ const bFold=mk('폴드','r',()=>act({type:'fold'}));
+ const bCall=mk(callLbl,'',()=>act({type:'call'}));
+ const bRaise=mk('레이즈 ▲','g',()=>{rb.classList.toggle('on');});
+ box.append(bFold,bCall,bRaise);
+ // 레이즈 옵션
+ rb.innerHTML='';
+ [1,2,5].forEach(n=>{if(toCall+n<me.chips+1)rb.append(mk('+'+n,'',()=>act({type:'raise',n})));});
+ if(me.chips>toCall)rb.append(mk('올인','r',()=>act({type:'raise',n:me.chips})));
+}
+function mk(t,cls,fn){const b=document.createElement('button');b.className='btn'+(cls?' '+cls:'');b.textContent=t;b.onclick=fn;return b;}
+function act(a){
+ $('acts').className='acts hide';$('raisebox').classList.remove('on');
+ if(MODE==='host')hostAct(MY,a);else send({t:'act',a});
+}
+
+/* ===== 공개 방 / 랭킹 ===== */
+const GAME='ip';let PUBon=false;
+function annRoom(t){try{fetch('https://ntfy.sh/pomok-rooms-b6e19d42a7c3',{method:'POST',body:JSON.stringify({v:1,t,g:GAME,c:CODE,n:myName(),p:(G?G.players.length:1)})}).catch(()=>{})}catch(e){}}
+function reportWin(g){const FB=(window.POMOK_FB||'').replace(/\/+$/,'');const n=myName();if(!FB||!n||n==='이름없음')return;
+ const key=encodeURIComponent(n.replace(/[.#$\[\]\/\x00-\x1f\x7f]/g,'_'));
+ fetch(`${FB}/ranking/${g}/${key}.json`,{method:'PATCH',body:JSON.stringify({n,w:{'.sv':{increment:1}},t:{'.sv':'timestamp'}})}).then(r=>{if(r.ok)$('endRank').textContent='랭킹에 1승이 기록되었습니다.'}).catch(()=>{})}
+
+/* 코드로 바로 입장 */
+if(/^#join=\d{4}$/.test(location.hash)){const c=location.hash.slice(6);history.replaceState(null,'',location.pathname);$('codeIn').value=c;}
+</script>
+</body></html>
