@@ -227,7 +227,7 @@ $('bAddAI').onclick=()=>{if(MODE!=='host'||G.started)return;if(G.players.length>
 $('bStart').onclick=()=>{if(MODE!=='host'||G.started)return;if(G.players.length<2){$('wmsg').textContent='2명 이상이어야 시작할 수 있어요';return;}beginVote();};
 function beginVote(){
  G.started=true;G.phase='vote';G.voteOpts=shuffle(THEMES.slice()).slice(0,3);G.votes={};
- enterGame();const opts=G.voteOpts.map(t=>({id:t.id,n:t.n}));
+ enterGame();const opts=G.voteOpts.map(t=>({id:t.id,n:t.n,img:t.img}));
  bcast({t:'vote',opts});showVote(opts,id=>castVote(0,id));
  // AI auto votes
  G.players.forEach(p=>{if(p.ai)G.votes[p.idx]=pick(G.voteOpts).id;});
@@ -284,7 +284,7 @@ function setHint(t){if(MODE==='host'){G.hint=t;}}
 function showVote(opts,cb){
  const m=$('mbox');
  m.innerHTML='<h3>🗺️ 맵 투표</h3><p class="d">플레이할 맵을 고르세요 (과반수, 동점이면 랜덤)</p><div class="offer">'+
-  opts.map(o=>`<button data-v="${o.id}" style="font-size:16px;text-align:center">${o.n}</button>`).join('')+'</div><p class="d" id="voteInfo" style="margin-top:8px">투표 대기 중…</p>';
+  opts.map(o=>`<button data-v="${o.id}" style="font-size:15px;text-align:center;padding:0;overflow:hidden;border-radius:12px">${o.img?`<span style="display:block;height:62px;background:url(${o.img}) center/cover"></span>`:''}<span style="display:block;padding:8px 6px">${o.n}</span></button>`).join('')+'</div><p class="d" id="voteInfo" style="margin-top:8px">투표 대기 중…</p>';
  m.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{m.querySelectorAll('[data-v]').forEach(x=>x.style.opacity=x.dataset.v===b.dataset.v?'1':'.4');$('voteInfo').textContent='투표 완료! 결과를 기다리는 중…';cb(b.dataset.v);});
  openOv();
 }
@@ -311,14 +311,16 @@ function genBoard(len){
 }
 let COLS=8,cellEls=[];
 const THEMES=[
- {id:'ocean',n:'🐙 유령선 바다',bg:'radial-gradient(ellipse at 50% 28%,#2f6a8e,#0a2c44 58%,#05192a)'},
- {id:'beach',n:'🏖️ 해변 섬',bg:'radial-gradient(ellipse at 50% 24%,#2aa6c7,#0f5f86 44%,#07354e)'},
- {id:'ice',n:'❄️ 빙하 지대',bg:'radial-gradient(ellipse at 50% 30%,#cdebff,#7fb9e0 50%,#3f72a0)'},
- {id:'lava',n:'🌋 용암 지옥',bg:'radial-gradient(ellipse at 50% 36%,#ff954a,#a62f12 38%,#180604)'},
- {id:'haunted',n:'👻 유령 저택',bg:'radial-gradient(ellipse at 50% 30%,#3f6157,#1c312c 52%,#0a1411)'},
- {id:'space',n:'🚀 우주 정거장',bg:'radial-gradient(ellipse at 50% 28%,#5142a0,#1b1646 52%,#070518)'}
+ {id:'ocean',n:'🐙 유령선 바다',bg:'radial-gradient(ellipse at 50% 28%,#2f6a8e,#0a2c44 58%,#05192a)',img:'map-ocean.jpg'},
+ {id:'haunted',n:'👻 유령 저택',bg:'radial-gradient(ellipse at 50% 30%,#3f6157,#1c312c 52%,#0a1411)',img:'map-haunted.jpg'},
+ {id:'lava',n:'🌋 용암 지옥',bg:'radial-gradient(ellipse at 50% 36%,#ff954a,#a62f12 38%,#180604)',img:'map-lava.jpg'},
+ {id:'space',n:'🚀 우주 정거장',bg:'radial-gradient(ellipse at 50% 28%,#5142a0,#1b1646 52%,#070518)',img:'map-space.jpg'}
 ];
-function applyTheme(id){const t=THEMES.find(x=>x.id===id);if(!t)return;document.body.style.background=t.bg;const st=$('stage');if(st)st.style.background='transparent';}
+function applyTheme(id){const t=THEMES.find(x=>x.id===id);if(!t)return;
+ document.body.style.background=t.bg;
+ const st=$('stage');
+ if(st){if(t.img){st.style.background=`linear-gradient(#0b1f2e55,#061018aa),url(${t.img}) center/cover no-repeat`;}else{st.style.background='transparent';}}
+}
 function curState(){return MODE==='host'?state():V;}
 
 /* ===== 렌더 ===== */
