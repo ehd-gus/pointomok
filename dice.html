@@ -236,7 +236,7 @@ function onGuest(o){
  else if(o.t==='full'){lob('방이 가득 찼거나 이미 시작됐어요');MODE=null;try{peer.destroy()}catch(e){}peer=null;}
  else if(o.t==='state'){V=o;enterGame();renderView();}
  else if(o.t==='pop'){pop(o.text);}
- else if(o.t==='runmg'){runMini(o.game,win=>send({t:'act',a:{resp:'mg',win}}));}
+ else if(o.t==='runmg'){runMini(o.game,(win,time)=>send({t:'act',a:{resp:'mg',win,time}}));}
  else if(o.t==='runshop'){guestShop();}
  else if(o.t==='vote'){enterGame();showVote(o.opts,id=>send({t:'act',a:{vote:id}}));}
  else if(o.t==='die'){guestDie(o.f);}
@@ -380,7 +380,7 @@ function closeOv(){$('ov').classList.add('hide')}
 function hostAct(idx,a){
  if(idx==null||!G||!G.started)return;
  if(a.vote){castVote(idx,a.vote);return;}
- if(a.resp){if(G._pend&&G._pend.idx===idx){const r=G._pend.res;G._pend=null;r(a.resp==='mg'?!!a.win:undefined);}return;}
+ if(a.resp){if(a.resp==='mg'&&G._pends&&G._pends[idx]){const f=G._pends[idx];delete G._pends[idx];f(!!a.win,a.time);return;}if(G._pend&&G._pend.idx===idx){const r=G._pend.res;G._pend=null;r(a.resp==='shop'?undefined:!!a.win);}return;}
  if(a.buy){if(G._shop&&G._shop.idx===idx){buyItem(idx,a.buy);pushState();}return;}
  if(idx!==G.turn||G.busy)return;
  if(a.roll){if(a.slow){useSlowConsume(idx);}takeTurn(idx,a.val,!!a.slow);return;}
@@ -441,11 +441,7 @@ async function resolveTile(p){
  if(t.type==='card'){const c=pick(CARDS);bpop('🃏 '+c.t);log(`${p.name}: ${c.t}`);await sleep(650);c.f(p);pushState();if(p.pos>=G.len-1)await finish(p);return;}
  if(t.type==='warp'){const d=1+rnd(G.len-2);bpop('🌀 워프!');log(`${p.name}: 워프 → ${d}칸`);await sleep(450);p.pos=d;pushState();await sleep(150);if(await bombCheck(p))return;await resolveTile(p);return;}
  if(t.type==='shop'){setHint(`${p.name} 상점 이용 중…`);pushState();await askPlayer(p.idx,{t:'runshop'});return;}
- if(t.type==='mini'){const game=pick(MINIS).name;setHint(`${p.name} 미니게임 중…`);log(`🎮 ${p.name}: ${game}`);pushState();
-  const win=await askPlayer(p.idx,{t:'runmg',game});
-  if(win){p.gold+=400;bpop('🎮 성공! +3칸');log(`${p.name}: ${game} 성공! +3칸 💰400`);await sleep(300);await step(p,3);}
-  else{bpop('🎮 실패…');if(await blocked(p))return;log(`${p.name}: ${game} 실패 -2칸`);await sleep(300);move(p,-2);}
-  return;}
+ if(t.type==='mini'){await groupMini();return;}
 }
 async function blocked(p){
  if(p.ins>0){p.ins--;bpop('🛡️ 보험!');log(`${p.name}: 보험으로 벌칙 무효`);pushState();await sleep(500);return true;}
@@ -491,6 +487,29 @@ async function useItem(idx,k){
 }
 function placeBomb(p){const ahead=[];for(let i=p.pos+2;i<G.len-1&&i<=p.pos+7;i++)ahead.push(i);if(!ahead.length){p.items.bomb++;return;}const tile=pick(ahead);G.bombs.push({tile,owner:p});bpop('💣 폭탄 설치!');log(`${p.name}: ${tile}칸에 폭탄`);pushState();}
 
+/* ===== 전원 미니게임 (한 명 걸리면 다 같이, 이기면 코인) ===== */
+async function groupMini(){
+ const game=pick(MINIS).name;const g=MINIS.find(m=>m.name===game);
+ const active=G.players.filter(p=>!p.done);
+ setHint('🎮 모두 미니게임: '+game);log(`🎮 전원 미니게임: ${game}`);bpop('🎮 모두 미니게임!\n'+game);pushState();await sleep(600);
+ G._pends={};const res={};
+ await Promise.all(active.map(p=>new Promise(resolve=>{
+  if(p.ai){res[p.idx]={win:Math.random()<(g.aiWin||.5),time:1500+Math.random()*7000};return resolve();}
+  if(p.idx===0){runMini(game,(w,t)=>{res[0]={win:w,time:t||1e9};resolve();});return;}
+  const c=conns[p.idx];
+  if(!c||!c.open){res[p.idx]={win:false,time:1e9};return resolve();}
+  G._pends[p.idx]=(w,t)=>{res[p.idx]={win:!!w,time:t||1e9};resolve();};
+  try{c.send(JSON.stringify({t:'runmg',game}))}catch(e){res[p.idx]={win:false,time:1e9};return resolve();}
+  setTimeout(()=>{if(G._pends[p.idx]){const f=G._pends[p.idx];delete G._pends[p.idx];f(false,1e9);}},30000);
+ })));
+ const winners=active.filter(p=>res[p.idx]&&res[p.idx].win).sort((a,b)=>res[a.idx].time-res[b.idx].time);
+ if(winners.length){
+  const best=winners[0];best.gold+=600;log(`🏆 ${best.name}: 미니게임 1등! 💰600`);
+  winners.slice(1).forEach(p=>{p.gold+=250;log(`${p.name}: 성공 💰250`);});
+  bpop('🏆 '+best.name+' 승리! 💰600');
+ }else{bpop('아무도 성공 못 함 😅');log('미니게임: 성공자 없음');}
+ setHint('');pushState();await sleep(1000);
+}
 /* ===== 방장: 플레이어에게 상호작용 요청 ===== */
 function askPlayer(idx,dir){
  return new Promise(res=>{
@@ -545,7 +564,7 @@ function runMini(name,cb){
  const game=MINIS.find(m=>m.name===name)||MINIS[0];
  const m=$('mbox');m.innerHTML=`<h3>🎮 ${game.name}</h3><p class="d">${game.desc}</p><div id="mg"></div>`;openOv();
  $('mg').innerHTML=`<button class="btn g" style="font-size:17px;padding:13px 24px" id="mgStart">시작</button>`;
- $('mgStart').onclick=()=>{game.run(win=>{const mg=$('mg');if(mg)mg.innerHTML=`<div class="result ${win?'win':'lose'}">${win?'성공! 🎉':'실패… 😵'}</div>`;setTimeout(()=>{closeOv();cb(win);},900);});};
+ $('mgStart').onclick=()=>{const t0=performance.now();game.run(win=>{const mg=$('mg');if(mg)mg.innerHTML=`<div class="result ${win?'win':'lose'}">${win?'성공! 🎉':'실패… 😵'}</div>`;setTimeout(()=>{closeOv();cb(win,performance.now()-t0);},900);});};
 }
 function mgArea(html){$('mg').innerHTML=html;return $('mg');}
 function mgCanvas(w,h,sub){
