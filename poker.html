@@ -47,8 +47,18 @@ a.back{color:var(--dim);font-size:13px;text-decoration:none}
 .cardface.hidden{background:repeating-linear-gradient(45deg,#1d4668,#1d4668 7px,#15344f 7px,#15344f 14px);color:#9fc4d8;font-size:30px}
 .cardface.lo{color:#b5321f}.cardface.hi{color:#1457a8}
 #table{flex:1;display:flex;align-items:center;justify-content:center;min-height:0}
-#table .felt{width:100%;height:100%;border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+#table .felt{position:relative;overflow:hidden;width:100%;height:100%;border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
  background:radial-gradient(ellipse at 50% 42%,#1f6b52,#0e3a2c 68%,#0a241c);box-shadow:inset 0 0 70px #00000088,inset 0 0 0 6px #0b2a20}
+.decor{position:absolute;inset:0;pointer-events:none;z-index:0}
+.decor .ring{position:absolute;left:50%;top:50%;width:min(58vw,230px);height:min(58vw,230px);transform:translate(-50%,-50%);border-radius:50%;border:2px dashed #ffffff22;box-shadow:0 0 0 14px #ffffff0a}
+.decor .emblem{position:absolute;left:50%;top:22%;transform:translateX(-50%);text-align:center;font-weight:900;font-size:30px;letter-spacing:5px;color:#ffffff12;line-height:1;white-space:nowrap}
+.decor .suit{position:absolute;font-size:34px;opacity:.14;color:#fff}
+.decor .suit.r{color:#ff6b6b;opacity:.17}
+.decor .s1{left:9%;top:12%}.decor .s2{right:9%;top:12%}.decor .s3{left:9%;bottom:12%}.decor .s4{right:9%;bottom:12%}
+.decor .stk{position:absolute;bottom:10%;display:flex;flex-direction:column-reverse;align-items:center}
+.decor .stk.l{left:14%}.decor .stk.r{right:14%}
+.decor .stk i{width:30px;height:8px;border-radius:50%;margin-top:-4px;border:1px dashed #ffffff66;box-shadow:0 1px 1px #0007}
+#pot,#bigmsg{position:relative;z-index:2}
 #pot{display:flex;align-items:center;justify-content:center}
 .chip{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;font-size:11px;font-weight:900;color:#fff;
  background:radial-gradient(circle at 50% 42%,#cf4133 0 54%,#a52f22 56%);border:2px dashed #ffffffb0;box-shadow:0 1px 2px #0007;vertical-align:middle}
@@ -105,7 +115,16 @@ a.back{color:var(--dim);font-size:13px;text-decoration:none}
  <div id="game">
   <div id="topbar"><span id="handNo">1판</span><span id="curbet"></span></div>
   <div id="opps"></div>
-  <div id="table"><div class="felt"><div id="pot">💰 0</div><div id="bigmsg"></div></div></div>
+  <div id="table"><div class="felt">
+   <div class="decor" aria-hidden="true">
+    <span class="ring"></span>
+    <span class="emblem">DEVIL<br>POKER</span>
+    <span class="suit s1">♠</span><span class="suit r s2">♥</span><span class="suit r s3">♦</span><span class="suit s4">♣</span>
+    <span class="stk l"><i style="background:#cf4133"></i><i style="background:#3b86cf"></i><i style="background:#f0c048"></i><i style="background:#cf4133"></i></span>
+    <span class="stk r"><i style="background:#3b86cf"></i><i style="background:#f0c048"></i><i style="background:#cf4133"></i></span>
+   </div>
+   <div id="pot">💰 0</div><div id="bigmsg"></div>
+  </div></div>
   <div id="me">
    <div class="cardface hidden" id="mycard">?</div>
    <div class="nm" id="menm"></div><div class="ch" id="mech"></div>
