@@ -540,6 +540,14 @@ function showMiniResult(win){
 function mgArea(html){$('mg').innerHTML=html;return $('mg');}
 
 /* 각 미니게임: run(done) → done(true/false) */
+function mgCanvas(w,h,sub){
+ mgArea(`<div class="mgSub">${sub}</div><canvas id="mgc" width="${w}" height="${h}" style="width:100%;max-width:${w}px;background:#15110f;border-radius:12px;touch-action:none;display:block;margin:0 auto"></canvas><div class="mgSub" id="mgi" style="margin-top:6px"></div>`);
+ const c=$('mgc'),ctx=c.getContext('2d');
+ const pt=e=>{const r=c.getBoundingClientRect();return [(e.clientX-r.left)*w/r.width,(e.clientY-r.top)*h/r.height]};
+ const tap=cb=>c.addEventListener('pointerdown',e=>{e.preventDefault();const [x,y]=pt(e);cb(x,y)});
+ return {c,ctx,pt,tap,info:t=>{const i=$('mgi');if(i)i.textContent=t}};
+}
+
 const MINIS=[
  {name:'반응속도',desc:'초록으로 바뀌면 최대한 빨리 누르세요. 미리 누르면 실패!',aiWin:0.55,run(done){
   const a=mgArea('<div class="mgSub">초록 되면 탭!</div><button class="bigbtn" id="rb" style="background:#c0392f">대기…</button>');
@@ -639,6 +647,64 @@ const MINIS=[
   const upd=()=>{ptr.style.transform=`translateX(${(i-(n-1)/2)*26}px)`;};
   const loop=()=>{i=(i+1)%n;upd();raf=setTimeout(loop,spd);};loop();
   $('stop').onclick=()=>{clearTimeout(raf);mgArea(`<div class="result">${slots[i]}</div>`);setTimeout(()=>done(slots[i]==='⭐'),700);};
+ }},
+ {name:'사격장',desc:'튀어나오는 과녁을 탭해서 쏘세요! (8초 안에 6개)',aiWin:0.5,run(done){
+  const {ctx,tap,info}=mgCanvas(300,200,'🎯 과녁을 탭!');let hits=0,t=8,ts=[],over=false;
+  tap((x,y)=>{for(const g of ts){if(g.alive&&Math.hypot(g.x-x,g.y-y)<g.r+8){g.alive=false;hits++;if(hits>=6){over=true;clearInterval(iv);clearInterval(sp);done(true);}}}});
+  const sp=setInterval(()=>ts.push({x:30+Math.random()*240,y:30+Math.random()*140,r:14+Math.random()*7,born:performance.now(),life:1300,alive:true}),620);
+  const loop=()=>{if(over)return;const now=performance.now();ts=ts.filter(g=>g.alive&&now-g.born<g.life);ctx.clearRect(0,0,300,200);for(const g of ts){ctx.fillStyle='#e0525c';ctx.beginPath();ctx.arc(g.x,g.y,g.r,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(g.x,g.y,g.r*.55,0,7);ctx.fill();ctx.fillStyle='#e0525c';ctx.beginPath();ctx.arc(g.x,g.y,g.r*.22,0,7);ctx.fill();}requestAnimationFrame(loop);};loop();
+  const iv=setInterval(()=>{t--;info(t+'초 · '+hits+'/6');if(t<=0){over=true;clearInterval(iv);clearInterval(sp);done(hits>=6);}},1000);
+ }},
+ {name:'브롤 서바이벌',desc:'몰려오는 적을 탭해서 쏘세요! 닿으면 끝 (10초 생존)',aiWin:0.45,run(done){
+  const {ctx,tap,info}=mgCanvas(300,220,'🔫 적을 탭해서 격추!');const me={x:150,y:110};let t=10,en=[],over=false,kills=0;
+  tap((x,y)=>{let bi=-1,bd=26;en.forEach((g,i)=>{if(g.alive){const d=Math.hypot(g.x-x,g.y-y);if(d<bd){bd=d;bi=i}}});if(bi>=0){en[bi].alive=false;kills++;}});
+  const sp=setInterval(()=>{const a=Math.random()*7;en.push({x:150+Math.cos(a)*170,y:110+Math.sin(a)*170,alive:true})},640);en.push({x:320,y:110,alive:true});
+  const loop=()=>{if(over)return;ctx.clearRect(0,0,300,220);ctx.fillStyle='#5fa8ff';ctx.beginPath();ctx.arc(me.x,me.y,13,0,7);ctx.fill();en=en.filter(g=>g.alive);for(const g of en){const dx=me.x-g.x,dy=me.y-g.y,d=Math.hypot(dx,dy)||1;g.x+=dx/d*0.78;g.y+=dy/d*0.78;ctx.fillStyle='#e0525c';ctx.beginPath();ctx.arc(g.x,g.y,11,0,7);ctx.fill();if(d<22){over=true;clearInterval(iv);clearInterval(sp);return done(false);}}requestAnimationFrame(loop);};loop();
+  const iv=setInterval(()=>{t--;info(t+'초 · '+kills+'킬');if(t<=0){over=true;clearInterval(iv);clearInterval(sp);done(true);}},1000);
+ }},
+ {name:'운석 피하기',desc:'좌우로 움직여 떨어지는 운석을 피하세요! (8초)',aiWin:0.5,run(done){
+  const {c,ctx,pt,info}=mgCanvas(300,240,'☄️ 드래그로 피하기');const me={x:150,y:216,r:12};let t=8,rk=[],over=false,drag=false;
+  c.addEventListener('pointerdown',e=>{drag=true;me.x=pt(e)[0]});
+  c.addEventListener('pointermove',e=>{if(drag)me.x=Math.max(12,Math.min(288,pt(e)[0]))});
+  const up=()=>drag=false;addEventListener('pointerup',up);
+  const sp=setInterval(()=>rk.push({x:20+Math.random()*260,y:-10,r:8+Math.random()*10,v:2.2+Math.random()*2.6}),400);
+  const loop=()=>{if(over)return;ctx.clearRect(0,0,300,240);ctx.fillStyle='#5fa8ff';ctx.beginPath();ctx.arc(me.x,me.y,me.r,0,7);ctx.fill();rk=rk.filter(k=>k.y<252);for(const k of rk){k.y+=k.v;ctx.fillStyle='#c08a55';ctx.beginPath();ctx.arc(k.x,k.y,k.r,0,7);ctx.fill();if(Math.hypot(k.x-me.x,k.y-me.y)<k.r+me.r-3){over=true;clearInterval(iv);clearInterval(sp);return done(false);}}requestAnimationFrame(loop);};loop();
+  const iv=setInterval(()=>{t--;info(t+'초');if(t<=0){over=true;clearInterval(iv);clearInterval(sp);done(true);}},1000);
+ }},
+ {name:'저격',desc:'움직이는 표적을 저격! 6발로 3번 명중',aiWin:0.45,run(done){
+  const {ctx,tap,info}=mgCanvas(300,200,'🎯 6발 · 3명중');let ammo=6,hit=0,over=false;const g={x:150,y:100,r:12,vx:2.6,vy:1.9};
+  tap((x,y)=>{if(over||ammo<=0)return;ammo--;if(Math.hypot(g.x-x,g.y-y)<g.r+5){hit++;g.x=30+Math.random()*240;g.y=30+Math.random()*140;}info('남은 '+ammo+'발 · '+hit+'/3');if(hit>=3){over=true;done(true);}else if(ammo<=0){over=true;setTimeout(()=>done(false),350);}});
+  const loop=()=>{if(over)return;g.x+=g.vx;g.y+=g.vy;if(g.x<14||g.x>286)g.vx*=-1;if(g.y<14||g.y>186)g.vy*=-1;ctx.clearRect(0,0,300,200);ctx.strokeStyle='#4be37a';ctx.lineWidth=2;ctx.beginPath();ctx.arc(g.x,g.y,g.r,0,7);ctx.stroke();ctx.beginPath();ctx.moveTo(g.x-g.r-4,g.y);ctx.lineTo(g.x+g.r+4,g.y);ctx.moveTo(g.x,g.y-g.r-4);ctx.lineTo(g.x,g.y+g.r+4);ctx.stroke();requestAnimationFrame(loop);};loop();info('남은 6발 · 0/3');setTimeout(()=>{if(!over){over=true;done(hit>=3)}},13000);
+ }},
+ {name:'클레이 사격',desc:'날아가는 원반을 탭해서 맞히세요! (10초, 5개)',aiWin:0.45,run(done){
+  const {ctx,tap,info}=mgCanvas(300,200,'🥏 원반 격추! 5개');let hit=0,over=false,ds=[];
+  tap((x,y)=>{for(const d of ds){if(d.alive&&Math.hypot(d.x-x,d.y-y)<18){d.alive=false;hit++;if(hit>=5){over=true;clearInterval(iv);clearInterval(sp);done(true);}}}});
+  const sp=setInterval(()=>{const l=Math.random()<.5;ds.push({x:l?-10:310,y:150+Math.random()*30,vx:(l?1:-1)*(2.3+Math.random()*1.5),vy:-(3+Math.random()),g:0.06,alive:true})},760);
+  const loop=()=>{if(over)return;ctx.clearRect(0,0,300,200);ds=ds.filter(d=>d.alive&&d.x>-20&&d.x<320&&d.y<212);for(const d of ds){d.x+=d.vx;d.y+=d.vy;d.vy+=d.g;ctx.fillStyle='#e9c46a';ctx.beginPath();ctx.ellipse(d.x,d.y,12,6,0,0,7);ctx.fill();}requestAnimationFrame(loop);};loop();
+  let t=10;const iv=setInterval(()=>{t--;info(t+'초 · '+hit+'/5');if(t<=0){over=true;clearInterval(iv);clearInterval(sp);done(hit>=5);}},1000);
+ }},
+ {name:'점프 러너',desc:'탭해서 점프! 장애물을 넘어 8초 버티기',aiWin:0.5,run(done){
+  const {c,ctx,info}=mgCanvas(300,160,'⬆️ 탭하면 점프');const ground=132;const me={x:48,y:ground,vy:0,r:12};let obs=[],t=8,over=false;
+  c.addEventListener('pointerdown',()=>{if(me.y>=ground-1)me.vy=-8});
+  const sp=setInterval(()=>obs.push({x:312,w:14+Math.random()*12,h:20+Math.random()*24}),820+Math.random()*500);
+  const loop=()=>{if(over)return;ctx.clearRect(0,0,300,160);me.vy+=0.5;me.y+=me.vy;if(me.y>ground){me.y=ground;me.vy=0}ctx.fillStyle='#4be37a';ctx.beginPath();ctx.arc(me.x,me.y-me.r,me.r,0,7);ctx.fill();ctx.strokeStyle='#6a5a3a';ctx.beginPath();ctx.moveTo(0,ground);ctx.lineTo(300,ground);ctx.stroke();obs=obs.filter(o=>o.x>-20);for(const o of obs){o.x-=3.3;ctx.fillStyle='#e0525c';ctx.fillRect(o.x,ground-o.h,o.w,o.h);if(me.x+me.r>o.x&&me.x-me.r<o.x+o.w&&me.y>ground-o.h+2){over=true;clearInterval(iv);clearInterval(sp);return done(false);}}requestAnimationFrame(loop);};loop();
+  const iv=setInterval(()=>{t--;info(t+'초');if(t<=0){over=true;clearInterval(iv);clearInterval(sp);done(true);}},1000);
+ }},
+ {name:'조준 추적',desc:'표적을 손가락으로 계속 따라다니세요! (6초 중 3.5초 유지)',aiWin:0.5,run(done){
+  const {c,ctx,pt,info}=mgCanvas(300,210,'🎯 표적 위에 손가락 유지');const g={x:150,y:105,vx:2.2,vy:1.8,r:22};let fx=-99,fy=-99,on=0,t=6,over=false,down=false;
+  const set=e=>{const [x,y]=pt(e);fx=x;fy=y};
+  c.addEventListener('pointerdown',e=>{down=true;set(e)});c.addEventListener('pointermove',e=>{if(down)set(e)});
+  const up=()=>down=false;addEventListener('pointerup',up);
+  let last=performance.now();
+  const loop=()=>{if(over)return;const now=performance.now(),dt=(now-last)/1000;last=now;g.x+=g.vx;g.y+=g.vy;if(g.x<24||g.x>276)g.vx*=-1;if(g.y<24||g.y>186)g.vy*=-1;const hit=down&&Math.hypot(g.x-fx,g.y-fy)<g.r;if(hit)on+=dt;ctx.clearRect(0,0,300,210);ctx.fillStyle=hit?'#4be37a55':'#e0525c55';ctx.beginPath();ctx.arc(g.x,g.y,g.r,0,7);ctx.fill();ctx.strokeStyle=hit?'#4be37a':'#e0525c';ctx.lineWidth=3;ctx.beginPath();ctx.arc(g.x,g.y,g.r,0,7);ctx.stroke();if(down){ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(fx,fy,5,0,7);ctx.fill();}requestAnimationFrame(loop);};loop();
+  const iv=setInterval(()=>{t--;info(t+'초 · 유지 '+on.toFixed(1)+'/3.5');if(t<=0){over=true;clearInterval(iv);done(on>=3.5);}},1000);
+ }},
+ {name:'좀비 디펜스',desc:'사방에서 오는 좀비를 탭으로 막으세요! 3마리 통과하면 끝 (12초)',aiWin:0.45,run(done){
+  const {ctx,tap,info}=mgCanvas(300,220,'🧟 좀비를 탭! 집을 지켜');const home={x:150,y:110};let t=12,z=[],over=false,leak=0,kills=0;
+  tap((x,y)=>{let bi=-1,bd=24;z.forEach((g,i)=>{if(g.alive){const d=Math.hypot(g.x-x,g.y-y);if(d<bd){bd=d;bi=i}}});if(bi>=0){z[bi].alive=false;kills++;}});
+  const sp=setInterval(()=>{const a=Math.random()*7;z.push({x:150+Math.cos(a)*180,y:110+Math.sin(a)*180,alive:true})},620);
+  const loop=()=>{if(over)return;ctx.clearRect(0,0,300,220);ctx.fillStyle='#e9c46a';ctx.fillRect(home.x-13,home.y-13,26,26);z=z.filter(g=>g.alive);for(const g of z){const dx=home.x-g.x,dy=home.y-g.y,d=Math.hypot(dx,dy)||1;g.x+=dx/d*0.7;g.y+=dy/d*0.7;ctx.fillStyle='#6abf4a';ctx.beginPath();ctx.arc(g.x,g.y,10,0,7);ctx.fill();if(d<18){g.alive=false;leak++;if(leak>=3){over=true;clearInterval(iv);clearInterval(sp);return done(false);}}}info(t+'초 · 통과 '+leak+'/3 · '+kills+'킬');requestAnimationFrame(loop);};loop();
+  const iv=setInterval(()=>{t--;if(t<=0){over=true;clearInterval(iv);clearInterval(sp);done(true);}},1000);
  }}
 ];
 </script>
