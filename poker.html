@@ -49,7 +49,15 @@ a.back{color:var(--dim);font-size:13px;text-decoration:none}
 #table{flex:1;display:flex;align-items:center;justify-content:center;min-height:0}
 #table .felt{width:100%;height:100%;border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
  background:radial-gradient(ellipse at 50% 42%,#1f6b52,#0e3a2c 68%,#0a241c);box-shadow:inset 0 0 70px #00000088,inset 0 0 0 6px #0b2a20}
-#pot{font-size:32px;font-weight:900;color:var(--gold);text-shadow:0 2px 0 #0007}
+#pot{display:flex;align-items:center;justify-content:center}
+.chip{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;font-size:11px;font-weight:900;color:#fff;
+ background:radial-gradient(circle at 50% 42%,#cf4133 0 54%,#a52f22 56%);border:2px dashed #ffffffb0;box-shadow:0 1px 2px #0007;vertical-align:middle}
+.chip.blue{background:radial-gradient(circle at 50% 42%,#3b86cf 0 54%,#1d4f85 56%)}
+.chip.gold{background:radial-gradient(circle at 50% 42%,#f0c048 0 54%,#c7901a 56%);color:#2a1c00;border-color:#fff3c0}
+.chip.bet{width:22px;height:22px;font-size:10px;margin-left:2px}
+.chip.pot{width:60px;height:60px;font-size:21px;border-width:3px;
+ box-shadow:0 4px 0 #9a7210,0 8px 0 #7c5c0c,0 11px 10px #0008}
+.stack{display:inline-flex;gap:2px;align-items:center}
 #me{display:flex;flex-direction:column;align-items:center;gap:2px}
 #me .cardface{width:70px;height:98px;font-size:38px;margin:0}
 #me .nm{font-weight:800}#me .ch{color:var(--gold);font-size:15px}
@@ -369,7 +377,7 @@ function showReveal(o){
   const cls=c.card<=4?'lo':c.card>=8?'hi':'';
   return `<div style="text-align:center"><div class="cardface small ${cls} ${c.win?'':''}" style="${c.win?'box-shadow:0 0 0 3px #4be37a,0 3px 0 #0006':c.folded?'opacity:.4':''}">${c.card}</div><div style="font-size:11px;color:${c.col};font-weight:700;max-width:52px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(c.name)}</div></div>`;
  }).join('');
- $('revMsg').textContent=o.headline+(o.won?('  💰+'+o.won):'');
+ $('revMsg').innerHTML=esc(o.headline)+(o.won?(' <span class="chip gold bet">+'+o.won+'</span>'):'');
  $('ovReveal').classList.add('on');
 }
 /* 게임 종료 */
@@ -384,7 +392,7 @@ function showEnd(o){
  $('ovReveal').classList.remove('on');
  const win=o.winner===MY;
  $('endT').textContent=win?'🏆 우승!':'게임 종료';
- $('endStand').innerHTML=o.stand.map((s,i)=>`<div class="sr"><span>${['🥇','🥈','🥉','4위'][i]||''} ${esc(s.name)}${s.idx===MY?' (나)':''}</span><span style="color:var(--gold)">💰${s.chips}</span></div>`).join('');
+ $('endStand').innerHTML=o.stand.map((s,i)=>`<div class="sr"><span>${['🥇','🥈','🥉','4위'][i]||''} ${esc(s.name)}${s.idx===MY?' (나)':''}</span><span class="chip gold" style="width:30px;height:30px">${s.chips}</span></div>`).join('');
  $('ovEnd').classList.add('on');
  if(win&&MODE&&Object.keys(conns).length+ (MODE==='guest'?1:0) >=1) reportWin('ip');
 }
@@ -393,8 +401,8 @@ function showEnd(o){
 function render(v){
  if(!v||v.lobby)return;
  $('handNo').textContent=v.hand+'판';
- $('pot').textContent='💰 '+v.pot;
- $('curbet').textContent=v.curBet>0?('콜 '+v.curBet):'';
+ $('pot').innerHTML=`<span class="chip gold pot">${v.pot}</span>`;
+ $('curbet').innerHTML=v.curBet>0?('콜 <span class="chip bet">'+v.curBet+'</span>'):'';
  const me=v.players.find(p=>p.idx===v.me);
  // 상대들
  const opp=v.players.filter(p=>p.idx!==v.me);
@@ -406,7 +414,7 @@ function render(v){
   return `<div class="seat ${p.idx===v.turn&&v.phase==='play'?'turn':''} ${p.folded||p.out?'folded':''}">
    <div class="nm" style="color:${p.col}">${esc(p.name)}${p.ai?' 🤖':''}</div>
    ${face}
-   <div class="ch">💰${p.chips}${p.bet?(' · 베팅'+p.bet):''}</div>
+   <div class="ch stack" style="justify-content:center"><span class="chip blue">${p.chips}</span>${p.bet?`<span class="chip bet">${p.bet}</span>`:''}</div>
    <div class="st">${st}</div></div>`;
  }).join('');
  // 나
@@ -415,7 +423,7 @@ function render(v){
   if(v.phase==='reveal'&&me.card){mc.className='cardface'+(me.card<=4?' lo':me.card>=8?' hi':'');mc.textContent=me.card;}
   else{mc.className='cardface hidden';mc.textContent='?';}
   $('menm').textContent=me.name+' (나)'+(me.folded?' · 폴드':me.allin?' · 올인':'');
-  $('mech').textContent='💰'+me.chips+(me.bet?(' · 베팅'+me.bet):'');
+  $('mech').innerHTML=`<span class="chip blue">${me.chips}</span>`+(me.bet?`<span class="chip bet">${me.bet}</span>`:'');
  }
  $('log').innerHTML=(v.logs||[]).map(esc).join('<br>');
  // 액션 버튼
