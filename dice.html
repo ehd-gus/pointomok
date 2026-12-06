@@ -31,7 +31,9 @@ button{font:inherit;cursor:pointer;color:inherit}
 #rotate{position:fixed;inset:0;z-index:999;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#07293b;text-align:center;padding:24px}
 #rotate .ph{font-size:60px;animation:rot 1.6s ease-in-out infinite}
 @keyframes rot{0%,40%{transform:rotate(0)}60%,100%{transform:rotate(90deg)}}
-@media (orientation:portrait){#rotate{display:flex}#app{display:none!important}}
+@media (orientation:portrait){#rotate{display:flex}#app{display:none!important}
+ body.forceland #rotate{display:none}
+ body.forceland #app{display:flex!important;position:fixed;top:0;left:100vw;width:100vh;height:100vw;transform-origin:top left;transform:rotate(90deg)}}
 #app{height:100%;display:flex;flex-direction:column}
 /* 로비 */
 #lobby{flex:1;overflow:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;text-align:center}
@@ -109,7 +111,7 @@ button{font:inherit;cursor:pointer;color:inherit}
 </style>
 </head>
 <body>
-<div id="rotate"><div class="ph">📱</div><h2>가로로 돌려주세요</h2><p style="color:#9fc4d8">이 게임은 가로 화면에서만 플레이할 수 있어요.</p></div>
+<div id="rotate"><div class="ph">📱</div><h2>가로로 돌려주세요</h2><p style="color:#9fc4d8">이 게임은 가로 화면에서만 플레이할 수 있어요.</p><button class="btn g" id="goLand" style="font-size:17px;padding:13px 24px">가로로 전환</button><p id="landMsg" style="color:#9fc4d8;font-size:12px;min-height:16px"></p></div>
 <div id="app">
  <section id="lobby">
   <h1>🎲 복불복 주사위판</h1>
@@ -147,6 +149,12 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function myName(){return ($('nick').value||'').trim().slice(0,6)||'이름없음';}
 try{const sv=localStorage.getItem('pomok-name');if(sv)$('nick').value=sv;}catch(e){}
+$('goLand').onclick=async()=>{
+ const msg=$('landMsg');msg.textContent='';
+ try{const el=document.documentElement;if(el.requestFullscreen)await el.requestFullscreen();else if(el.webkitRequestFullscreen)await el.webkitRequestFullscreen();}catch(e){}
+ try{ if(screen.orientation&&screen.orientation.lock) await screen.orientation.lock('landscape'); }catch(e){}
+ setTimeout(()=>{ if(matchMedia('(orientation:portrait)').matches){ document.body.classList.add('forceland'); msg.textContent='자동 회전이 안 되면 휴대폰을 가로로 돌려주세요.'; } },400);
+};
 
 /* ===== 네트워크 ===== */
 const PID=c=>'devilplan-dice-'+c;
@@ -570,7 +578,7 @@ function mgArea(html){$('mg').innerHTML=html;return $('mg');}
 function mgCanvas(w,h,sub){
  mgArea(`<div class="mgSub">${sub}</div><canvas id="mgc" width="${w}" height="${h}" style="width:100%;max-width:${w}px;background:#06202e;border-radius:12px;touch-action:none;display:block;margin:0 auto"></canvas><div class="mgSub" id="mgi" style="margin-top:6px"></div>`);
  const c=$('mgc'),ctx=c.getContext('2d');
- const pt=e=>{const r=c.getBoundingClientRect();return [(e.clientX-r.left)*w/r.width,(e.clientY-r.top)*h/r.height]};
+ const pt=e=>{const r=c.getBoundingClientRect();if(document.body.classList.contains('forceland')){return [(e.clientY-r.top)*w/r.height,(r.right-e.clientX)*h/r.width];}return [(e.clientX-r.left)*w/r.width,(e.clientY-r.top)*h/r.height]};
  const tap=cb=>c.addEventListener('pointerdown',e=>{e.preventDefault();const[x,y]=pt(e);cb(x,y)});
  return {c,ctx,pt,tap,info:t=>{const i=$('mgi');if(i)i.textContent=t}};
 }
