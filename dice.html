@@ -33,7 +33,7 @@ button{font:inherit;cursor:pointer;color:inherit}
 @keyframes rot{0%,40%{transform:rotate(0)}60%,100%{transform:rotate(90deg)}}
 @media (orientation:portrait){#rotate{display:flex}#app{display:none!important}
  body.forceland #rotate{display:none}
- body.forceland #app{display:flex!important;position:fixed;top:0;left:100vw;width:100vh;height:100vw;transform-origin:top left;transform:rotate(90deg)}}
+ body.forceland #app{display:flex!important}}
 #app{height:100%;display:flex;flex-direction:column}
 /* 로비 */
 #lobby{flex:1;overflow:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;text-align:center}
@@ -149,10 +149,25 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function myName(){return ($('nick').value||'').trim().slice(0,6)||'이름없음';}
 try{const sv=localStorage.getItem('pomok-name');if(sv)$('nick').value=sv;}catch(e){}
+function landFit(){
+ const app=$('app');
+ if(document.body.classList.contains('forceland')){
+  const w=window.innerWidth,h=window.innerHeight;
+  app.style.position='fixed';app.style.top='0';app.style.left='0';
+  app.style.width=h+'px';app.style.height=w+'px';
+  app.style.transformOrigin='0 0';
+  app.style.transform='rotate(90deg) translateY(-'+w+'px)';
+ }else{
+  app.style.position=app.style.top=app.style.left=app.style.width=app.style.height=app.style.transform=app.style.transformOrigin='';
+ }
+}
 $('goLand').onclick=()=>{
- document.body.classList.add('forceland');            // 즉시 CSS 강제 가로 (자동회전 무관)
+ document.body.classList.add('forceland');landFit();
  try{const el=document.documentElement;(el.requestFullscreen||el.webkitRequestFullscreen||function(){}).call(el);}catch(e){}
+ setTimeout(landFit,300);
 };
+addEventListener('resize',landFit);
+addEventListener('orientationchange',()=>setTimeout(landFit,250));
 
 /* ===== 네트워크 ===== */
 const PID=c=>'devilplan-dice-'+c;
