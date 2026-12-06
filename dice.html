@@ -145,7 +145,7 @@ const pick=a=>a[rnd(a.length)];
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
-function myName(){const n=($('nick').value||'').trim();return n||('플레이어');}
+function myName(){return ($('nick').value||'').trim().slice(0,6)||'이름없음';}
 try{const sv=localStorage.getItem('pomok-name');if(sv)$('nick').value=sv;}catch(e){}
 
 /* ===== 네트워크 ===== */
@@ -168,7 +168,7 @@ $('bCreate').onclick=()=>{if(MODE)return;try{localStorage.setItem('pomok-name',m
   peer.on('error',e=>lob('연결 오류: '+e.type));
  });
 };
-$('bJoin').onclick=()=>{if(MODE)return;const code=($('codeIn').value||'').trim();if(!/^\d{4}$/.test(code)){lob('방 코드 4자리를 입력하세요');return}
+$('bJoin').onclick=()=>{if(MODE)return;if(!($('nick').value||'').trim()){lob('먼저 내 이름을 입력하세요');$('nick').focus();return;}const code=($('codeIn').value||'').trim();if(!/^\d{4}$/.test(code)){lob('방 코드 4자리를 입력하세요');return}
  try{localStorage.setItem('pomok-name',myName())}catch(e){}
  MODE='guest';CODE=code;lob('접속 중…');
  (window.NET_READY||Promise.resolve()).then(()=>{
