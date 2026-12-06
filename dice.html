@@ -149,11 +149,9 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function myName(){return ($('nick').value||'').trim().slice(0,6)||'이름없음';}
 try{const sv=localStorage.getItem('pomok-name');if(sv)$('nick').value=sv;}catch(e){}
-$('goLand').onclick=async()=>{
- const msg=$('landMsg');msg.textContent='';
- try{const el=document.documentElement;if(el.requestFullscreen)await el.requestFullscreen();else if(el.webkitRequestFullscreen)await el.webkitRequestFullscreen();}catch(e){}
- try{ if(screen.orientation&&screen.orientation.lock) await screen.orientation.lock('landscape'); }catch(e){}
- setTimeout(()=>{ if(matchMedia('(orientation:portrait)').matches){ document.body.classList.add('forceland'); msg.textContent='자동 회전이 안 되면 휴대폰을 가로로 돌려주세요.'; } },400);
+$('goLand').onclick=()=>{
+ document.body.classList.add('forceland');            // 즉시 CSS 강제 가로 (자동회전 무관)
+ try{const el=document.documentElement;(el.requestFullscreen||el.webkitRequestFullscreen||function(){}).call(el);}catch(e){}
 };
 
 /* ===== 네트워크 ===== */
