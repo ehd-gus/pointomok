@@ -357,9 +357,13 @@ function doAction(idx,a){
   p.acted=true;afterAction();return;
  }
  if(a.type==='fold'){
-  p.folded=true;p.acted=true;log(p.name+' 폴드');
+  p.folded=true;p.acted=true;
+  let pen=0;
+  if(p.card===MAXCARD){pen=Math.min(10,p.chips);p.chips-=pen;G.pot+=pen;}
+  log(p.name+' 폴드'+(pen?' 💥10 벌금 -'+pen:''));
+  if(pen)popAll('💥 '+p.name+' 10 들고 다이! 벌금 -'+pen);
   const left=activeBettors();
-  if(left.length===1){G.pot=G.pot;return soleWinner(left[0]);}
+  if(left.length===1){return soleWinner(left[0]);}
  }else if(a.type==='call'){
   const pay=Math.min(Math.max(0,toCall),p.chips);p.chips-=pay;p.bet+=pay;G.pot+=pay;p.acted=true;
   if(p.chips<=0)p.allin=true;
