@@ -1,6 +1,6 @@
 <!doctype html><html lang="ko"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>인디언 포커 · 데블데블</title>
+<title>인디아나 포커 · 데블데블</title>
 <style>
 :root{--ink:#eaf6ff;--dim:#9fc4d8;--gold:#ffd45e}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -106,7 +106,7 @@ a.back{color:var(--dim);font-size:13px;text-decoration:none}
 <div id="app">
  <!-- 로비 -->
  <div id="lobby">
-  <h1>🃏 인디언 포커</h1>
+  <h1>🃏 인디아나 포커</h1>
   <p class="sub">내 카드만 안 보여요. 남의 카드·표정 읽고 베팅하세요.</p>
   <div class="card">
    <input id="nick" maxlength="6" placeholder="내 이름 (최대 6자)">
@@ -176,7 +176,7 @@ const pick=a=>a[rnd(a.length)];
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const COLORS=['#ff6b6b','#5fb3ff','#4be37a','#ffd45e'];
-const START_CHIPS=20, ANTE=1, MAXCARD=10, SWAP_COST=3, LOWBALL_CHANCE=0.28;
+const START_CHIPS=20, ANTE=1, MAXCARD=10, SWAP_COST=3, LOWBALL_CHANCE=0.26, JACKPOT_CHANCE=0.16;
 
 function myName(){return ($('nick').value||'').trim().slice(0,6)||'이름없음';}
 try{const sv=localStorage.getItem('pomok-name');if(sv)$('nick').value=sv;}catch(e){}
@@ -275,7 +275,7 @@ function popAll(t){if(MODE==='host'){for(const k in conns){const c=conns[k];if(c
 function viewFor(idx){
  const reveal=G.phase==='reveal';
  return {
-  me:idx,phase:G.phase,pot:G.pot,curBet:G.curBet,turn:G.turn,hand:G.hand,lowball:!!G.lowball,
+  me:idx,phase:G.phase,pot:G.pot,curBet:G.curBet,turn:G.turn,hand:G.hand,lowball:!!G.lowball,jackpot:!!G.jackpot,
   logs:G.logs.slice(),
   players:G.players.map(p=>({idx:p.idx,name:p.name,col:p.col,ai:p.ai,chips:p.chips,folded:p.folded,allin:p.allin,bet:p.bet,out:p.out,swapped:p.swapped,dc:p.dc,
    card:(p.idx===idx&&!reveal)?0:p.card }))
@@ -289,6 +289,7 @@ function startHand(first){
  if(alive.length<=1){return endGame();}
  G.hand++;G.phase='play';G.pot=0;G.curBet=0;G.winners=[];
  G.lowball=Math.random()<LOWBALL_CHANCE;
+ G.jackpot=Math.random()<JACKPOT_CHANCE;
  G.players.forEach(p=>{p.folded=p.out;p.allin=false;p.bet=0;p.acted=false;p.card=0;}); // swapped는 게임당 1회라 초기화 안 함
  // 참가비 + 카드 분배
  alive.forEach(p=>{
@@ -301,7 +302,9 @@ function startHand(first){
  if(!first){do{G.dealer=(G.dealer+1)%G.players.length;}while(G.players[G.dealer].out);}
  log('── '+G.hand+'판 시작 (참가비 '+ANTE+') ──');
  if(G.lowball)log('🔄 역전판! 이번엔 최저 카드가 승리');
- popAll(G.lowball?'🔄 역전판! 최저 카드가 이깁니다':'🃏 '+G.hand+'판 시작');
+ if(G.jackpot)log('💎 유물 판! 우승 상금 2배');
+ let ann;if(G.lowball&&G.jackpot)ann='🔄💎 역전+유물 판!';else if(G.lowball)ann='🔄 역전판! 최저 카드가 이깁니다';else if(G.jackpot)ann='💎 유물 판! 우승 상금 2배';else ann='🃏 '+G.hand+'판 시작';
+ popAll(ann);
  startBetting();
 }
 function activeBettors(){return G.players.filter(p=>!p.folded&&!p.out);}
@@ -409,9 +412,10 @@ function aiAct(idx){
 }
 /* 한 명만 남음 */
 function soleWinner(p){
- p.chips+=G.pot;G.winners=[p.idx];log(p.name+' 단독 승리 (+'+G.pot+')');
- const won=G.pot;G.pot=0;
- revealPhase('🏆 '+p.name+' 승리! (다들 폴드)',won);
+ const won=G.pot;G.pot=0;p.chips+=won;
+ let bonus=0;if(G.jackpot){bonus=won;p.chips+=bonus;}
+ G.winners=[p.idx];log(p.name+' 단독 승리 (+'+won+(bonus?' 💎유물+'+bonus:'')+')');
+ revealPhase('🏆 '+p.name+' 승리! (다들 폴드)'+(bonus?' 💎유물 2배!':''),won+bonus);
 }
 /* 쇼다운 */
 function showdown(){
@@ -421,12 +425,14 @@ function showdown(){
  const wins=left.filter(p=>p.card===best);
  const share=Math.floor(G.pot/wins.length);let rem=G.pot-share*wins.length;
  wins.forEach((p,i)=>{p.chips+=share+(i<rem?1:0);});
- G.winners=wins.map(p=>p.idx);
  const won=G.pot;G.pot=0;
+ let bonus=0;
+ if(G.jackpot){bonus=won;const bs=Math.floor(bonus/wins.length);let br=bonus-bs*wins.length;wins.forEach((p,i)=>p.chips+=bs+(i<br?1:0));}
+ G.winners=wins.map(p=>p.idx);
  const nm=wins.map(p=>p.name).join(', ');
  const tag=(G.lowball?'🔄최저 ':'카드 ')+best;
- log('쇼다운! '+nm+' 승리 ('+tag+')');
- revealPhase((wins.length>1?'무승부 분배':('🏆 '+nm+' 승리!'))+' ('+tag+')',won);
+ log('쇼다운! '+nm+' 승리 ('+tag+')'+(bonus?' 💎유물 2배':''));
+ revealPhase((wins.length>1?'무승부 분배':('🏆 '+nm+' 승리!'))+' ('+tag+')'+(bonus?' 💎유물 2배!':''),won+bonus);
 }
 /* 결과 공개 */
 function revealPhase(headline,won){
@@ -476,8 +482,9 @@ function render(v){
  if(!v||v.lobby)return;
  $('handNo').textContent=v.hand+'판';
  $('pot').innerHTML=`<span class="chip gold pot">${v.pot}</span>`;
- $('curbet').innerHTML=(v.lowball?'<span style="color:#ff9ad2;font-weight:900">🔄 역전판(최저 승)</span> ':'')+(v.curBet>0?('콜 <span class="chip bet">'+v.curBet+'</span>'):'');
- document.querySelector('#table .felt').style.boxShadow=v.lowball?'inset 0 0 70px #00000088,inset 0 0 0 6px #b73a7e':'inset 0 0 70px #00000088,inset 0 0 0 6px #0b2a20';
+ $('curbet').innerHTML=(v.lowball?'<span style="color:#ff9ad2;font-weight:900">🔄 역전판(최저 승)</span> ':'')+(v.jackpot?'<span style="color:#ffd45e;font-weight:900">💎 유물판(2배)</span> ':'')+(v.curBet>0?('콜 <span class="chip bet">'+v.curBet+'</span>'):'');
+ const edge=v.lowball?'#b73a7e':v.jackpot?'#d7a81f':'#0b2a20';
+ document.querySelector('#table .felt').style.boxShadow='inset 0 0 70px #00000088,inset 0 0 0 6px '+edge;
  const me=v.players.find(p=>p.idx===v.me);
  // 상대들
  const opp=v.players.filter(p=>p.idx!==v.me);
