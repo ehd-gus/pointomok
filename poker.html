@@ -289,7 +289,7 @@ function startHand(first){
  if(alive.length<=1){return endGame();}
  G.hand++;G.phase='play';G.pot=0;G.curBet=0;G.winners=[];
  G.lowball=Math.random()<LOWBALL_CHANCE;
- G.players.forEach(p=>{p.folded=p.out;p.allin=false;p.bet=0;p.acted=false;p.swapped=false;p.card=0;});
+ G.players.forEach(p=>{p.folded=p.out;p.allin=false;p.bet=0;p.acted=false;p.card=0;}); // swapped는 게임당 1회라 초기화 안 함
  // 참가비 + 카드 분배
  alive.forEach(p=>{
   if(p.chips<=0){p.out=true;p.folded=true;return;}
