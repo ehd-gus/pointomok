@@ -135,7 +135,7 @@ header nav button,header nav a{background:none;border:0;color:var(--ink);text-de
   <div class="ends"><button class="btn g" id="bL">◀ 왼쪽</button><button class="btn g" id="bR">오른쪽 ▶</button></div>
   <p class="status" id="status"></p>
  </div>
- <div class="card">
+ <div class="card" id="optCard">
   <div class="opt">
    <span>동전 수</span><button class="btn sm" data-n="10">10</button><button class="btn sm" data-n="12">12</button><button class="btn sm" data-n="16">16</button>
    <span style="margin-left:6px">안개</span><button class="btn sm" data-fog="0">없음</button><button class="btn sm" data-fog="0.3">조금</button><button class="btn sm" data-fog="0.5">많이</button>
@@ -143,6 +143,7 @@ header nav button,header nav a{background:none;border:0;color:var(--ink);text-de
   </div>
   <div class="rowb" style="margin-top:12px"><button class="btn r" id="bNew">새 매치</button><button class="btn" id="bQuit">로비로</button></div>
  </div>
+ <div class="rowb" id="onlineCtrl" style="display:none"><button class="btn" id="bQuit2">로비로 나가기</button></div>
 </div>
 
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
@@ -221,7 +222,12 @@ function showWait(){$('mLobby').classList.remove('on');$('mWait').classList.add(
  $('waitCode').textContent=CODE;}
 $('bCancel').onclick=()=>{try{if(PUB)annRoom('close')}catch(e){}location.reload();};
 function closeLobby(){$('mLobby').classList.remove('on');$('mWait').classList.remove('on');}
-function openGame(){$('mLobby').classList.remove('on');$('mWait').classList.remove('on');$('game').style.display='flex';}
+function openGame(){$('mLobby').classList.remove('on');$('mWait').classList.remove('on');$('game').style.display='flex';
+ // 설정(동전수/안개/폭탄·새 매치)은 혼자 연습일 때만. 온라인은 '로비로 나가기'만.
+ const solo=(MODE==='ai');
+ $('optCard').style.display=solo?'block':'none';
+ $('onlineCtrl').style.display=solo?'none':'flex';
+}
 
 // 공개 방 목록
 function annRoom(t){try{fetch('https://ntfy.sh/pomok-rooms-b6e19d42a7c3',{method:'POST',body:JSON.stringify({v:1,t,g:GAME,c:CODE,n:myName(),p:1})}).catch(()=>{})}catch(e){}}
@@ -348,7 +354,7 @@ function act(side){
 $('bL').onclick=()=>act('L');$('bR').onclick=()=>act('R');
 function restart(){if(MODE==='ai'){G={started:true,roundNo:0,wins:[0,0],matchOver:false};newRound(true);}}
 $('bNew').onclick=restart;
-$('bQuit').onclick=()=>{try{if(PUB)annRoom('close')}catch(e){}location.reload();};
+$('bQuit').onclick=$('bQuit2').onclick=()=>{try{if(PUB)annRoom('close')}catch(e){}location.reload();};
 document.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{N=+b.dataset.n;mark('[data-n]',b);restart();});
 document.querySelectorAll('[data-fog]').forEach(b=>b.onclick=()=>{FOG=+b.dataset.fog;mark('[data-fog]',b);restart();});
 document.querySelectorAll('[data-bomb]').forEach(b=>b.onclick=()=>{BOMB=+b.dataset.bomb;mark('[data-bomb]',b);restart();});
