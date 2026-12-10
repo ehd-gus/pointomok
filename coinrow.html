@@ -54,8 +54,38 @@ header a{color:var(--ink);text-decoration:underline;text-underline-offset:5px;fo
 details summary{cursor:pointer;color:var(--gold);font-size:14px}
 .note{color:var(--dim);font-size:13px;line-height:1.7}
 .opt{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px;color:var(--dim)}
+.modal{position:fixed;inset:0;background:rgba(8,5,6,.74);backdrop-filter:blur(3px);display:none;place-items:center;z-index:30;padding:16px}
+.modal.on{display:grid}
+.mbox{background:linear-gradient(180deg,#211718,#1a1314);border:1px solid var(--line);border-radius:12px;padding:24px;max-width:520px;width:100%;max-height:86vh;overflow:auto;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.mbox h2{margin:0 0 12px;font-size:23px;font-weight:700}
+.mbox h3{margin:16px 0 4px;font-size:16px;color:var(--gold)}
+.mbox ul{padding-left:20px;margin:4px 0}
+.mbox li{margin-bottom:7px;line-height:1.6}
+.mbox .ex{background:#160f10;border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:14px;color:var(--dim);line-height:1.7;margin:8px 0}
 </style></head><body>
-<header><h1>🪙 동전 줄다리기</h1><a href="index.html">다른 게임</a></header>
+<header><h1>🪙 동전 줄다리기</h1><nav style="display:flex;gap:18px"><button id="bRule" style="background:none;border:0;text-decoration:underline;text-underline-offset:5px;font-size:15px;padding:0">규칙</button><a href="index.html">다른 게임</a></nav></header>
+
+<div class="modal" id="mRule"><div class="mbox">
+ <h2>🪙 동전 줄다리기 규칙</h2>
+ <h3>목표</h3>
+ <ul><li>한 줄로 놓인 동전들을 나와 AI가 번갈아 하나씩 가져옵니다.</li>
+ <li>동전에 적힌 숫자가 점수. <b>모은 숫자 합이 더 큰 사람이 승리</b>합니다.</li></ul>
+ <h3>가져오는 법</h3>
+ <ul><li>아무거나 못 집어요. <b>줄의 맨 왼쪽 끝 or 맨 오른쪽 끝</b>, 둘 중 하나만 가져올 수 있어요.</li>
+ <li>내가 끝 동전을 가져가면 줄이 한 칸 줄고, 그다음은 AI 차례. 이렇게 번갈아 하다 동전이 다 떨어지면 끝.</li>
+ <li>동전이 짝수 개라 나와 AI가 똑같은 개수를 나눠 갖게 됩니다.</li></ul>
+ <h3>🌫️ 안개 동전 (핵심)</h3>
+ <ul><li><b>?</b> 로 표시된 안개 동전은 <b>값이 가려져 있어요.</b> 가져오기 전엔 숫자를 알 수 없습니다.</li>
+ <li>가져오는 순간 값이 공개되고 그 점수가 들어갑니다. <b>도박이자 정보 싸움</b>이에요.</li></ul>
+ <div class="ex">예) 줄이 <b>7 ? 3 ? 9</b> 라면, 지금 가져올 수 있는 건 왼쪽 <b>7</b> 또는 오른쪽 <b>9</b>. 9가 커 보여도, 가져가면 상대가 그다음 좋은 끝을 챙깁니다. 눈앞 숫자만 보지 말고 <b>그 뒤까지 읽어야</b> 이깁니다.</div>
+ <h3>이기는 법 (수싸움)</h3>
+ <ul><li>큰 동전을 그냥 집으면, 그 바람에 <b>더 큰 동전이 상대 쪽 끝에 열릴</b> 수 있어요.</li>
+ <li>"내가 이걸 가져가면 상대는 뭘 가져갈까?"를 끝까지 따져보는 게 핵심 — AI는 이걸 미니맥스로 계산합니다.</li></ul>
+ <h3>설정</h3>
+ <ul><li><b>동전 수</b> 8·10·12, <b>안개</b> 없음·조금·많이로 난이도 조절.</li>
+ <li><b>선공 바꾸기</b>로 누가 먼저 할지 변경. <b>AI 생각 보기</b>를 켜면 AI의 추정·계산이 보여요.</li></ul>
+ <button class="btn r" data-close style="width:100%;margin-top:16px">닫기</button>
+</div></div>
 <div class="wrap">
 
  <div class="scores">
@@ -204,6 +234,9 @@ function finish(){
 }
 
 /* 이벤트 */
+$('bRule').onclick=()=>$('mRule').classList.add('on');
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>$('mRule').classList.remove('on'));
+$('mRule').onclick=e=>{if(e.target.id==='mRule')$('mRule').classList.remove('on');};
 $('bL').onclick=()=>take('L');$('bR').onclick=()=>take('R');
 $('bNew').onclick=newGame;
 $('bWho').onclick=()=>{aiFirst=!aiFirst;newGame();};
