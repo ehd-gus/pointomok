@@ -1,0 +1,219 @@
+<!doctype html><html lang="ko"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>동전 줄다리기 · 데블데블</title>
+<meta name="theme-color" content="#120d0e">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#141011;--paper:#2a2325;--ink:#ece4dc;--dim:#a89c95;--red:#b3343a;--red2:#7a1f25;--navy:#1b2a6e;--gold:#e9c46a;--gold2:#a07a22;--line:#4a3d3d;--good:#5bb97a;--blue:#6ea8ff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{color:var(--ink);font:16px/1.5 "Nanum Myeongjo","Hahmlet",serif;
+ background:radial-gradient(ellipse at 50% 40%,#2b2224 0,#141011 70%),var(--bg);
+ background-image:radial-gradient(ellipse at 50% 40%,rgba(60,45,46,.55),transparent 70%),repeating-linear-gradient(0deg,#171213 0 140px,#120e0f 140px 142px)}
+button{font:inherit;color:inherit;cursor:pointer}
+header{display:flex;align-items:center;justify-content:space-between;padding:13px max(4vw,16px);background:#0d0a0b;border-bottom:1px solid #2c2426}
+header h1{margin:0;font-size:20px;font-weight:700;letter-spacing:.02em}
+header a{color:var(--ink);text-decoration:underline;text-underline-offset:5px;font-size:15px}
+.wrap{max-width:600px;margin:0 auto;padding:16px max(4vw,16px) 60px;display:flex;flex-direction:column;gap:16px}
+.btn{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-weight:700;color:var(--ink)}
+.btn:active{transform:scale(.96)}
+.btn.r{background:linear-gradient(135deg,var(--red),var(--red2));border-color:#d46b6f;color:#fff}
+.btn.g{background:linear-gradient(135deg,var(--gold),var(--gold2));border-color:#f0d487;color:#2a1c00}
+.btn.sm{padding:6px 11px;font-size:14px;border-radius:8px}
+.btn[disabled]{opacity:.35}
+.card{background:linear-gradient(180deg,#211718,#1a1314);border:1px solid var(--line);border-radius:12px;padding:16px}
+/* 점수 */
+.scores{display:flex;gap:10px}
+.sc{flex:1;border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center;background:#160f10;transition:border-color .2s,box-shadow .2s}
+.sc.me{border-color:#2f4a78}.sc.ai{border-color:#5a3030}
+.sc.turn{box-shadow:0 0 0 2px var(--gold)}
+.sc .who{font-size:14px;color:var(--dim)}
+.sc.me .who{color:var(--blue)}.sc.ai .who{color:#ff8a8f}
+.sc .pt{font-size:34px;font-weight:700;font-variant-numeric:tabular-nums}
+.sc .taken{font-size:12px;color:var(--dim);min-height:16px;word-break:break-all}
+/* 동전 줄 */
+.rowwrap{overflow-x:auto;padding:8px 2px}
+.coins{display:flex;gap:8px;align-items:center;justify-content:center;min-width:min-content;padding:4px}
+.coin{width:52px;height:52px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;position:relative;
+ background:radial-gradient(circle at 50% 38%,#f0c048 0 55%,#b8860b 56%);color:#2a1c00;border:3px solid #e9c46a;box-shadow:0 2px 3px #0007;font-variant-numeric:tabular-nums}
+.coin.fog{background:repeating-linear-gradient(45deg,#2a2325,#2a2325 6px,#221c1d 6px,#221c1d 12px);color:var(--dim);border-color:#5a4a4a}
+.coin.end{cursor:pointer}
+.coin.end.pick-me{box-shadow:0 0 0 3px var(--blue),0 2px 3px #0007}
+.coin.end.pick-ai{box-shadow:0 0 0 3px var(--red)}
+.coin.endL::after,.coin.endR::after{content:'';position:absolute;top:50%;width:0;height:0;border:7px solid transparent}
+.ends{display:flex;gap:10px;justify-content:center;margin-top:12px}
+.ends .btn{min-width:130px}
+.status{text-align:center;font-size:17px;font-weight:700;min-height:24px;margin-top:4px}
+.status .g{color:var(--good)}.status .b{color:#ff8a8f}
+.cap{color:var(--dim);font-size:13px}
+.rowb{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:4px}
+.think{margin-top:10px;font-size:13px;color:var(--dim);background:#160f10;border:1px dashed var(--line);border-radius:8px;padding:9px 11px;line-height:1.6;display:none}
+.think.on{display:block}
+.think b{color:var(--gold)}
+details summary{cursor:pointer;color:var(--gold);font-size:14px}
+.note{color:var(--dim);font-size:13px;line-height:1.7}
+.opt{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px;color:var(--dim)}
+</style></head><body>
+<header><h1>🪙 동전 줄다리기</h1><a href="index.html">다른 게임</a></header>
+<div class="wrap">
+
+ <div class="scores">
+  <div class="sc me" id="scMe"><div class="who">나 🔵</div><div class="pt" id="ptMe">0</div><div class="taken" id="tkMe"></div></div>
+  <div class="sc ai" id="scAi"><div class="who">AI 🔴</div><div class="pt" id="ptAi">0</div><div class="taken" id="tkAi"></div></div>
+ </div>
+
+ <div class="card">
+  <p class="cap" style="text-align:center;margin:0 0 6px">양 끝 동전만 가져올 수 있어요. 더 많이 모은 사람이 승리! <b style="color:var(--gold)">안개 동전(?)</b>은 가져올 때 값이 드러나요.</p>
+  <div class="rowwrap"><div class="coins" id="coins"></div></div>
+  <div class="ends"><button class="btn g" id="bL">◀ 왼쪽 가져오기</button><button class="btn g" id="bR">오른쪽 가져오기 ▶</button></div>
+  <p class="status" id="status">당신 차례예요. 양 끝 중 하나를 가져오세요.</p>
+  <div class="think" id="think"></div>
+ </div>
+
+ <div class="card">
+  <div class="opt">
+   <span>동전 수</span>
+   <button class="btn sm" data-n="8">8</button><button class="btn sm" data-n="10">10</button><button class="btn sm" data-n="12">12</button>
+   <span style="margin-left:8px">안개</span>
+   <button class="btn sm" data-fog="0">없음</button><button class="btn sm" data-fog="0.3">조금</button><button class="btn sm" data-fog="0.5">많이</button>
+  </div>
+  <div class="rowb" style="margin-top:12px">
+   <button class="btn r" id="bNew">새 판</button>
+   <button class="btn" id="bWho">선공 바꾸기</button>
+   <button class="btn" id="bThink">AI 생각 보기</button>
+  </div>
+ </div>
+
+ <details class="card"><summary>📝 이 게임에 들어간 AI 개념 (생기부용)</summary>
+  <p class="note" style="margin-top:10px">
+  • <b>게임트리 탐색 · 미니맥스</b>: AI는 "내가 한 끝을 가져가면, 상대는 남은 줄에서 자기 이득을 최대(=내 이득 최소)로 가져간다"를 끝까지 가정하고 역으로 계산해 더 유리한 끝을 고릅니다. (동전 줄 양끝 선택은 미니맥스/동적계획의 고전 예제)<br>
+  • <b>알파베타·메모이제이션</b>: 같은 구간 계산을 저장해 탐색량을 줄입니다.<br>
+  • <b>결측치(Missing value) 대치</b>: 안개 동전은 값을 모르는 <b>결측값</b>입니다. AI는 아직 안 드러난 안개 값을 <b>공개된 동전들의 평균</b>으로 추정(대치)한 뒤 그 추정 보드로 미니맥스를 돌립니다. 동전이 드러날수록 추정이 정확해져 AI 판단도 좋아집니다. → 전처리(결측치 대치)가 의사결정에 직접 영향을 주는 구조.
+  </p>
+ </details>
+
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const rnd=n=>Math.floor(Math.random()*n);
+let N=8,FOG=0.3,aiFirst=false,showThink=false;
+let val=[],fog=[],taken=[],i0=0,j0=0,turn='me',over=false;
+let meSum=0,aiSum=0,meList=[],aiList=[];
+
+function newGame(){
+ val=[];fog=[];taken=[];
+ for(let k=0;k<N;k++)val.push(1+rnd(9));
+ // 안개 위치 무작위
+ const nf=Math.round(N*FOG);const idx=[...Array(N).keys()];
+ for(let k=idx.length-1;k>0;k--){const r=rnd(k+1);[idx[k],idx[r]]=[idx[r],idx[k]];}
+ const fogSet=new Set(idx.slice(0,nf));
+ for(let k=0;k<N;k++)fog.push(fogSet.has(k));
+ taken=Array(N).fill(false);
+ i0=0;j0=N-1;meSum=aiSum=0;meList=[];aiList=[];over=false;
+ turn=aiFirst?'ai':'me';
+ $('think').classList.toggle('on',showThink);
+ render();
+ if(turn==='ai'){setStatus('AI 선공…');setTimeout(aiTurn,500);}
+ else setStatus('당신 차례예요. 양 끝 중 하나를 가져오세요.');
+}
+
+function render(){
+ const box=$('coins');box.innerHTML='';
+ for(let k=i0;k<=j0;k++){
+  const c=document.createElement('div');
+  const isEnd=(k===i0||k===j0);
+  c.className='coin'+(fog[k]?' fog':'')+(isEnd?' end':'');
+  c.textContent=fog[k]?'?':val[k];
+  if(isEnd&&!over&&turn==='me'){c.onclick=()=>take(k===i0?'L':'R');}
+  box.appendChild(c);
+ }
+ $('ptMe').textContent=meSum;$('ptAi').textContent=aiSum;
+ $('tkMe').textContent=meList.join(' ');$('tkAi').textContent=aiList.join(' ');
+ $('scMe').classList.toggle('turn',turn==='me'&&!over);
+ $('scAi').classList.toggle('turn',turn==='ai'&&!over);
+ const can=!over&&turn==='me'&&i0<=j0;
+ $('bL').disabled=!can;$('bR').disabled=!can;
+ $('bL').textContent=can?('◀ 왼쪽'+(fog[i0]?' (안개)':' '+val[i0])):'◀ 왼쪽 가져오기';
+ $('bR').textContent=can?((fog[j0]?'오른쪽 (안개)':'오른쪽 '+val[j0])+' ▶'):'오른쪽 가져오기 ▶';
+}
+function setStatus(h){$('status').innerHTML=h;}
+
+function take(side){
+ if(over||turn!=='me'||i0>j0)return;
+ claim(side,'me');
+ if(finish())return;
+ turn='ai';render();setStatus('AI가 끝수를 읽는 중…');setTimeout(aiTurn,560);
+}
+function claim(side,who){
+ const k=side==='L'?i0:j0;
+ const v=val[k];fog[k]=false; // 가져오면 값 공개
+ if(side==='L')i0++;else j0--;
+ if(who==='me'){meSum+=v;meList.push(v);}else{aiSum+=v;aiList.push(v);}
+}
+
+/* ===== 결측치 대치 + 미니맥스 ===== */
+function estimate(){
+ // 공개(안개 아님)된, 아직 안 가져간 동전들의 평균으로 안개값 대치
+ const known=[];for(let k=i0;k<=j0;k++)if(!fog[k])known.push(val[k]);
+ const mean=known.length?known.reduce((a,b)=>a+b,0)/known.length:5;
+ const est=[];for(let k=i0;k<=j0;k++)est.push(fog[k]?mean:val[k]);
+ return {est,mean,fogCount:est.length-known.length};
+}
+function aiTurn(){
+ if(over||turn!=='ai')return;
+ if(i0>j0){finish();return;}
+ const {est,mean,fogCount}=estimate();
+ // est는 i0..j0 구간 배열. 미니맥스로 양끝 비교
+ const memo=new Map();
+ function best(i,j){ // 둘 중 둘 사람의 (현재-상대) 최대 우위
+  if(i>j)return 0;
+  const key=i*1000+j;if(memo.has(key))return memo.get(key);
+  const L=est[i-i0]-best(i+1,j);
+  const R=est[j-i0]-best(i,j-1);
+  const v=Math.max(L,R);memo.set(key,v);return v;
+ }
+ const gl=est[0]-best(i0+1,j0);
+ const gr=est[est.length-1]-best(i0,j0-1);
+ const side=gl>=gr?'L':'R';
+ // 생각 패널
+ if(showThink){
+  $('think').innerHTML=`🔴 <b>AI 생각</b> — 안개 ${fogCount}개를 공개값 평균 <b>${mean.toFixed(1)}</b>로 추정.<br>왼쪽 선택 가치 <b>${gl.toFixed(1)}</b> · 오른쪽 선택 가치 <b>${gr.toFixed(1)}</b> → <b>${side==='L'?'왼쪽':'오른쪽'}</b> 선택 (미니맥스로 끝까지 읽음)`;
+ }
+ // 선택 하이라이트
+ const cells=$('coins').children;const pickIdx=side==='L'?0:cells.length-1;
+ if(cells[pickIdx])cells[pickIdx].classList.add('pick-ai','end');
+ setTimeout(()=>{
+  claim(side,'ai');
+  if(finish())return;
+  turn='me';render();setStatus('당신 차례예요.');
+ },480);
+}
+
+function finish(){
+ render();
+ if(i0<=j0)return false;
+ over=true;
+ let msg;
+ if(meSum>aiSum)msg='<span class="g">🎉 당신 승리! '+meSum+' : '+aiSum+'</span>';
+ else if(meSum<aiSum)msg='<span class="b">AI 승리 '+aiSum+' : '+meSum+'</span>';
+ else msg='무승부! '+meSum+' : '+aiSum;
+ setStatus(msg);
+ render();
+ return true;
+}
+
+/* 이벤트 */
+$('bL').onclick=()=>take('L');$('bR').onclick=()=>take('R');
+$('bNew').onclick=newGame;
+$('bWho').onclick=()=>{aiFirst=!aiFirst;newGame();};
+$('bThink').onclick=()=>{showThink=!showThink;$('bThink').textContent=showThink?'AI 생각 숨기기':'AI 생각 보기';$('think').classList.toggle('on',showThink);if(!showThink)$('think').innerHTML='';};
+document.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{N=+b.dataset.n;markSel('[data-n]',b);newGame();});
+document.querySelectorAll('[data-fog]').forEach(b=>b.onclick=()=>{FOG=+b.dataset.fog;markSel('[data-fog]',b);newGame();});
+function markSel(sel,b){document.querySelectorAll(sel).forEach(x=>x.classList.remove('g'));b.classList.add('g');}
+// 초기 선택 표시
+document.querySelector('[data-n="8"]').classList.add('g');
+document.querySelector('[data-fog="0.3"]').classList.add('g');
+newGame();
+</script>
+</body></html>
