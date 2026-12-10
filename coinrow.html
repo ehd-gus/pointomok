@@ -48,9 +48,6 @@ header a{color:var(--ink);text-decoration:underline;text-underline-offset:5px;fo
 .status .g{color:var(--good)}.status .b{color:#ff8a8f}
 .cap{color:var(--dim);font-size:13px}
 .rowb{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:4px}
-.think{margin-top:10px;font-size:13px;color:var(--dim);background:#160f10;border:1px dashed var(--line);border-radius:8px;padding:9px 11px;line-height:1.6;display:none}
-.think.on{display:block}
-.think b{color:var(--gold)}
 details summary{cursor:pointer;color:var(--gold);font-size:14px}
 .note{color:var(--dim);font-size:13px;line-height:1.7}
 .opt{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px;color:var(--dim)}
@@ -98,7 +95,6 @@ details summary{cursor:pointer;color:var(--gold);font-size:14px}
   <div class="rowwrap"><div class="coins" id="coins"></div></div>
   <div class="ends"><button class="btn g" id="bL">◀ 왼쪽 가져오기</button><button class="btn g" id="bR">오른쪽 가져오기 ▶</button></div>
   <p class="status" id="status">당신 차례예요. 양 끝 중 하나를 가져오세요.</p>
-  <div class="think" id="think"></div>
  </div>
 
  <div class="card">
@@ -111,23 +107,14 @@ details summary{cursor:pointer;color:var(--gold);font-size:14px}
   <div class="rowb" style="margin-top:12px">
    <button class="btn r" id="bNew">새 판</button>
    <button class="btn" id="bWho">선공 바꾸기</button>
-   <button class="btn" id="bThink">AI 생각 보기</button>
   </div>
  </div>
-
- <details class="card"><summary>📝 이 게임에 들어간 AI 개념 (생기부용)</summary>
-  <p class="note" style="margin-top:10px">
-  • <b>게임트리 탐색 · 미니맥스</b>: AI는 "내가 한 끝을 가져가면, 상대는 남은 줄에서 자기 이득을 최대(=내 이득 최소)로 가져간다"를 끝까지 가정하고 역으로 계산해 더 유리한 끝을 고릅니다. (동전 줄 양끝 선택은 미니맥스/동적계획의 고전 예제)<br>
-  • <b>알파베타·메모이제이션</b>: 같은 구간 계산을 저장해 탐색량을 줄입니다.<br>
-  • <b>결측치(Missing value) 대치</b>: 안개 동전은 값을 모르는 <b>결측값</b>입니다. AI는 아직 안 드러난 안개 값을 <b>공개된 동전들의 평균</b>으로 추정(대치)한 뒤 그 추정 보드로 미니맥스를 돌립니다. 동전이 드러날수록 추정이 정확해져 AI 판단도 좋아집니다. → 전처리(결측치 대치)가 의사결정에 직접 영향을 주는 구조.
-  </p>
- </details>
 
 </div>
 <script>
 const $=id=>document.getElementById(id);
 const rnd=n=>Math.floor(Math.random()*n);
-let N=8,FOG=0.3,aiFirst=false,showThink=false;
+let N=8,FOG=0.3,aiFirst=false;
 let val=[],fog=[],taken=[],i0=0,j0=0,turn='me',over=false;
 let meSum=0,aiSum=0,meList=[],aiList=[];
 
@@ -142,7 +129,6 @@ function newGame(){
  taken=Array(N).fill(false);
  i0=0;j0=N-1;meSum=aiSum=0;meList=[];aiList=[];over=false;
  turn=aiFirst?'ai':'me';
- $('think').classList.toggle('on',showThink);
  render();
  if(turn==='ai'){setStatus('AI 선공…');setTimeout(aiTurn,500);}
  else setStatus('당신 차례예요. 양 끝 중 하나를 가져오세요.');
@@ -206,10 +192,6 @@ function aiTurn(){
  const gl=est[0]-best(i0+1,j0);
  const gr=est[est.length-1]-best(i0,j0-1);
  const side=gl>=gr?'L':'R';
- // 생각 패널
- if(showThink){
-  $('think').innerHTML=`🔴 <b>AI 생각</b> — 안개 ${fogCount}개를 공개값 평균 <b>${mean.toFixed(1)}</b>로 추정.<br>왼쪽 선택 가치 <b>${gl.toFixed(1)}</b> · 오른쪽 선택 가치 <b>${gr.toFixed(1)}</b> → <b>${side==='L'?'왼쪽':'오른쪽'}</b> 선택 (미니맥스로 끝까지 읽음)`;
- }
  // 선택 하이라이트
  const cells=$('coins').children;const pickIdx=side==='L'?0:cells.length-1;
  if(cells[pickIdx])cells[pickIdx].classList.add('pick-ai','end');
@@ -240,7 +222,6 @@ $('mRule').onclick=e=>{if(e.target.id==='mRule')$('mRule').classList.remove('on'
 $('bL').onclick=()=>take('L');$('bR').onclick=()=>take('R');
 $('bNew').onclick=newGame;
 $('bWho').onclick=()=>{aiFirst=!aiFirst;newGame();};
-$('bThink').onclick=()=>{showThink=!showThink;$('bThink').textContent=showThink?'AI 생각 숨기기':'AI 생각 보기';$('think').classList.toggle('on',showThink);if(!showThink)$('think').innerHTML='';};
 document.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{N=+b.dataset.n;markSel('[data-n]',b);newGame();});
 document.querySelectorAll('[data-fog]').forEach(b=>b.onclick=()=>{FOG=+b.dataset.fog;markSel('[data-fog]',b);newGame();});
 function markSel(sel,b){document.querySelectorAll(sel).forEach(x=>x.classList.remove('g'));b.classList.add('g');}
