@@ -75,6 +75,13 @@ header nav button,header nav a{background:none;border:0;color:var(--ink);text-de
 .rowb{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:4px}
 .opt{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px;color:var(--dim)}
 #game{display:none}
+/* 축제 기록 모드 */
+.festtog{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#160f10}
+.festtog b.on{color:var(--good)}.festtog b.off{color:var(--dim)}
+.ftab{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0;font-variant-numeric:tabular-nums}
+.ftab th,.ftab td{border:1px solid var(--line);padding:6px 4px;text-align:center}
+.ftab th{color:var(--gold);font-weight:600;background:#160f10}
+.festbar{text-align:center;font-size:13px;color:var(--good);display:none}
 </style></head><body>
 <header><h1>🪙 동전 줄다리기</h1><nav><button id="bRule">규칙</button><a href="index.html">다른 게임</a></nav></header>
 
@@ -90,6 +97,7 @@ header nav button,header nav a{background:none;border:0;color:var(--ink);text-de
  <div class="row"><input id="codeIn" inputmode="numeric" maxlength="4" placeholder="방 코드 4자리"><button class="btn" id="bJoin">참가</button></div>
  <div class="or">혼자 연습 · 악마와 대결</div>
  <div class="solo"><button class="btn" data-ai="easy">쉬움</button><button class="btn" data-ai="normal">보통</button><button class="btn" data-ai="hard">어려움</button></div>
+ <button class="btn wide" id="bFest" style="margin-top:10px">📋 축제 기록 모드</button>
  <button class="btn wide" id="bRule2" style="margin-top:10px">규칙 보기</button>
  <a class="btn wide linkbtn" href="index.html">다른 게임 고르기</a>
  <p class="msg" id="lmsg"></p>
@@ -122,8 +130,23 @@ header nav button,header nav a{background:none;border:0;color:var(--ink);text-de
  <button class="btn r wide" data-close style="margin-top:14px">닫기</button>
 </div></div>
 
+<!-- 축제 기록 -->
+<div class="modal" id="mFest"><div class="mbox">
+ <h2>📋 축제 기록 모드</h2>
+ <p class="cap">켜 두면 '혼자 연습'으로 한 판이 끝날 때마다 결과가 이 기기에 저장됩니다. 난이도·선공 여부·점수와 함께, 방문객이 고른 수가 AI(미니맥스)의 판단과 같았는지, 안개 동전을 집었는지도 기록해요.</p>
+ <div class="festtog"><span>기록 <b id="festState" class="off">꺼짐</b></span><button class="btn sm" id="bFestTog">켜기</button></div>
+ <button class="btn r wide" id="bFestNext" style="margin-top:12px">다음 손님 시작</button>
+ <p class="cap" id="festNextCap" style="text-align:center;margin:6px 0 0"></p>
+ <h3>지금까지 결과 (방문객 기준)</h3>
+ <div id="festSum"></div>
+ <div class="rowb" style="margin-top:10px"><button class="btn" id="bFestCsv">CSV 내려받기</button><button class="btn" id="bFestClr">기록 지우기</button></div>
+ <p class="msg" id="fmsg"></p>
+ <button class="btn wide" id="bFestClose" style="margin-top:8px">닫기</button>
+</div></div>
+
 <!-- 게임 -->
 <div id="game" class="wrap">
+ <p class="festbar" id="festbar"></p>
  <p class="matchbar" id="matchbar"></p>
  <div class="scores">
   <div class="sc me" id="scMe"><div class="who" id="nmMe">나 🔵</div><div class="pt" id="ptMe">0</div><div class="taken" id="tkMe"></div></div>
@@ -173,7 +196,8 @@ const PID=c=>'devilplan-coin-'+c;
 function needName(){if(($('nick').value||'').trim()){try{localStorage.setItem('pomok-name',myName())}catch(e){}return true;}lob('먼저 이름을 입력하세요');$('nick').focus();return false;}
 
 // 혼자 연습(AI)
-document.querySelectorAll('[data-ai]').forEach(b=>b.onclick=()=>{if(!needName())return;AILV=b.dataset.ai;MODE='ai';MY=0;names=[myName(),'악마'];G={started:true,roundNo:0,wins:[0,0],matchOver:false};openGame();newRound(true);});
+function startAI(lv){if(!needName())return;AILV=lv;MODE='ai';MY=0;names=[myName(),'악마'];G={started:true,roundNo:0,wins:[0,0],matchOver:false,mid:Date.now()};$('mFest').classList.remove('on');openGame();newRound(true);}
+document.querySelectorAll('[data-ai]').forEach(b=>b.onclick=()=>startAI(b.dataset.ai));
 
 // 방 만들기(공개/코드)
 function host(pub){if(MODE)return;if(!needName())return;PUB=pub;MODE='host';MY=0;names=[myName(),'상대'];
@@ -227,6 +251,7 @@ function openGame(){$('mLobby').classList.remove('on');$('mWait').classList.remo
  const solo=(MODE==='ai');
  $('optCard').style.display=solo?'block':'none';
  $('onlineCtrl').style.display=solo?'none':'flex';
+ $('festbar').style.display=(solo&&FEST)?'block':'none';
 }
 
 // 공개 방 목록
@@ -258,6 +283,8 @@ function newRound(first){
  const fs=new Set(idx.slice(0,nf));for(let k=0;k<N;k++)G.fog.push(fs.has(k));
  G.i0=0;G.j0=N-1;G.sc=[0,0];G.lists=[[],[]];
  G.turn=(G.roundNo-1)%2===0?0:1; // 라운드마다 선공 교대
+ G.firstMe=G.turn===0;G.st={mv:0,same:0,fogEnd:0,fogTake:0,gOpp:0,greedy:0,bomb:0};
+ G.setup={n:N,fog:FOG,bomb:BOMB,lv:AILV};
  pushView();
  if(G.turn===1&&MODE==='ai')setTimeout(aiTurn,650);
 }
@@ -271,6 +298,7 @@ function pushView(){
 }
 function doTake(player,side){
  if(G.over||G.turn!==player||G.i0>G.j0)return;
+ if(MODE==='ai'&&player===0&&FEST)noteHuman(side);
  const k=side==='L'?G.i0:G.j0;const v=G.val[k];G.fog[k]=false;
  if(side==='L')G.i0++;else G.j0--;
  G.sc[player]+=v;G.lists[player].push(v);
@@ -284,27 +312,92 @@ function endRound(){
  if(rw>=0)G.wins[rw]++;
  if(G.wins[0]>=WIN_NEED||G.wins[1]>=WIN_NEED)G.matchOver=true;
  G.result={rw,sc:[...G.sc]};
+ if(MODE==='ai'&&FEST)saveRound(rw);
  pushView();
  if(!G.matchOver)setTimeout(()=>{if(G&&!G.matchOver)newRound(false);},1900);
 }
 /* AI: 결측치 대치 + 미니맥스 */
-function aiTurn(){
- if(G.over||G.turn!==1)return;
+// lv: easy(탐욕) / normal(미니맥스+18% 무작위) / hard·pure(미니맥스). 지금 차례인 쪽 입장에서 계산.
+function decide(lv){
  const i0=G.i0,j0=G.j0;
  const known=[];for(let k=i0;k<=j0;k++)if(!G.fog[k])known.push(G.val[k]);
  const mean=known.length?known.reduce((a,b)=>a+b,0)/known.length:3;
  const est=[];for(let k=i0;k<=j0;k++)est.push(G.fog[k]?mean:G.val[k]);
- let side;
- if(AILV==='easy'){side=est[0]>=est[est.length-1]?'L':'R';}
- else{const memo=new Map();
-  function best(i,j){if(i>j)return 0;const key=i*1000+j;if(memo.has(key))return memo.get(key);
-   const L=est[i-i0]-best(i+1,j),R=est[j-i0]-best(i,j-1);const v=Math.max(L,R);memo.set(key,v);return v;}
-  const gl=est[0]-best(i0+1,j0),gr=est[est.length-1]-best(i0,j0-1);
-  side=gl>=gr?'L':'R';
-  if(AILV==='normal'&&Math.random()<0.18)side=Math.random()<0.5?'L':'R';}
+ if(lv==='easy')return est[0]>=est[est.length-1]?'L':'R';
+ const memo=new Map();
+ function best(i,j){if(i>j)return 0;const key=i*1000+j;if(memo.has(key))return memo.get(key);
+  const L=est[i-i0]-best(i+1,j),R=est[j-i0]-best(i,j-1);const v=Math.max(L,R);memo.set(key,v);return v;}
+ const gl=est[0]-best(i0+1,j0),gr=est[est.length-1]-best(i0,j0-1);
+ let side=gl>=gr?'L':'R';
+ if(lv==='normal'&&Math.random()<0.18)side=Math.random()<0.5?'L':'R';
+ return side;
+}
+function aiTurn(){
+ if(G.over||G.turn!==1)return;
+ const side=decide(AILV);
  const cells=$('coins').children,pk=side==='L'?0:cells.length-1;if(cells[pk])cells[pk].classList.add('pick-op');
  setTimeout(()=>doTake(1,side),460);
 }
+
+/* ===== 축제 기록 모드 ===== */
+const LV_KO={easy:'쉬움',normal:'보통',hard:'어려움'},LVS=['easy','normal','hard'];
+let FEST=false,LOG=[];
+try{FEST=localStorage.getItem('coin-fest-on')==='1';LOG=JSON.parse(localStorage.getItem('coin-fest-log')||'[]')||[];}catch(e){LOG=[];}
+function festSave(){try{localStorage.setItem('coin-fest-log',JSON.stringify(LOG));localStorage.setItem('coin-fest-on',FEST?'1':'0');}catch(e){}}
+function festNext(){let k=0;try{k=+localStorage.getItem('coin-fest-next')||0}catch(e){}return k%3;}
+// 방문객 한 수 분석: AI(미니맥스) 판단과 같은가, 안개를 집었나, 큰 쪽(탐욕)을 집었나
+function noteHuman(side){
+ const st=G.st,L=G.i0,R=G.j0;st.mv++;
+ if(side===decide('pure'))st.same++;
+ const fl=G.fog[L],fr=G.fog[R],k=side==='L'?L:R;
+ if(fl||fr){st.fogEnd++;if(G.fog[k])st.fogTake++;}
+ else if(G.val[L]!==G.val[R]){st.gOpp++;if(G.val[k]===Math.max(G.val[L],G.val[R]))st.greedy++;}
+ if(G.val[k]<0)st.bomb++;
+}
+function saveRound(rw){
+ const d=new Date(),p=x=>String(x).padStart(2,'0'),st=G.st;
+ LOG.push({no:LOG.length+1,time:p(d.getHours())+':'+p(d.getMinutes()),mid:G.mid||0,name:names[0],lv:G.setup.lv,round:G.roundNo,
+  first:G.firstMe?1:0,n:G.setup.n,fog:G.setup.fog,nb:G.setup.bomb,me:G.sc[0],ai:G.sc[1],res:rw===0?'승':rw===1?'패':'무',
+  mv:st.mv,same:st.same,fogEnd:st.fogEnd,fogTake:st.fogTake,gOpp:st.gOpp,greedy:st.greedy,bt:st.bomb});
+ festSave();festBar();
+}
+function festBar(){$('festbar').textContent='📋 축제 기록 중 · 지금까지 '+LOG.length+'판 저장';}
+const pct=(a,b)=>b?Math.round(a/b*100)+'%':'-';
+function festRender(){
+ $('festState').textContent=FEST?'켜짐':'꺼짐';$('festState').className=FEST?'on':'off';
+ $('bFestTog').textContent=FEST?'끄기':'켜기';
+ $('festNextCap').textContent='다음 손님 난이도: '+LV_KO[LVS[festNext()]]+' (쉬움→보통→어려움 순서로 자동 배정)';
+ if(!LOG.length){$('festSum').innerHTML='<p class="cap">아직 저장된 판이 없어요.</p>';return;}
+ let h='<table class="ftab"><tr><th>난이도</th><th>선공 승률</th><th>후공 승률</th><th>AI와 같은 수</th></tr>';
+ for(const lv of LVS){const r=LOG.filter(x=>x.lv===lv);
+  const f=r.filter(x=>x.first),s=r.filter(x=>!x.first),w=a=>a.filter(x=>x.res==='승').length;
+  const mv=r.reduce((a,x)=>a+x.mv,0),sm=r.reduce((a,x)=>a+x.same,0);
+  h+=`<tr><td>${LV_KO[lv]}</td><td>${pct(w(f),f.length)} <span class="cap">(${w(f)}/${f.length})</span></td><td>${pct(w(s),s.length)} <span class="cap">(${w(s)}/${s.length})</span></td><td>${pct(sm,mv)}</td></tr>`;}
+ h+='</table>';
+ const fe=LOG.reduce((a,x)=>a+x.fogEnd,0),ft=LOG.reduce((a,x)=>a+x.fogTake,0),go=LOG.reduce((a,x)=>a+x.gOpp,0),gr=LOG.reduce((a,x)=>a+x.greedy,0);
+ h+=`<p class="cap">총 ${LOG.length}판 · 끝에 안개가 있을 때 안개를 집은 비율 ${pct(ft,fe)} · 두 끝이 다 보일 때 큰 쪽을 집은 비율 ${pct(gr,go)}</p>`;
+ $('festSum').innerHTML=h;
+}
+function festCsv(){
+ if(!LOG.length){$('fmsg').textContent='저장된 기록이 없어요';return;}
+ const head=['번호','시각','매치','이름','난이도','판','방문객선공','동전수','안개','폭탄','방문객점수','AI점수','결과','방문객수','AI와같은수','안개끝상황','안개집음','큰쪽선택기회','큰쪽선택','폭탄집음'];
+ const keys=['no','time','mid','name','lv','round','first','n','fog','nb','me','ai','res','mv','same','fogEnd','fogTake','gOpp','greedy','bt'];
+ const cell=v=>{v=String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;};
+ const rows=LOG.map(x=>keys.map((k,i)=>cell(k==='lv'?LV_KO[x[k]]:x[k])).join(','));
+ const blob=new Blob(['\ufeff'+head.join(',')+'\n'+rows.join('\n')],{type:'text/csv'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='동전줄다리기_축제기록.csv';document.body.appendChild(a);a.click();a.remove();
+}
+let clrArm=0;
+$('bFest').onclick=()=>{festRender();$('fmsg').textContent='';$('mFest').classList.add('on');};
+$('bFestClose').onclick=()=>$('mFest').classList.remove('on');
+$('mFest').onclick=e=>{if(e.target.id==='mFest')$('mFest').classList.remove('on');};
+$('bFestTog').onclick=()=>{FEST=!FEST;festSave();festRender();};
+$('bFestNext').onclick=()=>{if(!FEST){FEST=true;festSave();}
+ const k=festNext();try{localStorage.setItem('coin-fest-next',String(k+1))}catch(e){}startAI(LVS[k]);};
+$('bFestCsv').onclick=festCsv;
+$('bFestClr').onclick=()=>{if(Date.now()-clrArm<4000){LOG=[];festSave();festRender();$('fmsg').textContent='기록을 지웠어요';clrArm=0;}
+ else{clrArm=Date.now();$('fmsg').textContent='한 번 더 누르면 모든 기록이 지워져요';}};
+festBar();
 
 /* ===== 렌더 ===== */
 function renderView(v){
