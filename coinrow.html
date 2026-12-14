@@ -64,8 +64,8 @@ header nav button,header nav a{background:none;border:0;color:var(--ink);text-de
 .sc .who{font-size:14px;color:var(--dim)}.sc.me .who{color:var(--blue)}.sc.op .who{color:#ff8a8f}
 .sc .pt{font-size:34px;font-weight:700;font-variant-numeric:tabular-nums}
 .sc .taken{font-size:12px;color:var(--dim);min-height:16px;word-break:break-all}
-.rowwrap{overflow:hidden;padding:8px 2px}
-.coins{display:flex;gap:5px;align-items:center;justify-content:center;padding:2px;width:100%}
+.rowwrap{overflow-x:auto;padding:8px 2px;-webkit-overflow-scrolling:touch}
+.coins{display:flex;gap:7px;align-items:center;justify-content:center;min-width:min-content;padding:4px}
 .coin{width:50px;height:50px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:21px;font-weight:700;position:relative;
  background:radial-gradient(circle at 50% 38%,#f0c048 0 55%,#b8860b 56%);color:#2a1c00;border:3px solid #e9c46a;box-shadow:0 2px 3px #0007;font-variant-numeric:tabular-nums}
 .coin.fog{background:repeating-linear-gradient(45deg,#2a2325,#2a2325 6px,#221c1d 6px,#221c1d 12px);color:var(--dim);border-color:#5a4a4a}
@@ -337,18 +337,10 @@ function renderView(v){
   if(c.fog){cls+=' fog';txt='?';}else if(c.v<0){cls+=' bomb';txt='💣'+c.v;}else txt=c.v;
   el.className=cls+(isEnd?' end':'');el.textContent=txt;box.appendChild(el);
  }
- fitCoins();
  const myTurn=!v.over&&v.turn===me;
  $('bL').disabled=!myTurn;$('bR').disabled=!myTurn;
  setTurnStatusV(v);
 }
-function fitCoins(){const box=$('coins');const n=box.children.length;if(!n)return;
- const W=(box.clientWidth||box.parentElement.clientWidth||360)-4;const gap=5;
- let size=Math.floor((W-gap*(n-1))/n);size=Math.max(15,Math.min(52,size));
- for(const el of box.children){el.style.width=size+'px';el.style.height=size+'px';
-  el.style.fontSize=Math.max(9,Math.round(size*(el.classList.contains('bomb')?0.32:0.42)))+'px';}
-}
-addEventListener('resize',()=>{if(V)fitCoins();});
 function firstIdx(v){for(let k=0;k<v.coins.length;k++)if(v.coins[k]!==null)return k;return -1;}
 function lastIdx(v){for(let k=v.coins.length-1;k>=0;k--)if(v.coins[k]!==null)return k;return -1;}
 function setStatus(h){$('status').innerHTML=h;}
