@@ -396,10 +396,10 @@ function festCsv(){
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='동전줄다리기_축제기록.csv';document.body.appendChild(a);a.click();a.remove();
 }
 let clrArm=0;
-// 관리자 잠금: 제목 5번 빠르게 탭 → 코드 입력. 코드는 해시로만 비교, 열면 이 탭이 닫힐 때까지 유지
+// 관리자 잠금: 제목 5번 빠르게 탭 → 코드 입력. 코드는 해시로만 비교, 한 번 열면 이 기기에서 잠그기 전까지 유지
 const PIN_H='a79ec629a35b6fdabc3bcfd407f7103d189d99918af8ac62c5dbae46a4440634';
 let ttlTaps=[];
-function festUnlocked(){try{return sessionStorage.getItem('coin-fest-ok')===PIN_H}catch(e){return false}}
+function festUnlocked(){try{return localStorage.getItem('coin-fest-ok')===PIN_H}catch(e){return false}}
 function festShowBtn(){$('bFest').style.display=festUnlocked()?'block':'none';}
 async function sha(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');}
 $('ttl').onclick=()=>{const t=Date.now();ttlTaps=ttlTaps.filter(x=>t-x<2000);ttlTaps.push(t);
@@ -408,12 +408,12 @@ $('ttl').onclick=()=>{const t=Date.now();ttlTaps=ttlTaps.filter(x=>t-x<2000);ttl
   $('pinIn').value='';$('pmsg').textContent='';$('mPin').classList.add('on');setTimeout(()=>$('pinIn').focus(),50);}};
 async function pinTry(){let ok=false;try{ok=(await sha('coinfest:'+$('pinIn').value.trim()))===PIN_H}catch(e){}
  if(!ok){$('pmsg').textContent='코드가 틀렸어요';$('pinIn').value='';return;}
- try{sessionStorage.setItem('coin-fest-ok',PIN_H)}catch(e){}
+ try{localStorage.setItem('coin-fest-ok',PIN_H)}catch(e){}
  $('mPin').classList.remove('on');festShowBtn();$('bFest').click();}
 $('bPinOk').onclick=pinTry;
 $('pinIn').onkeydown=e=>{if(e.key==='Enter')pinTry();};
 $('bPinClose').onclick=()=>$('mPin').classList.remove('on');
-$('bFestLock').onclick=()=>{try{sessionStorage.removeItem('coin-fest-ok')}catch(e){}$('mFest').classList.remove('on');festShowBtn();};
+$('bFestLock').onclick=()=>{try{localStorage.removeItem('coin-fest-ok')}catch(e){}$('mFest').classList.remove('on');festShowBtn();};
 festShowBtn();
 $('bFest').onclick=()=>{if(!festUnlocked())return;festRender();$('fmsg').textContent='';$('mFest').classList.add('on');};
 $('bFestClose').onclick=()=>$('mFest').classList.remove('on');
