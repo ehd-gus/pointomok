@@ -44,6 +44,10 @@ header nav button,header nav a{background:none;border:0;color:var(--ink);text-de
 .roomi .rn{flex:1;min-width:0;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .roomi .rp{font-size:13px;color:var(--dim)}
 .solo{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.setbox{background:#160f10;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:4px 0 14px;display:flex;flex-direction:column;gap:8px}
+.setrow{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--dim)}
+.setrow>span{width:48px;flex:none}
+.setrow .btn{flex:1}
 .msg{color:#ff8a8f;font-size:14px;min-height:20px;margin:8px 0 0;text-align:center}
 .code{font-size:50px;font-weight:300;letter-spacing:.24em;text-align:center;color:var(--gold);font-variant-numeric:tabular-nums;margin:6px 0}
 .linkbtn{display:block;text-align:center;text-decoration:none;background:transparent;color:var(--dim)}
@@ -60,8 +64,8 @@ header nav button,header nav a{background:none;border:0;color:var(--ink);text-de
 .sc .who{font-size:14px;color:var(--dim)}.sc.me .who{color:var(--blue)}.sc.op .who{color:#ff8a8f}
 .sc .pt{font-size:34px;font-weight:700;font-variant-numeric:tabular-nums}
 .sc .taken{font-size:12px;color:var(--dim);min-height:16px;word-break:break-all}
-.rowwrap{overflow-x:auto;padding:8px 2px}
-.coins{display:flex;gap:7px;align-items:center;justify-content:center;min-width:min-content;padding:4px}
+.rowwrap{overflow:hidden;padding:8px 2px}
+.coins{display:flex;gap:5px;align-items:center;justify-content:center;padding:2px;width:100%}
 .coin{width:50px;height:50px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:21px;font-weight:700;position:relative;
  background:radial-gradient(circle at 50% 38%,#f0c048 0 55%,#b8860b 56%);color:#2a1c00;border:3px solid #e9c46a;box-shadow:0 2px 3px #0007;font-variant-numeric:tabular-nums}
 .coin.fog{background:repeating-linear-gradient(45deg,#2a2325,#2a2325 6px,#221c1d 6px,#221c1d 12px);color:var(--dim);border-color:#5a4a4a}
@@ -82,6 +86,11 @@ header nav button,header nav a{background:none;border:0;color:var(--ink);text-de
 <div class="modal on" id="mLobby"><div class="mbox">
  <h2>동전 줄다리기</h2>
  <label class="field">이름<input id="nick" maxlength="6" placeholder="이름을 정하세요" autocomplete="off"></label>
+ <div class="setbox">
+  <div class="setrow"><span>동전 수</span><button class="btn sm" data-n="10">10</button><button class="btn sm" data-n="12">12</button><button class="btn sm" data-n="16">16</button></div>
+  <div class="setrow"><span>안개</span><button class="btn sm" data-fog="0">없음</button><button class="btn sm" data-fog="0.3">조금</button><button class="btn sm" data-fog="0.5">많이</button></div>
+  <div class="setrow"><span>폭탄</span><button class="btn sm" data-bomb="0">없음</button><button class="btn sm" data-bomb="2">2개</button><button class="btn sm" data-bomb="3">3개</button></div>
+ </div>
  <button class="btn r wide" id="bPub">공개 방 만들기 · 아무나 참가</button>
  <div class="or">열려 있는 공개 방</div>
  <div class="rooms" id="roomList"><p class="empty">공개 방을 찾는 중…</p></div>
@@ -136,12 +145,7 @@ header nav button,header nav a{background:none;border:0;color:var(--ink);text-de
   <p class="status" id="status"></p>
  </div>
  <div class="card" id="optCard">
-  <div class="opt">
-   <span>동전 수</span><button class="btn sm" data-n="10">10</button><button class="btn sm" data-n="12">12</button><button class="btn sm" data-n="16">16</button>
-   <span style="margin-left:6px">안개</span><button class="btn sm" data-fog="0">없음</button><button class="btn sm" data-fog="0.3">조금</button><button class="btn sm" data-fog="0.5">많이</button>
-   <span style="margin-left:6px">폭탄</span><button class="btn sm" data-bomb="0">없음</button><button class="btn sm" data-bomb="2">2개</button><button class="btn sm" data-bomb="3">3개</button>
-  </div>
-  <div class="rowb" style="margin-top:12px"><button class="btn r" id="bNew">새 매치</button><button class="btn" id="bQuit">로비로</button></div>
+  <div class="rowb"><button class="btn r" id="bNew">새 매치</button><button class="btn" id="bQuit">로비로</button></div>
  </div>
  <div class="rowb" id="onlineCtrl" style="display:none"><button class="btn" id="bQuit2">로비로 나가기</button></div>
 </div>
@@ -295,13 +299,20 @@ function aiTurn(){
  const mean=known.length?known.reduce((a,b)=>a+b,0)/known.length:3;
  const est=[];for(let k=i0;k<=j0;k++)est.push(G.fog[k]?mean:G.val[k]);
  let side;
- if(AILV==='easy'){side=est[0]>=est[est.length-1]?'L':'R';}
- else{const memo=new Map();
-  function best(i,j){if(i>j)return 0;const key=i*1000+j;if(memo.has(key))return memo.get(key);
-   const L=est[i-i0]-best(i+1,j),R=est[j-i0]-best(i,j-1);const v=Math.max(L,R);memo.set(key,v);return v;}
-  const gl=est[0]-best(i0+1,j0),gr=est[est.length-1]-best(i0,j0-1);
-  side=gl>=gr?'L':'R';
-  if(AILV==='normal'&&Math.random()<0.18)side=Math.random()<0.5?'L':'R';}
+ if(AILV==='easy'){
+  // 욕심쟁이: 눈앞 큰 끝만 보고, 가끔 실수
+  side=est[0]>=est[est.length-1]?'L':'R';
+  if(Math.random()<0.35)side=Math.random()<0.5?'L':'R';
+ }else{
+  // 깊이 제한 미니맥스(보통) / 완전 미니맥스(어려움)
+  const lim=AILV==='normal'?5:999;
+  const memo=new Map();
+  function best(i,j,d){if(i>j)return 0;if(d<=0)return 0; // 깊이 끝 → 어림(0)
+   const key=(i*1000+j)*1000+d;if(memo.has(key))return memo.get(key);
+   const L=est[i-i0]-best(i+1,j,d-1),R=est[j-i0]-best(i,j-1,d-1);const v=Math.max(L,R);memo.set(key,v);return v;}
+  const gl=est[0]-best(i0+1,j0,lim-1),gr=est[est.length-1]-best(i0,j0-1,lim-1);
+  side=gl>=gr?'L':'R'; // 어려움은 실수 없음
+ }
  const cells=$('coins').children,pk=side==='L'?0:cells.length-1;if(cells[pk])cells[pk].classList.add('pick-op');
  setTimeout(()=>doTake(1,side),460);
 }
@@ -326,10 +337,18 @@ function renderView(v){
   if(c.fog){cls+=' fog';txt='?';}else if(c.v<0){cls+=' bomb';txt='💣'+c.v;}else txt=c.v;
   el.className=cls+(isEnd?' end':'');el.textContent=txt;box.appendChild(el);
  }
+ fitCoins();
  const myTurn=!v.over&&v.turn===me;
  $('bL').disabled=!myTurn;$('bR').disabled=!myTurn;
  setTurnStatusV(v);
 }
+function fitCoins(){const box=$('coins');const n=box.children.length;if(!n)return;
+ const W=(box.clientWidth||box.parentElement.clientWidth||360)-4;const gap=5;
+ let size=Math.floor((W-gap*(n-1))/n);size=Math.max(15,Math.min(52,size));
+ for(const el of box.children){el.style.width=size+'px';el.style.height=size+'px';
+  el.style.fontSize=Math.max(9,Math.round(size*(el.classList.contains('bomb')?0.32:0.42)))+'px';}
+}
+addEventListener('resize',()=>{if(V)fitCoins();});
 function firstIdx(v){for(let k=0;k<v.coins.length;k++)if(v.coins[k]!==null)return k;return -1;}
 function lastIdx(v){for(let k=v.coins.length-1;k>=0;k--)if(v.coins[k]!==null)return k;return -1;}
 function setStatus(h){$('status').innerHTML=h;}
@@ -355,9 +374,9 @@ $('bL').onclick=()=>act('L');$('bR').onclick=()=>act('R');
 function restart(){if(MODE==='ai'){G={started:true,roundNo:0,wins:[0,0],matchOver:false};newRound(true);}}
 $('bNew').onclick=restart;
 $('bQuit').onclick=$('bQuit2').onclick=()=>{try{if(PUB)annRoom('close')}catch(e){}location.reload();};
-document.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{N=+b.dataset.n;mark('[data-n]',b);restart();});
-document.querySelectorAll('[data-fog]').forEach(b=>b.onclick=()=>{FOG=+b.dataset.fog;mark('[data-fog]',b);restart();});
-document.querySelectorAll('[data-bomb]').forEach(b=>b.onclick=()=>{BOMB=+b.dataset.bomb;mark('[data-bomb]',b);restart();});
+document.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{N=+b.dataset.n;mark('[data-n]',b);});
+document.querySelectorAll('[data-fog]').forEach(b=>b.onclick=()=>{FOG=+b.dataset.fog;mark('[data-fog]',b);});
+document.querySelectorAll('[data-bomb]').forEach(b=>b.onclick=()=>{BOMB=+b.dataset.bomb;mark('[data-bomb]',b);});
 function mark(sel,b){document.querySelectorAll(sel).forEach(x=>x.classList.remove('g'));b.classList.add('g');}
 document.querySelector('[data-n="12"]').classList.add('g');
 document.querySelector('[data-fog="0.3"]').classList.add('g');
