@@ -290,6 +290,13 @@ body:has(#instBar:not(.hide)) .modal:not(#mInstall){padding-bottom:96px}body:has
 .festbanner .ft{display:flex;align-items:center;gap:8px;font-family:var(--serif);font-weight:700;font-size:20px;color:var(--gold)}
 .festbanner .fd{color:var(--ink);font-size:14px;line-height:1.6;margin-top:6px}
 .festbanner .fd b{color:var(--gold)}
+.festbanner{cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;transition:border-color .2s,transform .06s}
+.festbanner:hover{border-color:#ffe39a}.festbanner:active{transform:scale(.995)}
+.festbanner .fcta{margin-top:12px;display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:800;color:#2b1d05;background:linear-gradient(180deg,#f3d270,#e0b245);padding:8px 14px;border-radius:999px;box-shadow:0 2px 0 #9a7418}
+.festbanner .fcta.back{display:none;background:none;color:var(--gold);box-shadow:none;border:1px solid var(--gold2);padding:7px 13px}
+body.festmode .festbanner .fcta.enter{display:none}body.festmode .festbanner .fcta.back{display:inline-flex}
+body.festmode #onlineArea{display:none}body.festmode .gcard:not([data-ai]){display:none}
+body.festmode .festbanner{border-color:#ffe39a;box-shadow:0 0 0 1px #6b5420 inset,0 0 26px rgba(233,196,106,.25)}
 .festbanner .fp{display:inline-flex;gap:4px;margin-left:2px;vertical-align:middle}
 .festbanner .fp i{width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 50% 38%,#f0c048 0 55%,#b8860b 56%);border:2px solid #e9c46a;display:inline-block}
 .gcard{display:flex;align-items:center;gap:16px;padding:16px;border:1px solid var(--line2);border-radius:14px;background:linear-gradient(180deg,#201718,#181213);color:var(--ink);text-decoration:none;transition:border-color .2s,background .2s}
@@ -316,62 +323,69 @@ body:has(#instBar:not(.hide)) .modal:not(#mInstall){padding-bottom:96px}body:has
 <body>
 <header><h1 id="hubT">게임 고르기</h1></header>
 <main class="hub">
- <div class="festbanner">
+ <div class="festbanner" id="festB" role="button" tabindex="0" aria-pressed="false">
   <div class="ft">🎪 AI를 이겨라!</div>
   <div class="fd">아래 게임에서 <b>혼자 연습(AI)</b>으로 AI를 이기면 <span class="fp"><i></i><i></i></span> <b>피스</b> 획득(쉬운 게임 1개·전략 게임 2개)! 부스에서 <b>푸드트럭 도장</b>과 교환하세요 🚚</div>
+   <span class="fcta enter">AI 대결 게임만 모아보기 ›</span><span class="fcta back">‹ 전체 게임으로 돌아가기</span>
  </div>
- <a class="gcard" href="memory.html">
+ <a class="gcard" data-ai href="memory.html">
   <svg class="gart" viewBox="0 0 92 92" aria-hidden="true"><rect width="92" height="92" fill="#15110f"/><g><rect x="14" y="16" width="26" height="34" rx="5" fill="#2a2325" stroke="#a07a22" stroke-width="2"/><text x="27" y="40" font-size="16" text-anchor="middle" fill="#e9c46a">❔</text><rect x="52" y="16" width="26" height="34" rx="5" fill="#244a2c" stroke="#5bb97a" stroke-width="2"/><text x="65" y="40" font-size="16" text-anchor="middle">⭐</text><rect x="14" y="56" width="26" height="34" rx="5" fill="#244a2c" stroke="#5bb97a" stroke-width="2"/><text x="27" y="80" font-size="16" text-anchor="middle">⭐</text><rect x="52" y="56" width="26" height="34" rx="5" fill="#2a2325" stroke="#a07a22" stroke-width="2"/><text x="65" y="80" font-size="16" text-anchor="middle" fill="#e9c46a">❔</text></g></svg>
   <div class="gtxt"><b>기억력 짝 맞추기</b><span>카드를 뒤집어 같은 그림 짝 맞추기. 악마보다 많이 모으면 승리.</span><div class="gtags"><i>혼자 · AI</i><i>기억력</i><i>쉬움</i></div></div><span class="go" aria-hidden="true">›</span>
  </a>
- <a class="gcard" href="game31.html">
+ <a class="gcard" data-ai href="game31.html">
   <svg class="gart" viewBox="0 0 92 92" aria-hidden="true"><rect width="92" height="92" fill="#15110f"/><g font-family="Hahmlet,serif" font-weight="800"><text x="46" y="40" font-size="30" text-anchor="middle" fill="#e9c46a">31</text><g fill="#6ea8ff"><circle cx="24" cy="60" r="7"/><circle cx="40" cy="60" r="7"/></g><g fill="#b3343a"><circle cx="58" cy="60" r="7"/><circle cx="74" cy="60" r="7"/></g></g></svg>
   <div class="gtxt"><b>31 게임</b><span>1~3개씩 번갈아 부르다 31을 부르면 패배. 거꾸로 수를 읽는 전략 싸움.</span><div class="gtags"><i>혼자 · AI</i><i>두뇌 전략</i><i>쉬움</i></div></div><span class="go" aria-hidden="true">›</span>
  </a>
- <a class="gcard" href="piecewar.html">
+ <a class="gcard" data-ai href="piecewar.html">
   <svg class="gart" viewBox="0 0 92 92" aria-hidden="true"><rect width="92" height="92" fill="#1b1512"/><g opacity=".35" fill="#3b2f26"><rect x="0" y="0" width="23" height="23"/><rect x="46" y="0" width="23" height="23"/><rect x="23" y="23" width="23" height="23"/><rect x="69" y="23" width="23" height="23"/><rect x="0" y="46" width="23" height="23"/><rect x="46" y="46" width="23" height="23"/><rect x="23" y="69" width="23" height="23"/><rect x="69" y="69" width="23" height="23"/></g><circle cx="28" cy="52" r="15" fill="#efe2c8" stroke="#c9a34a" stroke-width="2"/><text x="28" y="59" font-size="20" text-anchor="middle" fill="#2a1d14">♞</text><circle cx="66" cy="38" r="15" fill="#7a1f28" stroke="#e0525c" stroke-width="2"/><text x="66" y="45" font-size="20" text-anchor="middle" fill="#ffe3e3">♜</text><path d="M44 44l6-6M47 49l9-3" stroke="#e9c46a" stroke-width="2.5" stroke-linecap="round"/><circle cx="52" cy="40" r="3" fill="#e8a04a"/></svg>
   <div class="gtxt"><b>기물 전쟁</b><span>체스처럼 두다가 잡으려 하면 두 기물이 직접 싸웁니다. 기물마다 무기와 필살기가 달라요.</span><div class="gtags"><i>1대1</i><i>실시간 전투</i><i>혼자·둘이</i></div></div><span class="go" aria-hidden="true">›</span>
  </a>
- <a class="gcard" href="omok.html">
+ <a class="gcard" data-ai href="omok.html">
   <svg class="gart" viewBox="0 0 92 92" aria-hidden="true"><rect width="92" height="92" fill="#18265f"/><g stroke="#c8d0f0" stroke-opacity=".45" stroke-width="1.2"><path d="M0 23H92M0 46H92M0 69H92M23 0V92M46 0V92M69 0V92"/></g><g font-family="Hahmlet,serif" font-weight="700" font-size="13" text-anchor="middle" fill="#2b1d05"><circle cx="23" cy="69" r="10" fill="#e0b34e" stroke="#6b4f12"/><text x="23" y="73.5">A</text><circle cx="46" cy="46" r="10" fill="#e0b34e" stroke="#6b4f12"/><text x="46" y="50.5">B</text><circle cx="69" cy="23" r="10" fill="#e0b34e" stroke="#6b4f12"/><text x="69" y="27.5">C</text></g><circle cx="69" cy="69" r="9" fill="#111" stroke="#555"/><circle cx="23" cy="23" r="9" fill="#efe9dd"/></svg>
   <div class="gtxt"><b>포인트 오목</b><span>세 점에 포인트를 몰래 걸어 돌을 차지하고 오목을 완성하세요.</span><div class="gtags"><i>2인 · 5목</i><i>3인 · 4목</i><i>혼자 연습</i></div></div><span class="go" aria-hidden="true">›</span>
  </a>
- <a class="gcard" href="hb.html">
+ <a class="gcard" data-ai href="hb.html">
   <svg class="gart" viewBox="0 0 92 92" aria-hidden="true"><rect width="92" height="92" fill="#1a1213"/><rect x="10" y="22" width="34" height="48" rx="6" fill="#0b0b0b" stroke="#6b6464"/><rect x="48" y="22" width="34" height="48" rx="6" fill="#f2ede4"/><g fill="#e9b949"><circle cx="18" cy="80" r="3.2"/><circle cx="28" cy="80" r="3.2"/><circle cx="38" cy="80" r="3.2"/><circle cx="48" cy="80" r="3.2" fill="#3d3132"/><circle cx="58" cy="80" r="3.2" fill="#3d3132"/></g><text x="27" y="51" text-anchor="middle" font-family="Hahmlet,serif" font-weight="700" font-size="15" fill="#f2ede4">흑</text><text x="65" y="51" text-anchor="middle" font-family="Hahmlet,serif" font-weight="700" font-size="15" fill="#141011">백</text></svg>
   <div class="gtxt"><b>흑과 백</b><span>99포인트로 9라운드. 숫자는 숨기고 흑·백만 보고 승부하세요.</span><div class="gtags"><i>2인</i><i>5승 먼저</i><i>혼자 연습</i></div></div><span class="go" aria-hidden="true">›</span>
  </a>
- <a class="gcard" href="yut.html">
+ <a class="gcard" data-ai href="yut.html">
   <svg class="gart" viewBox="0 0 92 92" aria-hidden="true"><rect width="92" height="92" fill="#1e1415"/><g stroke="#d8b26a" stroke-opacity=".55" stroke-width="1.4" fill="none"><rect x="14" y="14" width="64" height="64"/><path d="M14 14L78 78M78 14L14 78"/></g><g fill="#2a1d1e" stroke="#d8b26a" stroke-width="1"><circle cx="14" cy="14" r="5"/><circle cx="78" cy="14" r="5"/><circle cx="14" cy="78" r="5"/><circle cx="78" cy="78" r="5"/><circle cx="46" cy="46" r="5"/></g><circle cx="78" cy="46" r="5" fill="#d8443f" stroke="#fff"/><circle cx="35" cy="35" r="5" fill="#3f7fd8" stroke="#fff"/><circle cx="46" cy="78" r="5" fill="#3fae5c" stroke="#fff"/><text x="66" y="34" font-size="15">✨</text></svg>
   <div class="gtxt"><b>마법 윷놀이</b><span>증강을 골라 규칙을 비틀고, 말 4개를 먼저 골인시키세요.</span><div class="gtags"><i>2~4인</i><i>증강 90종+</i><i>혼자 연습</i></div></div><span class="go" aria-hidden="true">›</span>
  </a>
- <a class="gcard" href="uno.html">
+ <a class="gcard" data-ai href="uno.html">
   <svg class="gart" viewBox="0 0 92 92" aria-hidden="true"><rect width="92" height="92" fill="#15110f"/><g transform="rotate(-10 34 48)"><rect x="20" y="28" width="28" height="40" rx="5" fill="#d6322f" stroke="#fff" stroke-width="2"/><text x="34" y="54" font-size="20" font-weight="900" text-anchor="middle" fill="#fff">7</text></g><g transform="rotate(10 60 46)"><rect x="46" y="24" width="28" height="40" rx="5" fill="#2f6fd6" stroke="#fff" stroke-width="2"/><text x="60" y="50" font-size="18" font-weight="900" text-anchor="middle" fill="#fff">+2</text></g></svg>
   <div class="gtxt"><b>UNO</b><span>색·숫자 맞춰 카드를 내고 먼저 다 버리면 승리. 스킵·리버스·+2·와일드로 뒤집기!</span><div class="gtags"><i>온라인 2~4인</i><i>혼자 · AI</i><i>카드</i></div></div><span class="go" aria-hidden="true">›</span>
  </a>
- <a class="gcard" href="poker.html">
+ <a class="gcard" data-ai href="poker.html">
   <svg class="gart" viewBox="0 0 92 92" aria-hidden="true"><rect width="92" height="92" fill="#13100c"/><g transform="rotate(-9 34 50)"><rect x="18" y="28" width="30" height="42" rx="5" fill="#f4efe6" stroke="#d8cdbb"/><text x="24" y="44" font-size="13" font-weight="900" fill="#b5321f">7</text></g><g transform="rotate(9 58 50)"><rect x="44" y="26" width="30" height="42" rx="5" fill="#1d4668" stroke="#5fa8ff"/><text x="59" y="52" font-size="15" font-weight="900" fill="#cfe6ff" text-anchor="middle">?</text></g><circle cx="46" cy="20" r="4" fill="#ffd45e"/></svg>
   <div class="gtxt"><b>인디아나 포커</b><span>내 카드만 안 보여요. 남의 카드·표정 읽고 칩을 걸어 블러핑으로 이기세요.</span><div class="gtags"><i>온라인 2~4인</i><i>심리전 블러핑</i><i>AI 대전</i></div></div><span class="go" aria-hidden="true">›</span>
  </a>
- <a class="gcard" href="scale.html">
+ <a class="gcard" data-ai href="scale.html">
   <svg class="gart" viewBox="0 0 92 92" aria-hidden="true"><rect width="92" height="92" fill="#1b1412"/><polygon points="43,80 49,80 47,26 45,26" fill="#8a6a3c"/><rect x="30" y="78" width="32" height="5" rx="2" fill="#5a4426"/><g transform="rotate(-10 46 26)"><rect x="12" y="23" width="68" height="5" rx="2.5" fill="#d8b26a"/></g><circle cx="46" cy="26" r="4" fill="#e9c46a"/><g stroke="#a88a4a"><path d="M15 32L8 58M15 32L26 58"/><path d="M77 20L68 46M77 20L86 46"/></g><path d="M5 58Q17 64 29 58Z" fill="#7a6235"/><path d="M65 46Q77 52 89 46Z" fill="#7a6235"/><rect x="11" y="45" width="9" height="12" rx="1.5" fill="#f3e9d8"/><text x="15.5" y="54" font-size="7" font-weight="800" text-anchor="middle" fill="#b3343a">-3</text><rect x="72" y="33" width="9" height="12" rx="1.5" fill="#3a2d24" stroke="#c9b38f" stroke-width=".6"/><text x="76.5" y="42" font-size="7" font-weight="800" text-anchor="middle" fill="#c9b38f">?</text></svg>
   <div class="gtxt"><b>저울</b><span>숨긴 카드로 저울을 기울여 10에 가장 가깝게. 11을 넘기면 엎어집니다.</span><div class="gtags"><i>2인</i><i>3판 먼저</i><i>혼자 연습</i></div></div><span class="go" aria-hidden="true">›</span>
+ </a>
+ <a class="gcard" data-ai href="davinci.html">
+  <svg class="gart" viewBox="0 0 92 92" aria-hidden="true"><rect width="92" height="92" fill="#15110f"/><g transform="rotate(-7 30 50)"><rect x="16" y="26" width="26" height="40" rx="5" fill="#111" stroke="#3c3537" stroke-width="2"/><text x="29" y="52" font-family="Hahmlet,serif" font-weight="800" font-size="20" text-anchor="middle" fill="#f2ede4">?</text></g><g transform="rotate(8 60 48)"><rect x="50" y="24" width="26" height="40" rx="5" fill="#f4efe6" stroke="#d8cdbb" stroke-width="2"/><text x="63" y="50" font-family="Hahmlet,serif" font-weight="800" font-size="20" text-anchor="middle" fill="#141011">7</text></g></svg>
+  <div class="gtxt"><b>다빈치코드</b><span>색과 순서를 단서로 상대의 숨긴 숫자 타일을 추리해 먼저 다 밝혀내세요.</span><div class="gtags"><i>온라인 2인</i><i>혼자 · AI</i><i>추리 심리전</i></div></div><span class="go" aria-hidden="true">›</span>
  </a>
  <a class="gcard" data-ai href="liar.html">
   <svg class="gart" viewBox="0 0 92 92" aria-hidden="true"><rect width="92" height="92" fill="#15110f"/><g transform="rotate(-8 32 50)"><rect x="18" y="30" width="30" height="30" rx="7" fill="#fbf7ef" stroke="#d8cdbb" stroke-width="2"/><circle cx="27" cy="39" r="3" fill="#1a1012"/><circle cx="39" cy="51" r="3" fill="#1a1012"/><circle cx="33" cy="45" r="3" fill="#1a1012"/></g><g transform="rotate(9 60 46)"><rect x="46" y="24" width="30" height="30" rx="7" fill="#2c2729" stroke="#4a3f41" stroke-width="2"/><circle cx="55" cy="33" r="3" fill="#e9c46a"/><circle cx="67" cy="33" r="3" fill="#e9c46a"/><circle cx="55" cy="45" r="3" fill="#e9c46a"/><circle cx="67" cy="45" r="3" fill="#e9c46a"/></g><text x="46" y="80" font-size="15" text-anchor="middle">🤫</text></svg>
   <div class="gtxt"><b>공갈 주사위</b><span>내 주사위만 보고 전체 개수를 뻥튀기 선언. 허세인지 간파해 거짓말을 외치세요.</span><div class="gtags"><i>온라인 2인</i><i>혼자 · AI</i><i>확률 블러핑</i></div></div><span class="go" aria-hidden="true">›</span>
  </a>
- <a class="gcard" href="reversi.html">
+ <a class="gcard" data-ai href="reversi.html">
   <svg class="gart" viewBox="0 0 92 92" aria-hidden="true"><rect width="92" height="92" fill="#1f6b4a"/><g stroke="#0b2a20" stroke-width="1.4"><path d="M12 6V86"/><path d="M29 6V86"/><path d="M46 6V86"/><path d="M63 6V86"/><path d="M80 6V86"/><path d="M6 12H86"/><path d="M6 29H86"/><path d="M6 46H86"/><path d="M6 63H86"/><path d="M6 80H86"/></g><circle cx="38" cy="38" r="9" fill="#111"/><circle cx="55" cy="38" r="9" fill="#fff"/><circle cx="38" cy="55" r="9" fill="#fff"/><circle cx="55" cy="55" r="9" fill="#111"/></svg>
   <div class="gtxt"><b>리버시 (오델로)</b><span>돌을 놓아 상대 돌을 가두면 내 색으로 뒤집혀요. 많이 차지하는 쪽이 승리.</span><div class="gtags"><i>온라인 2인</i><i>혼자 · AI</i><i>전략</i></div></div><span class="go" aria-hidden="true">›</span>
  </a>
- <a class="gcard" href="coinrow.html">
+ <a class="gcard" data-ai href="coinrow.html">
   <svg class="gart" viewBox="0 0 92 92" aria-hidden="true"><rect width="92" height="92" fill="#15110f"/><g><circle cx="20" cy="46" r="11" fill="#e9c46a" stroke="#b8860b" stroke-width="2"/><text x="20" y="51" font-size="12" font-weight="800" text-anchor="middle" fill="#2a1c00">7</text><circle cx="46" cy="46" r="11" fill="#2a2325" stroke="#5a4a4a" stroke-width="2"/><text x="46" y="52" font-size="14" font-weight="800" text-anchor="middle" fill="#a89c95">?</text><circle cx="72" cy="46" r="11" fill="#e9c46a" stroke="#b8860b" stroke-width="2"/><text x="72" y="51" font-size="12" font-weight="800" text-anchor="middle" fill="#2a1c00">3</text><path d="M20 28L20 20M14 24L20 20L26 24" stroke="#6ea8ff" stroke-width="2" fill="none"/><path d="M72 28L72 20M66 24L72 20L78 24" stroke="#b3343a" stroke-width="2" fill="none"/></g></svg>
   <div class="gtxt"><b>동전 줄다리기</b><span>양 끝 동전을 뺏는 수싸움. AI는 미니맥스로 끝수를 읽고, 안개(결측) 동전은 평균으로 추정해 둡니다.</span><div class="gtags"><i>혼자 · AI</i><i>미니맥스 수싸움</i><i>결측치 추정</i></div></div><span class="go" aria-hidden="true">›</span>
  </a>
+ <div id="onlineArea">
  <h2 id="rank">랭킹 · 온라인 대전 승리 수</h2>
  <div class="rank"><div class="rtabs" role="tablist"><button class="on" data-g="all">전체</button><button data-g="2p">오목 2인</button><button data-g="3p">오목 3인</button><button data-g="hb">흑과 백</button><button data-g="yut">윷놀이</button><button data-g="sc">저울</button><button data-g="ip">인디아나 포커</button></div><ol class="rlist" id="rlist"><li class="rnote">랭킹을 불러오는 중…</li></ol></div>
  <h2>열려 있는 공개 방</h2>
  <div class="rooms" id="roomList" style="max-height:none"><p class="empty">공개 방을 찾는 중…</p></div>
+ </div>
 </main>
 <div class="instbar hide" id="instBar" role="region" aria-label="앱 설치"><img src="icons/icon-192-v3.png" alt="" width="40" height="40"><div class="ib-t"><b>포인트 오목 앱</b><span>홈 화면에 추가해 앱처럼 쓰기</span></div><button class="btn red" id="bInstall">설치</button><button class="ib-x" id="bInstX" aria-label="닫기">×</button></div>
 <div class="modal" id="mInstall"><div class="mbox"><h2>홈 화면에 설치</h2>
@@ -387,6 +401,13 @@ const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const isInt=(v,lo,hi)=>Number.isInteger(v)&&v>=lo&&v<=hi;
 const LOGT='https://ntfy.sh/pomok-log-7f3a9c2e51b84d06';
 try{fetch(LOGT,{method:'POST',body:JSON.stringify({k:'첫 화면 접속',n:(()=>{try{return localStorage.getItem('pomok-name')}catch(e){return ''}})()||'(이름 없음)'})}).catch(()=>{})}catch(e){}
+{const fb=$('festB'),hb=$('hubT');if(fb){
+ const cards=[...document.querySelectorAll('.gcard[data-ai]')];
+ cards.forEach(a=>{a.dataset.base=a.getAttribute('href').replace(/#ai$/,'');});
+ const route=on=>cards.forEach(a=>a.setAttribute('href',on?a.dataset.base+'#ai':a.dataset.base));
+ const set=on=>{document.body.classList.toggle('festmode',on);fb.setAttribute('aria-pressed',on?'true':'false');hb.textContent=on?'🎪 AI를 이겨라':'게임 고르기';route(on);if(on)try{window.scrollTo({top:0})}catch(e){}};
+ fb.addEventListener('click',()=>set(!document.body.classList.contains('festmode')));
+ fb.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();set(!document.body.classList.contains('festmode'))}})}}
 {let taps=0,tapT=null;$('hubT').addEventListener('click',()=>{taps++;clearTimeout(tapT);tapT=setTimeout(()=>taps=0,1500);if(taps>=5)location.href='omok.html#log'})}
 const ROOMT='https://ntfy.sh/pomok-rooms-b6e19d42a7c3',PAGE={'2p':'omok.html','3p':'3p.html','hb':'hb.html','yut':'yut.html','sc':'scale.html','pw':'piecewar.html','ip':'poker.html'},LABEL={'2p':'오목 2인','3p':'오목 3인 4목','hb':'흑과 백','yut':'마법 윷놀이','sc':'저울','pw':'기물 전쟁','ip':'인디아나 포커'};
 async function loadRooms(){const box=$('roomList');let txt='';
