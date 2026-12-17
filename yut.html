@@ -1051,6 +1051,6 @@ try{const l=JSON.parse(localStorage.getItem('yut-last')||'null');if(l&&/^\d{4}$/
 if(/^#join=\d{4}$/.test(location.hash)){const c=location.hash.slice(6);history.replaceState(null,'',location.pathname);$('codeIn').value=c;if($('nick').value.trim())$('bJoin').onclick();else $('lobbyMsg').textContent='이름을 정하고 참가를 누르세요.'}
 }
 </script>
- <script src="prize.js"></script>
+ <script src="prize.js"></script><script src="fest.js"></script>
 </body>
 </html>

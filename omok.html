@@ -362,7 +362,7 @@ body:has(#instBar:not(.hide)) .modal:not(#mInstall){padding-bottom:96px}body:has
  <p class="msg" id="lobbyMsg">온라인 연결을 확인하는 중…</p>
 </div></div>
 <div class="modal" id="mSoloPick"><div class="mbox" style="text-align:center"><h2>혼자 연습</h2><p style="color:var(--dim);margin:0 0 14px">몇 명이서 두시겠습니까?</p>
- <button class="btn red wide" id="bSolo2">2인 · 수석 악마와 1:1</button>
+ <button class="btn red wide" id="bSolo2" data-fest>2인 · 수석 악마와 1:1</button>
  <button class="btn wide" id="bSolo3">3인 · 악마 둘과 대결 <b style="color:var(--gold)">(4목)</b></button>
  <button class="btn wide" data-close>취소</button></div></div>
 <div class="modal" id="mWait"><div class="wroom">
@@ -660,6 +660,6 @@ $('lobbyMsg').textContent='';
 }
 
 </script>
- <script src="prize.js"></script>
+ <script src="prize.js"></script><script src="fest.js"></script>
 </body>
 </html>
