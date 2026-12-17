@@ -1,0 +1,120 @@
+<!doctype html><html lang="ko"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>반응 속도 대결 · 데블데블</title>
+<meta name="theme-color" content="#120d0e">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#141011;--paper:#2a2325;--ink:#ece4dc;--dim:#a89c95;--red:#b3343a;--red2:#7a1f25;--gold:#e9c46a;--gold2:#a07a22;--line:#4a3d3d;--good:#5bb97a;--blue:#6ea8ff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{color:var(--ink);font:16px/1.5 "Nanum Myeongjo","Hahmlet",serif;
+ background:radial-gradient(ellipse at 50% 40%,#2b2224 0,#141011 70%),var(--bg);
+ background-image:radial-gradient(ellipse at 50% 40%,rgba(60,45,46,.55),transparent 70%),repeating-linear-gradient(0deg,#171213 0 140px,#120e0f 140px 142px)}
+button{font:inherit;color:inherit;cursor:pointer}
+header{display:flex;align-items:center;justify-content:space-between;padding:13px max(4vw,16px);background:#0d0a0b;border-bottom:1px solid #2c2426}
+header h1{margin:0;font-size:20px;font-weight:700}
+header nav{display:flex;gap:18px}
+header nav button,header nav a{background:none;border:0;color:var(--ink);text-decoration:underline;text-underline-offset:5px;font-size:15px;padding:0}
+.wrap{max-width:560px;margin:0 auto;padding:16px max(4vw,16px) 50px;display:flex;flex-direction:column;gap:14px}
+.btn{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:12px 16px;font-weight:700;color:var(--ink)}
+.btn.r{background:linear-gradient(135deg,var(--red),var(--red2));border-color:#d46b6f;color:#fff}
+.btn.wide{display:block;width:100%}
+.matchbar{text-align:center;color:var(--dim);font-size:14px}
+.matchbar b{color:var(--gold)}
+.pips{display:inline-flex;gap:4px;vertical-align:middle;margin:0 5px}
+.pip{width:10px;height:10px;border-radius:50%;background:#3a2d2e}
+.pip.me{background:var(--blue)}.pip.op{background:var(--red)}
+.pad{user-select:none;border-radius:16px;min-height:300px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:24px;border:1px solid var(--line);transition:background .05s}
+.pad .big{font-size:30px;font-weight:700}
+.pad .sub{font-size:16px;color:var(--dim)}
+.pad.wait{background:#5a1c1c;color:#ffd7d7}      /* 빨강: 기다려 */
+.pad.go{background:#1f6b3e;color:#eafff0}        /* 초록: 지금! */
+.pad.idle{background:linear-gradient(180deg,#1e1617,#181213)}
+.pad.result{background:linear-gradient(180deg,#241a12,#181213)}
+.pad .rt{font-size:40px;font-weight:800;font-variant-numeric:tabular-nums}
+.pad.go .big{font-size:44px}
+.cap{color:var(--dim);font-size:13px;text-align:center}
+.vs{display:flex;gap:10px}
+.vs .c{flex:1;border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center;background:#160f10}
+.vs .c.me{border-color:#2f4a78}.vs .c.op{border-color:#5a3030}
+.vs .c .nm{font-size:13px;color:var(--dim)}.vs .c.me .nm{color:var(--blue)}.vs .c.op .nm{color:#ff8a8f}
+.vs .c .t{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+.modal{position:fixed;inset:0;background:rgba(8,5,6,.74);backdrop-filter:blur(3px);display:none;place-items:center;z-index:30;padding:16px}
+.modal.on{display:grid}
+.mbox{background:linear-gradient(180deg,#211718,#1a1314);border:1px solid var(--line);border-radius:12px;padding:24px;max-width:460px;width:100%}
+.mbox h2{margin:0 0 10px}.mbox ul{padding-left:20px}.mbox li{margin-bottom:7px;line-height:1.6}
+</style></head><body>
+<header><h1>⚡ 반응 속도 대결</h1><nav><button id="bRule">규칙</button><a href="index.html">다른 게임</a></nav></header>
+<div class="wrap">
+ <p class="matchbar" id="matchbar">3판 2선승 · AI보다 빨리 누르면 승리</p>
+ <div class="vs"><div class="c me"><div class="nm">나 🔵</div><div class="t" id="tMe">–</div></div><div class="c op"><div class="nm">AI 🔴</div><div class="t" id="tOp">–</div></div></div>
+ <div class="pad idle" id="pad"><div class="big">준비됐나요?</div><div class="sub">초록으로 바뀌면 최대한 빨리 탭!</div></div>
+ <button class="btn r wide" id="bStart">시작</button>
+ <p class="cap">초록 되기 전에 누르면 그 판은 패배예요(부정 출발).</p>
+</div>
+<div class="modal" id="mRule"><div class="mbox">
+ <h2>⚡ 규칙</h2>
+ <ul><li>화면이 <b>빨강 → 초록</b>으로 바뀌는 순간, AI보다 <b>먼저 탭</b>하면 그 판 승리.</li>
+ <li><b>3판 2선승.</b> 두 판 먼저 이기면 최종 우승 → 피스 획득!</li>
+ <li>초록 전에 누르면 <b>부정 출발</b>로 그 판 패배.</li></ul>
+ <button class="btn r wide" data-close style="margin-top:12px">닫기</button>
+</div></div>
+<script src="prize.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const MODE='ai';
+let wins=[0,0],round=0,state='idle',goAt=0,aiMs=0,aiTimer=null,myMs=0;
+$('bRule').onclick=()=>$('mRule').classList.add('on');
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>$('mRule').classList.remove('on'));
+$('mRule').onclick=e=>{if(e.target.id==='mRule')$('mRule').classList.remove('on');};
+
+function setPad(cls,big,sub){const p=$('pad');p.className='pad '+cls;p.innerHTML=`<div class="big">${big}</div>`+(sub?`<div class="sub">${sub}</div>`:'');}
+function bar(){const pm=[0,1].map(w=>`<span class="pip ${w<wins[0]?'me':''}"></span>`).join('');const po=[0,1].map(w=>`<span class="pip ${w<wins[1]?'op':''}"></span>`).join('');
+ $('matchbar').innerHTML=`${round}판째 · 3판 2선승 <span class="pips">${pm}</span><b>${wins[0]} : ${wins[1]}</b><span class="pips">${po}</span>`;}
+
+function newMatch(){wins=[0,0];round=0;$('tMe').textContent='–';$('tOp').textContent='–';bar();nextRound();}
+function nextRound(){
+ round++;bar();state='wait';myMs=0;aiMs=0;$('tMe').textContent='–';$('tOp').textContent='–';
+ setPad('wait','기다리세요…','초록으로 바뀌면 탭!');
+ const delay=900+Math.random()*2200;
+ setTimeout(()=>{if(state!=='wait')return;state='go';goAt=performance.now();
+  setPad('go','지금 탭!','');
+  // AI 반응 시간: 230~560ms (가끔 더 느림) → 사람이 이길 수 있게
+  aiMs=Math.round(230+Math.random()*330+(Math.random()<.25?Math.random()*250:0));
+  aiTimer=setTimeout(()=>aiTap(),aiMs);
+ },delay);
+}
+function aiTap(){if(state!=='go')return;state='done';$('tOp').textContent=aiMs+'ms';
+ // 사람이 아직 안 눌렀으면 AI가 먼저 → 이번 판 AI 승
+ if(!myMs){resolve(false,'AI가 더 빨랐어요');}
+}
+function tap(){
+ if(state==='idle'||state==='done')return;
+ if(state==='wait'){state='done';clearTimeout(aiTimer);$('tMe').textContent='부정출발';resolve(false,'초록 전에 눌렀어요 (부정 출발)');return;}
+ if(state==='go'){myMs=Math.round(performance.now()-goAt);clearTimeout(aiTimer);state='done';$('tMe').textContent=myMs+'ms';
+  if(!aiMs){ // AI 아직 반응 전 → AI 시간 확정(사람이 더 빠름)
+   $('tOp').textContent=aiMs?aiMs+'ms':'느림';}
+  const win=myMs<aiMs||!aiMs;
+  $('tOp').textContent=(aiMs||'—')+(aiMs?'ms':'');
+  resolve(win,win?`내 ${myMs}ms vs AI ${aiMs}ms — 승리!`:`내 ${myMs}ms vs AI ${aiMs}ms`);
+ }
+}
+function resolve(win,msg){
+ if(win)wins[0]++;else wins[1]++;bar();
+ const over=wins[0]>=2||wins[1]>=2;
+ if(over){
+  const meW=wins[0]>wins[1];
+  setPad('result',meW?'🏆 최종 우승!':'최종 패배',`${wins[0]} : ${wins[1]} · ${msg}`);
+  $('bStart').textContent='다시 하기';$('bStart').disabled=false;
+  if(meW)setTimeout(()=>window.showPrize&&showPrize(2),600);
+ }else{
+  setPad('result',win?'이 판 승리!':'이 판 패배',msg+' · 탭해서 다음 판');
+  const go=()=>{$('pad').removeEventListener('click',go);nextRound();};
+  setTimeout(()=>$('pad').addEventListener('click',go),600);
+ }
+}
+$('pad').addEventListener('pointerdown',tap);
+$('bStart').onclick=()=>{$('bStart').disabled=true;$('bStart').textContent='시작';newMatch();};
+</script>
+</body></html>

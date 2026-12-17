@@ -286,6 +286,12 @@ body:has(#instBar:not(.hide)) .modal:not(#mInstall){padding-bottom:96px}body:has
 
 .hub{max-width:640px;margin:0 auto;padding:22px max(4vw,16px) 130px;display:flex;flex-direction:column;gap:14px}
 .hub h2{margin:8px 0 0;font-family:var(--serif);font-weight:600;font-size:18px;letter-spacing:-.02em}
+.festbanner{border:2px solid var(--gold);border-radius:16px;padding:16px 18px;background:linear-gradient(135deg,#2a1d12,#1a1412);box-shadow:0 0 0 1px #5a4a2a inset,0 10px 30px rgba(0,0,0,.35)}
+.festbanner .ft{display:flex;align-items:center;gap:8px;font-family:var(--serif);font-weight:700;font-size:20px;color:var(--gold)}
+.festbanner .fd{color:var(--ink);font-size:14px;line-height:1.6;margin-top:6px}
+.festbanner .fd b{color:var(--gold)}
+.festbanner .fp{display:inline-flex;gap:4px;margin-left:2px;vertical-align:middle}
+.festbanner .fp i{width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 50% 38%,#f0c048 0 55%,#b8860b 56%);border:2px solid #e9c46a;display:inline-block}
 .gcard{display:flex;align-items:center;gap:16px;padding:16px;border:1px solid var(--line2);border-radius:14px;background:linear-gradient(180deg,#201718,#181213);color:var(--ink);text-decoration:none;transition:border-color .2s,background .2s}
 .gcard:hover{border-color:var(--gold2);background:linear-gradient(180deg,#261b1c,#1b1314)}
 .gcard:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
@@ -310,6 +316,14 @@ body:has(#instBar:not(.hide)) .modal:not(#mInstall){padding-bottom:96px}body:has
 <body>
 <header><h1 id="hubT">게임 고르기</h1></header>
 <main class="hub">
+ <div class="festbanner">
+  <div class="ft">🎪 AI를 이겨라!</div>
+  <div class="fd">아래 게임에서 <b>혼자 연습(AI)</b>으로 AI를 이기면 <span class="fp"><i></i><i></i></span> <b>피스 2개</b> 획득! 부스에서 <b>푸드트럭 도장</b>과 교환하세요 🚚</div>
+ </div>
+ <a class="gcard" href="react.html">
+  <svg class="gart" viewBox="0 0 92 92" aria-hidden="true"><rect width="92" height="92" fill="#15110f"/><circle cx="46" cy="46" r="30" fill="#1f6b3e" stroke="#5bb97a" stroke-width="2"/><path d="M44 30l-10 20h9l-3 14 14-22h-9z" fill="#ffe58a" stroke="#e9c46a" stroke-width="1"/></svg>
+  <div class="gtxt"><b>반응 속도 대결</b><span>빨강이 초록으로 바뀌는 순간 AI보다 빨리 탭! 3판 2선승.</span><div class="gtags"><i>혼자 · AI</i><i>순발력</i><i>쉬움</i></div></div><span class="go" aria-hidden="true">›</span>
+ </a>
  <a class="gcard" href="piecewar.html">
   <svg class="gart" viewBox="0 0 92 92" aria-hidden="true"><rect width="92" height="92" fill="#1b1512"/><g opacity=".35" fill="#3b2f26"><rect x="0" y="0" width="23" height="23"/><rect x="46" y="0" width="23" height="23"/><rect x="23" y="23" width="23" height="23"/><rect x="69" y="23" width="23" height="23"/><rect x="0" y="46" width="23" height="23"/><rect x="46" y="46" width="23" height="23"/><rect x="23" y="69" width="23" height="23"/><rect x="69" y="69" width="23" height="23"/></g><circle cx="28" cy="52" r="15" fill="#efe2c8" stroke="#c9a34a" stroke-width="2"/><text x="28" y="59" font-size="20" text-anchor="middle" fill="#2a1d14">♞</text><circle cx="66" cy="38" r="15" fill="#7a1f28" stroke="#e0525c" stroke-width="2"/><text x="66" y="45" font-size="20" text-anchor="middle" fill="#ffe3e3">♜</text><path d="M44 44l6-6M47 49l9-3" stroke="#e9c46a" stroke-width="2.5" stroke-linecap="round"/><circle cx="52" cy="40" r="3" fill="#e8a04a"/></svg>
   <div class="gtxt"><b>기물 전쟁</b><span>체스처럼 두다가 잡으려 하면 두 기물이 직접 싸웁니다. 기물마다 무기와 필살기가 달라요.</span><div class="gtags"><i>1대1</i><i>실시간 전투</i><i>혼자·둘이</i></div></div><span class="go" aria-hidden="true">›</span>

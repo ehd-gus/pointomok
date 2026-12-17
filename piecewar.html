@@ -676,7 +676,7 @@ function special(S,f){if(f.g<100)return;f.g=0;const o=f.o,ang=aimAng(f);
 function aiCtl(S,f,dt){const o=f.o;const A=f.ai;A.tt-=dt;if(A.tt<=0){A.tt=.8+Math.random()*.9;A.s=Math.random()<.5?1:-1;A.tgt=o.dec.length&&Math.random()<.5?o.dec[Math.floor(Math.random()*o.dec.length)]:null}
  const tx=(A.tgt&&o.dec.includes(A.tgt))?A.tgt:o;const dx=tx.x-f.x,dy=tx.y-f.y,d=Math.hypot(dx,dy)||1;const want={T:240,S:85,W:170,Z:190,K:45,P:22,R:200,B:170,N:95,Q:55,A:210}[f.t];
  let mx=0,my=0,jp=0;const k=d>want+15?1:d<want-25?-1:0;mx+=dx/d*k;my+=dy/d*k;mx+=-dy/d*A.s*.7;my+=dx/d*A.s*.7;
- S.shots.forEach(s=>{if(s.own===f)return;const rx=f.x-s.x,ry=f.y-s.y,rd=Math.hypot(rx,ry);if(rd<120&&(s.vx*rx+s.vy*ry)>0){const n=Math.hypot(s.vx,s.vy);mx+=-s.vy/n*1.5*A.s;my+=s.vx/n*1.5*A.s;if(rd<70&&Math.random()<.05)jp=1}});
+ S.shots.forEach(s=>{if(s.own===f)return;const rx=f.x-s.x,ry=f.y-s.y,rd=Math.hypot(rx,ry);if(rd<120&&(s.vx*rx+s.vy*ry)>0){const n=Math.hypot(s.vx,s.vy);mx+=-s.vy/n*0.7*A.s;my+=s.vx/n*0.7*A.s;if(rd<70&&Math.random()<.03)jp=1}});
  S.marks.forEach(m=>{if(m.own!==f&&Math.hypot(m.x-f.x,m.y-f.y)<44){mx+=(f.x-m.x)/30;my+=(f.y-m.y)/30}});
  const across=CUR.id===2&&Math.sign(f.x-600)!==Math.sign(tx.x-600)&&k>=0;
  if(across){const by=Math.abs(f.y-570)<Math.abs(f.y-1090)?570:1090;if(Math.abs(f.y-by)>22){mx=(f.x<600?-1:1)*.1;my=Math.sign(by-f.y)}else{mx=Math.sign(600-f.x);my=(by-f.y)/40}}
@@ -685,8 +685,8 @@ function aiCtl(S,f,dt){const o=f.o;const A=f.ai;A.tt-=dt;if(A.tt<=0){A.tt=.8+Mat
  if(bi&&bd<320){const ix=bi.x-f.x,iy=bi.y-f.y,iq=Math.hypot(ix,iy)||1;mx=mx*.4+ix/iq*1.4;my=my*.4+iy/iq*1.4;if(bi.z>f.z+16&&iq<130)jp=1}
  const mv=Math.hypot(f.x-A.px,f.y-A.py);A.px=f.x;A.py=f.y;if(k&&mv<.4)A.stk+=dt;else A.stk=Math.max(0,A.stk-dt);if(A.stk>.35){jp=1;A.s*=-1;A.tt=.6;A.stk=0}
  if((tx.z||0)>f.z+20&&d<170)jp=1;
- const n=Math.hypot(mx,my);return{mx:n>1?mx/n:mx,my:n>1?my/n:my,jp,at:f.cd<=0&&(f.t==='R'||f.t==='B'||f.t==='A'||f.t==='W'||f.t==='Z'||f.t==='T'?d<560:f.t==='S'?d<190:d<({K:120,P:42,N:140,Q:84}[f.t]||999))&&Math.random()<.5,
-  sp:f.g>=100&&((f.t==='T'&&d<700)||f.t==='R'||f.t==='P'||f.t==='Q'||f.t==='Z'||(f.t==='W'&&d<300)||(f.t==='A'&&d<300)||(f.t==='B'&&f.hp<f.max*.6)||(f.t==='K'&&d<75)||(f.t==='N'&&d<220)||(f.t==='S'&&d<150))}}
+ const n=Math.hypot(mx,my);return{mx:n>1?mx/n:mx,my:n>1?my/n:my,jp,at:f.cd<=0&&(f.t==='R'||f.t==='B'||f.t==='A'||f.t==='W'||f.t==='Z'||f.t==='T'?d<430:f.t==='S'?d<175:d<({K:120,P:42,N:140,Q:84}[f.t]||999))&&Math.random()<.28,
+  sp:f.g>=100&&Math.random()<.5&&((f.t==='T'&&d<700)||f.t==='R'||f.t==='P'||f.t==='Q'||f.t==='Z'||(f.t==='W'&&d<300)||(f.t==='A'&&d<300)||(f.t==='B'&&f.hp<f.max*.6)||(f.t==='K'&&d<75)||(f.t==='N'&&d<220)||(f.t==='S'&&d<150))}}
 function hackHit(S,o,by,code){if(!o||o.hp<=0||S.res)return;
  if(code==='frz'){o.hstun=Math.max(o.hstun||0,.75);o.dash=null;}
  else if(code==='slow'){o.hslow=Math.max(o.hslow||0,4.5);}
