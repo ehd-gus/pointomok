@@ -550,6 +550,7 @@ function showEnd(o){
 /* ===== 렌더 ===== */
 function render(v){
  if(!v||v.lobby)return;
+ if(v.phase!=='reveal')$('ovReveal').classList.remove('on'); // 다음 판 시작 시 결과창 닫기(게스트 포함)
  $('handNo').textContent=v.hand+'판';
  $('pot').innerHTML=`<span class="chip gold pot">${v.pot}</span>`;
  $('curbet').innerHTML=(v.lowball?'<span style="color:#ff9ad2;font-weight:900">🔄 역전판(최저 승)</span> ':'')+(v.jackpot?'<span style="color:#ffd45e;font-weight:900">💎 유물판(2배)</span> ':'')+(v.curBet>0?('콜 <span class="chip bet">'+v.curBet+'</span>'):'');
