@@ -27,7 +27,7 @@
   const anchor=box.querySelector('.field')||box.querySelector('h2');
   if(anchor)anchor.insertAdjacentElement('afterend',b);else box.insertBefore(b,box.firstChild);
  }
-' function go(){
+ function go(){
   inject();
   const hashAI=location.hash==='#ai'||location.hash==='#fest';
   if(hashAI)history.replaceState(null,'',location.pathname);
