@@ -975,6 +975,7 @@ function render(){setTimeout(gunSync,0);setTimeout(leadRender,0);setTimeout(bomb
  $('yplMe').innerHTML=me?card(me,MY):'';$('yplO').innerHTML=G.seats.map((st,s)=>s===MY?'':card(st,s)).join('');
  const nextPick=Y.PICK_ROUNDS.find(r=>r>G.round);
  $('ymeta').innerHTML=`<i class="ydot" style="background:${me?me.color:'#888'}"></i>나는 ${me?me.cname:'관전'} · ${G.round}라운드${nextPick?` · 다음 증강 ${nextPick}라운드`:' · 증강 끝'}${G.echo?' · 🔁 메아리':''}`;
+ if(p!=='over')window._yPz=false;else if(G.winner===MY&&MODE==='ai'&&!window._yPz){window._yPz=true;setTimeout(function(){showPrize(2)},800)}
  voteUI();$('banner').textContent=p==='vote'&&G.vote?(G.vote.kind==='pd'?'⛓️ 죄수의 딜레마 진행 중…':G.vote.step===1?`🤫 ${G.seats[G.vote.s].name}이(가) 결과를 숨기는 중…`:`🤫 "${G.vote.decl}" — 믿을까요?`):p==='pick'?`${G.pickRound}라운드 증강 고르기`:p==='over'?`${G.seats[G.winner].name} 1위!`:me&&me.rank?`${MED[me.rank-1]||''} 나는 ${me.rank}위 · ${cur.name}의 차례`:mine?(p==='throw'?'윷을 던지세요':'움직일 말을 고르세요'):`${cur.name}의 차례`;
  if(G.results[sel]==null)sel=0;
  $('yres').innerHTML=G.results.length?G.results.map((r,ri)=>`<button class="rchip${ri===sel&&mine&&p==='move'?' on':''}${r.v<0?' back':''}" data-ri="${ri}">${r.k}${r.tag?`<small>${esc(r.tag)}</small>`:''}<em>${r.v<0?'뒤로 1':r.v+'칸'}</em></button>`).join(''):'<span class="rnone">아직 던진 결과가 없습니다</span>';
@@ -1050,5 +1051,6 @@ try{const l=JSON.parse(localStorage.getItem('yut-last')||'null');if(l&&/^\d{4}$/
 if(/^#join=\d{4}$/.test(location.hash)){const c=location.hash.slice(6);history.replaceState(null,'',location.pathname);$('codeIn').value=c;if($('nick').value.trim())$('bJoin').onclick();else $('lobbyMsg').textContent='이름을 정하고 참가를 누르세요.'}
 }
 </script>
+ <script src="prize.js"></script>
 </body>
 </html>

@@ -454,7 +454,7 @@ function finish(o){S.over=true;S.phase='over';stopT();clearTimeout(autoT);
  if(o&&o.cheat){why=`${nameOf(o.cheat)} 님이 보낸 포인트 기록이 맞지 않아 부정으로 처리했습니다. 이 판은 무효입니다.`}
  else if(o&&o.w){w=o.w;why=w.length>1?`${w.map(s=>CN[s]).join('·')}이 같은 라운드에 4목을 완성했습니다.`:`${CN[w[0]]}이 네 개를 먼저 이었습니다.`}
  else{const n={1:0,2:0,3:0};S.b.flat().forEach(v=>{if(v)n[v]++});const mx=Math.max(n[1],n[2],n[3]);w=SIDES.filter(s=>n[s]===mx);why=`${S.round>30?'30라운드가 끝났습니다':'더 고를 수 있는 세 점이 없습니다'}. 돌 수 흑 ${n[1]} · 백 ${n[2]} · 적 ${n[3]}.`}
- const mine=w.includes(MY);if(mine&&MODE==='net'&&!(o&&o.cheat))setTimeout(()=>reportWin('3p'),0);
+ const mine=w.includes(MY);if(mine&&MODE==='net'&&!(o&&o.cheat))setTimeout(()=>reportWin('3p'),0);if(mine&&MODE==='ai')setTimeout(()=>showPrize(2),700);
  $('endBig').textContent=!w.length?'무효':mine?(w.length>1?'공동 우승':'승리'):'패배';
  $('endT').textContent=w.length?`${w.map(nameOf).join(' · ')} ${w.length>1?'공동 우승':'우승'}`:'승부가 나지 않았습니다';
  $('endP').textContent=why;
@@ -694,5 +694,6 @@ if(/^#join=\d{4}$/.test(location.hash)){const c=location.hash.slice(6);history.r
 if(location.hash==='#solo'){history.replaceState(null,'',location.pathname);if($('nick').value.trim())$('bSolo').onclick()}
 }
 </script>
+ <script src="prize.js"></script>
 </body>
 </html>

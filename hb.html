@@ -469,7 +469,7 @@ function finish(o){S.over=true;S.phase='over';stopT();clearTimeout(autoT);clearT
  let w=0,why='';
  if(o&&o.cheat){why=`${nameOf(OPP())}이(가) 보낸 기록이 맞지 않아 부정으로 처리했습니다. 이 판은 무효입니다.`}
  else{w=S.score[1]>S.score[2]?1:S.score[2]>S.score[1]?2:0;why=`승점 ${S.score[MY]} : ${S.score[OPP()]}`+(S.score[w]>=WINS?' · 5점을 먼저 얻었습니다.':S.ot?' · 연장까지 끝났습니다.':' · 9라운드가 끝났습니다.')}
- if(w===MY&&MODE==='net'&&!(o&&o.cheat))setTimeout(()=>reportWin('hb'),0);
+ if(w===MY&&MODE==='net'&&!(o&&o.cheat))setTimeout(()=>reportWin('hb'),0);if(w===MY&&MODE==='ai')setTimeout(()=>showPrize(2),700);
  $('endBig').textContent=o&&o.cheat?'무효':!w?'무승부':w===MY?'승리':'패배';
  $('endT').textContent=o&&o.cheat?'승부가 나지 않았습니다':!w?'무승부':`${nameOf(w)} 승리`;$('endP').textContent=why;
  say(!w?'승부가 나지 않았습니다.':w===MY?'당신의 승리입니다.':`${nameOf(w)}이(가) 이겼습니다.`);
@@ -647,5 +647,6 @@ if(/^#join=\d{4}$/.test(location.hash)){const c=location.hash.slice(6);history.r
 if(location.hash==='#solo'){history.replaceState(null,'',location.pathname);if($('nick').value.trim())$('bSolo').onclick()}
 }
 </script>
+ <script src="prize.js"></script>
 </body>
 </html>

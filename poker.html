@@ -222,7 +222,7 @@ try{const sv=localStorage.getItem('pomok-name');if(sv)$('nick').value=sv;}catch(
 
 /* ===== 네트워크 ===== */
 const PID=c=>'devilplan-poker-'+c;
-let MODE=null,peer=null,conns={},hconn=null,MY=0,CODE='',PUB=false;
+let MODE=null,peer=null,conns={},hconn=null,MY=0,CODE='',PUB=false,SOLO=false;
 let G=null;  // 방장 상태
 let V=null;  // 게스트/내 화면용 스냅샷
 function lob(t){$('lmsg').textContent=t||''}
@@ -250,7 +250,7 @@ $('bCreate').onclick=()=>hostRoom(false);
 // 혼자 연습(악마 N명): 네트워크 없이 바로 시작
 document.querySelectorAll('[data-ai]').forEach(b=>b.onclick=()=>{if(MODE)return;if(!($('nick').value||'').trim()){lob('먼저 내 이름을 입력하세요');$('nick').focus();return;}
  try{localStorage.setItem('pomok-name',myName())}catch(e){}
- MODE='host';MY=0;CODE='';PUB=false;
+ MODE='host';MY=0;CODE='';PUB=false;SOLO=true;
  G={started:true,phase:'lobby',players:[newPlayer(0,myName(),false)],pot:0,curBet:0,turn:0,dealer:0,hand:0,winners:[],logs:[]};
  const n=+b.dataset.ai;for(let k=1;k<=n;k++)G.players.push(newPlayer(k,'악마'+k,true));
  enterGame();startHand(true);});
@@ -538,7 +538,7 @@ function endGame(){
  for(const k in conns){const c=conns[k];if(c&&c.open)try{c.send(JSON.stringify(payload))}catch(e){}}
  showEnd(payload);
 }
-function showEnd(o){
+function showEnd(o){ if(SOLO&&o.winner===MY)setTimeout(()=>showPrize(2),600);
  $('ovReveal').classList.remove('on');
  const win=o.winner===MY;
  $('endT').textContent=win?'🏆 우승!':'게임 종료';
@@ -650,4 +650,5 @@ function reportWin(g){const FB=(window.POMOK_FB||'').replace(/\/+$/,'');const n=
 /* 코드로 바로 입장 */
 if(/^#join=\d{4}$/.test(location.hash)){const c=location.hash.slice(6);history.replaceState(null,'',location.pathname);$('codeIn').value=c;}
 </script>
+ <script src="prize.js"></script>
 </body></html>
