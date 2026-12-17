@@ -378,7 +378,7 @@ function showWin(o){
  $('winT').textContent=meWon?'🏆 승리!':'게임 종료';
  $('winP').textContent=meWon?'카드를 모두 냈어요!':`${o.name} 님이 먼저 카드를 다 냈어요.`;
  $('win').classList.add('on');
- if(meWon&&SOLO&&window.showPrize)setTimeout(()=>showPrize(2),600);
+ if(meWon&&SOLO&&window.showPrize)setTimeout(()=>showPrize(1),600);
 }
 if(/^#join=\d{4}$/.test(location.hash)){const c=location.hash.slice(6);history.replaceState(null,'',location.pathname);$('codeIn').value=c;}
 </script>

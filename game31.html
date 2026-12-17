@@ -118,7 +118,7 @@ function endRoundCheck(iWon){
   status(meW?'<span class="g">🏆 최종 우승!</span>':'<span class="b">최종 패배</span>');
   $('bNew').style.display='';
   document.querySelectorAll('[data-k]').forEach(b=>b.disabled=true);
-  if(meW)setTimeout(()=>window.showPrize&&showPrize(2),600);
+  if(meW)setTimeout(()=>window.showPrize&&showPrize(1),600);
  }else{
   status(iWon?'<span class="g">이 판 승리!</span> (AI가 31을 불렀어요)':'<span class="b">이 판 패배</span> (내가 31을 불렀어요)');
   document.querySelectorAll('[data-k]').forEach(b=>b.disabled=true);
