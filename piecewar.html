@@ -1075,6 +1075,6 @@ if(/^#join=\d{4}$/.test(location.hash)){const c=location.hash.slice(6);history.r
  addEventListener('pointerdown',e=>{if(e.clientX>70||e.clientY>70)return;const now=Date.now();taps=taps.filter(t=>now-t<1800);taps.push(now);if(taps.length>=5){taps=[];setTimeout(ask,50)}},true);
  addEventListener('keydown',e=>{if(e.key&&e.key.length===1){buf=(buf+e.key.toLowerCase()).slice(-5);if(buf==='devil'){buf='';unlock(!UNLK)}}});})();
 </script>
- <script src="prize.js"></script>
+ <script src="prize.js"></script><script src="fest.js"></script>
 </body>
 </html>
