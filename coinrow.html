@@ -289,6 +289,7 @@ function endRound(){
  if(G.wins[0]>=WIN_NEED||G.wins[1]>=WIN_NEED)G.matchOver=true;
  G.result={rw,sc:[...G.sc]};
  pushView();
+ if(G.matchOver&&MODE==='ai'&&G.wins[0]>G.wins[1])setTimeout(()=>showPrize(2),1200);
  if(!G.matchOver)setTimeout(()=>{if(G&&!G.matchOver)newRound(false);},1900);
 }
 /* AI: 결측치 대치 + 미니맥스 */
@@ -376,4 +377,5 @@ document.querySelector('[data-bomb="2"]').classList.add('g');
 
 if(/^#join=\d{4}$/.test(location.hash)){const c=location.hash.slice(6);history.replaceState(null,'',location.pathname);$('codeIn').value=c;}
 </script>
+ <script src="prize.js"></script>
 </body></html>

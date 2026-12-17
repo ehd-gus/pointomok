@@ -537,7 +537,7 @@ function render(){const v=V,me=v?v.me:1,op=3-me,inG=!!v;
  $('bPass').classList.toggle('hide',!(v&&!v.hand.length&&v.phase==='play'));$('bPass').disabled=!my;
  $('log').innerHTML=v?v.log.slice().reverse().map(t=>`<li>${esc(t)}</li>`).join(''):'';
  if(v&&(v.phase==='rend'||v.phase==='over')&&v.res&&rdShown!==v.res.round){rdShown=v.res.round;showRound(v)}
- if(v&&v.phase==='over'&&!endShown){endShown=true;setTimeout(()=>showEnd(v),v.res?2500:0)}}
+ if(v&&v.phase==='over'&&!endShown){endShown=true;setTimeout(()=>showEnd(v),v.res?2500:0);if(v.winner===v.me&&MODE==='ai')setTimeout(()=>showPrize(2),v.res?3200:700)}}
 function showRound(v){const r=v.res,me=v.me;$('rdT').textContent=`${r.round}판 결과`;$('rdBig').textContent=r.w===0?'무승부':r.w===me?'승리!':'패배';$('rdP').textContent=r.why+(r.best&&r.w!==0&&!/엎어/.test(r.why)?'':'')+` 접시 합: ${v.scale.filter(c=>c.side==='L').reduce((a,c)=>a+c.v,0)} / ${v.scale.filter(c=>c.side==='R').reduce((a,c)=>a+c.v,0)}`;
  const col=side=>v.scale.filter(c=>c.side===side).map(c=>`<span class="mini${cls(c.v)}${c.by===0?' fx':c.by===me?' me':' op'}">${sgn(c.v)}</span>`).join('');
  const lab=sd=>v.own?(v.own[me]===sd?'<small>내 접시</small>':'<small>상대 접시</small>'):'';$('rdC').innerHTML=`<div>${lab('L')}<div class="pan">${col('L')}</div></div><div>${lab('R')}<div class="pan">${col('R')}</div></div>`;
@@ -648,5 +648,6 @@ if(/^#join=\d{4}$/.test(location.hash)){const c=location.hash.slice(6);history.r
 if(location.hash==='#solo'){history.replaceState(null,'',location.pathname);if($('nick').value.trim())$('bSolo').onclick()}
 }
 </script>
+ <script src="prize.js"></script>
 </body>
 </html>

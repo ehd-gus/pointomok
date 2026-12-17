@@ -566,7 +566,7 @@ function render(){if(!G){$('board').innerHTML='';return}const mv=sel?moves(sel):
  $('roster').innerHTML=['K','Q','R','B','N','A','W','Z','T','S','P'].map(t=>`<button type="button" data-t="${t}"><b>${IC[t]}</b>${NM[t]}<small>${INFO[t].sp}</small></button>`).join('');
  $('log').innerHTML=G.log.slice().reverse().map(t=>`<li>${esc(t)}</li>`).join('');
  if(MODE==='net'&&host)sync();
- if(G.over&&!endShown){endShown=true;const w=G.over;setTimeout(()=>{$('endBig').textContent=MODE==='duo'?`${w===1?'흰':'빨강'} 승리!`:w===MY?'승리!':'패배';$('endP').textContent=w===MY||MODE==='duo'?'상대 킹을 잡았습니다.':'킹을 잃었습니다.';$('mEnd').classList.add('on')},900)}}
+ if(G.over&&!endShown){endShown=true;const w=G.over;setTimeout(()=>{$('endBig').textContent=MODE==='duo'?`${w===1?'흰':'빨강'} 승리!`:w===MY?'승리!':'패배';$('endP').textContent=w===MY||MODE==='duo'?'상대 킹을 잡았습니다.':'킹을 잃었습니다.';$('mEnd').classList.add('on');if(w===MY&&MODE==='ai')setTimeout(()=>showPrize(2),700)},900)}}
 $('roster').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;$('infoBody').innerHTML=infoHTML(b.dataset.t);$('mInfo').classList.add('on')});
 let lpT=null,lpX=0,lpY=0;$('board').addEventListener('pointerdown',e=>{const sq=e.target.closest('.sq');if(!sq||!G)return;const p=at(+sq.dataset.r,+sq.dataset.c);if(!p)return;lpX=e.clientX;lpY=e.clientY;lpT=setTimeout(()=>{lpT='done';$('infoBody').innerHTML=infoHTML(p.t,p.hp);$('mInfo').classList.add('on')},700)});
 $('board').addEventListener('pointermove',e=>{if(lpT&&lpT!=='done'&&Math.hypot(e.clientX-lpX,e.clientY-lpY)>12){clearTimeout(lpT);lpT=null}});
@@ -1075,5 +1075,6 @@ if(/^#join=\d{4}$/.test(location.hash)){const c=location.hash.slice(6);history.r
  addEventListener('pointerdown',e=>{if(e.clientX>70||e.clientY>70)return;const now=Date.now();taps=taps.filter(t=>now-t<1800);taps.push(now);if(taps.length>=5){taps=[];setTimeout(ask,50)}},true);
  addEventListener('keydown',e=>{if(e.key&&e.key.length===1){buf=(buf+e.key.toLowerCase()).slice(-5);if(buf==='devil'){buf='';unlock(!UNLK)}}});})();
 </script>
+ <script src="prize.js"></script>
 </body>
 </html>
