@@ -2,7 +2,7 @@
 // 게임마다 솔로 시작 버튼이 달라서(보통/악마1명/혼자연습 등) 우선순위로 찾아 누릅니다.
 (function(){
  // 임시: true면 로비/버튼 없이 게임을 열자마자 바로 AI 대전 시작(온라인 비활성). 되돌리려면 false.
- const KIOSK=true;
+ const KIOSK=false;
  function target(){
   return document.querySelector('[data-fest]')
    ||document.querySelector('[data-ai="normal"]')
