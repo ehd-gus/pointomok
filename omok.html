@@ -503,9 +503,10 @@ const escH=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;
 async function showVisits(){const box=$('visitList');box.innerHTML='<p style="color:var(--dim)">불러오는 중…</p>';
  let saved={},fail=false;try{saved=JSON.parse(localStorage.getItem('pomok-visits')||'{}')}catch(e){}
  try{const r=await fetch(LOGT+'/json?poll=1&since=12h');const txt=await r.text();
-  for(const line of txt.split('\n')){if(!line.trim())continue;try{const o=JSON.parse(line);if(o.event!=='message')continue;let m={};try{m=JSON.parse(o.message)}catch(e){m={k:'접속',n:o.message}}saved[o.id]={t:o.time,k:m.k,n:m.n}}catch(e){}}
+  for(const line of txt.split('\n')){if(!line.trim())continue;try{const o=JSON.parse(line);if(o.event!=='message')continue;let m=null;try{m=JSON.parse(o.message)}catch(e){continue}if(!m||typeof m.n!=='string')continue;saved[o.id]={t:o.time,k:String(m.k||'접속').slice(0,20),n:m.n.slice(0,12)}}catch(e){}}
   try{localStorage.setItem('pomok-visits',JSON.stringify(saved))}catch(e){}
  }catch(e){fail=true}
+ {let dirty=false;for(const id in saved){const v=saved[id];if(!v||typeof v.n!=='string'||v.n.length>12||/Content-Disposition|form-data|boundary|----/.test(v.n+'|'+(v.k||''))){delete saved[id];dirty=true;}}if(dirty)try{localStorage.setItem('pomok-visits',JSON.stringify(saved))}catch(e){}}
  const list=Object.values(saved).sort((a,b)=>b.t-a.t);
  const warn=fail?'<p style="color:var(--red);margin:8px 0">새 기록을 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.</p>':'';
  if(!list.length){box.innerHTML=warn||'<p style="color:var(--dim)">아직 기록이 없습니다.</p>';return}
