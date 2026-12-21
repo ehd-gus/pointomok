@@ -502,7 +502,7 @@ const fmtT=t=>new Date(t*1000).toLocaleString('ko-KR',{timeZone:'Asia/Seoul',mon
 const escH=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 async function showVisits(){const box=$('visitList');box.innerHTML='<p style="color:var(--dim)">불러오는 중…</p>';
  let saved={},fail=false;try{saved=JSON.parse(localStorage.getItem('pomok-visits')||'{}')}catch(e){}
- try{const r=await fetch(LOGT+'/json?poll=1&since=all');const txt=await r.text();
+ try{const r=await fetch(LOGT+'/json?poll=1&since=12h');const txt=await r.text();
   for(const line of txt.split('\n')){if(!line.trim())continue;try{const o=JSON.parse(line);if(o.event!=='message')continue;let m={};try{m=JSON.parse(o.message)}catch(e){m={k:'접속',n:o.message}}saved[o.id]={t:o.time,k:m.k,n:m.n}}catch(e){}}
   try{localStorage.setItem('pomok-visits',JSON.stringify(saved))}catch(e){}
  }catch(e){fail=true}
